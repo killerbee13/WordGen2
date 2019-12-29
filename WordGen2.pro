@@ -1,0 +1,64 @@
+TEMPLATE = app
+CONFIG += c++17 thread warn_on
+CONFIG -= app_bundle console
+CONFIG -= qt
+
+DESTDIR = bin
+TARGET = wordgen
+
+INCLUDEPATH += ./inc /mnt/Vers1/include
+
+LIBS += -L/usr/local/lib -L../libs -lyaml-cpp -lcppcoro -ltinyutf8
+
+SOURCES += main.cpp \
+    tstrings.cpp \
+    transformers.cpp \
+    fda.cpp \
+    version.cpp \
+    interpolate.cpp \
+    loader.cpp \
+    logger.cpp \
+    machines.cpp \
+    parser.cpp \
+    tr.cpp
+
+QMAKE_CXXFLAGS += -stdlib=libc++ -std=c++17 -fcoroutines-ts
+QMAKE_CXXFLAGS += -Wall -Wextra -pedantic-errors -Wno-missing-braces
+QMAKE_CXXFLAGS += -msse3 -march=native
+
+QMAKE_CXXFLAGS_DEBUG += -glldb -Og -fstandalone-debug -D_DEBUG
+QMAKE_CXXFLAGS_DEBUG += -fsanitize=address,undefined -fno-omit-frame-pointer
+
+QMAKE_CXXFLAGS_RELEASE += -Ofast -flto
+
+QMAKE_LFLAGS += -stdlib=libc++ -lc++ -lc++abi
+QMAKE_LFLAGS_DEBUG += -fsanitize=address,undefined
+QMAKE_LFLAGS -= -ccc-gcc-name g++
+
+QMAKE_LFLAGS_RELEASE += -flto
+
+HEADERS += \
+    tstrings.h \
+    error.h \
+    fda.h \
+    replacer.h \
+    interpolate.h \
+    containers.h \
+    floating_array.h \
+    fnv.h \
+    FRC.h \
+    kbsm.h \
+    logger.h \
+    machines.h \
+    parser.h \
+    random.h \
+    tr.h
+
+DISTFILES += \
+    helptext \
+    syllables.yml
+
+helptext_inc.target = ../WordGen2/helptext.inc
+helptext_inc.commands = ../xd/xd -dhelp_text ../WordGen2/helptext > ./helptext.inc
+
+QMAKE_EXTRA_TARGETS += helptext_inc
