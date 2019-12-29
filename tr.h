@@ -10,25 +10,24 @@ namespace tr {
 std::u32string expand_set(std::u32string_view set);
 
 std::string filter(std::string whitelist, std::string_view input);
-std::string translate(std::string_view set1, std::string set2, std::string_view input);
+std::string translate(std::string_view set1, std::string set2,
+                      std::string_view input);
 
-inline std::u32string widen(std::string_view str)
-{
+inline std::u32string widen(std::string_view str) {
 	std::u32string ret;
 	utf8::utf8to32(str.begin(), str.end(), std::back_inserter(ret));
 	return ret;
 }
 
-inline std::string narrow(std::u32string_view str)
-{
+inline std::string narrow(std::u32string_view str) {
 	std::string ret;
 	utf8::utf32to8(str.begin(), str.end(), std::back_inserter(ret));
 	return ret;
 }
 
-inline bool match(std::string_view whitelist, std::string_view input)
-{
-	return widen(input).find_first_not_of(expand_set(widen(whitelist))) != std::u32string::npos;
+inline bool match(std::string_view whitelist, std::string_view input) {
+	return widen(input).find_first_not_of(expand_set(widen(whitelist))) !=
+	       std::u32string::npos;
 }
 
 #if 0
@@ -78,4 +77,4 @@ std::basic_string<Char> tr(std::basic_string_view<Char> set1, std::basic_string_
 
 } // namespace tr
 
-#endif //KTR_H_INCLUDED_
+#endif // KTR_H_INCLUDED_

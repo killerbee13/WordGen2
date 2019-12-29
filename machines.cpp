@@ -1,16 +1,16 @@
 #include "machines.h"
 
-#include "tr.h"
-#include "logger.h"
 #include "error.h"
+#include "logger.h"
+#include "tr.h"
 #include "utf8.h"
 
 namespace fsm {
 
-std::string defaultPlaceholder(std::string_view pattern, std::string_view fill)
-{
+std::string defaultPlaceholder(std::string_view pattern,
+                               std::string_view fill) {
 	using namespace std::literals;
-	enum {start, backslash, lbe, rbe, lb, backslashlb} s = start;
+	enum { start, backslash, lbe, rbe, lb, backslashlb } s = start;
 	std::string out;
 	for (const auto& c : pattern) {
 		switch (s) {
@@ -66,7 +66,6 @@ std::string defaultPlaceholder(std::string_view pattern, std::string_view fill)
 			} else if (c == '{') {
 				parse_error(ec::t_internal, pattern, &c);
 			} else {
-				
 			}
 			break;
 		}
@@ -74,44 +73,33 @@ std::string defaultPlaceholder(std::string_view pattern, std::string_view fill)
 	return out;
 }
 
-std::string toStr(char32_t c)
-{
+std::string toStr(char32_t c) {
 	std::string c_asStr;
 	utf8::append(c, std::back_inserter(c_asStr));
 	return c_asStr;
 }
 
 auto utf8_begin(std::string_view input)
-	-> utf8::iterator<std::string_view::iterator>
-{
+    -> utf8::iterator<std::string_view::iterator> {
 	return utf8::iterator<std::string_view::iterator>(
-		input.begin(), input.begin(), input.end()
-	);
+	    input.begin(), input.begin(), input.end());
 }
 
 auto utf8_end(std::string_view input)
-	-> utf8::iterator<std::string_view::iterator>
-{
-	return utf8::iterator<std::string_view::iterator>(
-		input.end(), input.begin(), input.end()
-	);
+    -> utf8::iterator<std::string_view::iterator> {
+	return utf8::iterator<std::string_view::iterator>(input.end(), input.begin(),
+	                                                  input.end());
 }
 
-[[nodiscard]] std::string unicode_reverse(std::string_view input)
-{
+[[nodiscard]] std::string unicode_reverse(std::string_view input) {
 	std::string ret;
 	ret.reserve(input.size());
-	std::copy(
-		utf8_begin(input),
-		utf8_end(input),
-		kblib::consumer([&](auto c) {
-			ret.insert(0, toStr(c));
-		}));
+	std::copy(utf8_begin(input), utf8_end(input),
+	          kblib::consumer([&](auto c) { ret.insert(0, toStr(c)); }));
 	return ret;
 }
 
-word_data_t state_machine::operator()(Word w, channelID ch) const
-{
+word_data_t state_machine::operator()(Word w, channelID ch) const {
 	std::string& input = w.data[ch];
 	log_info("fsm");
 	std::u32string ustr;
@@ -121,7 +109,8 @@ word_data_t state_machine::operator()(Word w, channelID ch) const
 	}
 	const state* s = &states.at("S");
 	std::string output;
-	//initial guess of size; is likely to be at least this large so skip any smaller allocations
+	// initial guess of size; is likely to be at least this large so skip any
+	// smaller allocations
 	output.reserve(ustr.size());
 	for (auto c : ustr) {
 		auto&& [out, dest] = s->step(c);
@@ -139,13 +128,11 @@ word_data_t state_machine::operator()(Word w, channelID ch) const
 	return std::move(w.data);
 }
 
-std::pair<std::string, const state*> state::step(char32_t c) const
-{
+std::pair<std::string, const state*> state::step(char32_t c) const {
 	std::string c_asStr = toStr(c);
-	auto dest = [&](const state* dest) {
-		return dest ? dest : this;
-	};
-	auto act = [&](const state::action_t act) -> std::pair<std::string, const state*> {
+	auto dest = [&](const state* dest) { return dest ? dest : this; };
+	auto act =
+	    [&](const state::action_t act) -> std::pair<std::string, const state*> {
 		return {defaultPlaceholder(act.format, c_asStr), dest(act.dest)};
 	};
 	if (auto [it, f] = kblib::get_check(cmap, c); f) {
@@ -160,7 +147,8 @@ std::pair<std::string, const state*> state::step(char32_t c) const
 	}
 	if (!map.empty()) {
 		for (const auto& m : map) {
-			if (auto p = std::find(m.in_set.begin(), m.in_set.end(), c); p != m.in_set.end()) {
+			if (auto p = std::find(m.in_set.begin(), m.in_set.end(), c);
+			    p != m.in_set.end()) {
 				return {toStr(*p), dest(m.dest)};
 			}
 		}

@@ -1,22 +1,21 @@
 #include "interpolate.h"
 
-#include "machines.h"
 #include "logger.h"
+#include "machines.h"
 #include "tr.h"
 
-#include <iomanip>
 #include "srell.hpp"
+#include <iomanip>
 
-channelID l_ch(std::string_view name)
-{
+channelID l_ch(std::string_view name) {
 	auto ch_id = ch(name);
 	auto& ch_db = datafile::ch_db();
 	if (auto it = ch_db.find(ch_id); it != ch_db.end()) {
 		if (name != it->second) {
-			log_err("Two channels hash to the same value:\n\t",
-				name, "\n\t",
-				it->second, "\nRecommend changing one or both names, and reporting this as an issue."
-			);
+			log_err("Two channels hash to the same value:\n\t", name, "\n\t",
+			        it->second,
+			        "\nRecommend changing one or both names, and reporting this "
+			        "as an issue.");
 		}
 	} else {
 		ch_db.emplace(ch_id, name);
@@ -24,15 +23,15 @@ channelID l_ch(std::string_view name)
 	return ch_id;
 }
 
-std::pair<int, bool> argsDeclared(std::string_view name)
-{
+std::pair<int, bool> argsDeclared(std::string_view name) {
 	auto args_pos = name.find('|');
 	if (args_pos == name.npos) {
 		return {0, kblib::ends_with(name, "...")};
 	}
 	auto args_spec = name.substr(args_pos);
-	
-	return {std::count(args_spec.begin(), args_spec.end(), '|'), kblib::ends_with(args_spec, "...")};
+
+	return {std::count(args_spec.begin(), args_spec.end(), '|'),
+		     kblib::ends_with(args_spec, "...")};
 }
 
 struct tmp_node {
@@ -48,12 +47,12 @@ enum class r {
 	dollar,
 };
 
-replace_sequence extractTransforms(const YAML::Node& data, const r match_format = r::backslash)
-{
+replace_sequence extractTransforms(const YAML::Node& data,
+                                   const r match_format = r::backslash) {
 	auto translate_r = [match_format](std::string s) {
 		if (match_format == r::backslash) {
 			std::string ret;
-			//the majority of strings will not change size.
+			// the majority of strings will not change size.
 			ret.reserve(s.size());
 			bool inEsc = false;
 			for (char c : s) {
@@ -91,7 +90,8 @@ replace_sequence extractTransforms(const YAML::Node& data, const r match_format 
 			if (stage["S"]) {
 				ret.emplace_back(stage.as<fsm::state_machine>());
 			} else if (stage["assign"]) {
-				ret.emplace_back([fmt = stage["assign"].as<std::string>()](Word w, channelID ch) {
+				ret.emplace_back([fmt = stage["assign"].as<std::string>()](
+				                     Word w, channelID ch) {
 					log_info("assign: ", fmt);
 					w.data[ch] = format(w, fmt);
 					return std::move(w.data);
@@ -105,8 +105,8 @@ replace_sequence extractTransforms(const YAML::Node& data, const r match_format 
 					continue;
 				}
 				steps.emplace_back(
-					srell::regex{match, srell::regex_constants::dotall},
-					translate_r(step["r"].as<std::string>()));
+				    srell::regex{match, srell::regex_constants::dotall},
+				    translate_r(step["r"].as<std::string>()));
 			}
 			ret.emplace_back([steps = std::move(steps)](Word w, channelID ch) {
 				log_info("regex");
@@ -120,8 +120,7 @@ replace_sequence extractTransforms(const YAML::Node& data, const r match_format 
 	return ret;
 }
 
-datafile::datafile(YAML::Node data, RandomGenerator& rng) : bm(this, rng)
-{
+datafile::datafile(YAML::Node data, RandomGenerator& rng) : bm(this, rng) {
 	bool has_control_block = false;
 	bool control_block_has_channels = false;
 	bool control_block_has_replace = false;
@@ -137,19 +136,18 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng) : bm(this, rng)
 			control.remove("channels");
 		}
 		if (auto&& format = control["format"]) {
-			if (format.as<std::string>() == "dollar"
-				|| kblib::toLower(format.as<std::string>()) == "ecmascript") {
+			if (format.as<std::string>() == "dollar" ||
+			    kblib::toLower(format.as<std::string>()) == "ecmascript") {
 				rformat = r::dollar;
-			} else if (format.as<std::string>() == "backslash"
-				|| kblib::toLower(format.as<std::string>()) == "python") {
+			} else if (format.as<std::string>() == "backslash" ||
+			           kblib::toLower(format.as<std::string>()) == "python") {
 				rformat = r::backslash;
 			} else {
 				log_err("control.format must be one of"
-					"\n- backslash"
-					"\n- python"
-					"\n- dollar"
-					"\n- ecmascript"
-				);
+				        "\n- backslash"
+				        "\n- python"
+				        "\n- dollar"
+				        "\n- ecmascript");
 				throw wordgen_error(ec::internal, "", "", "");
 			}
 		}
@@ -173,10 +171,10 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng) : bm(this, rng)
 						assert(false);
 					}
 					rs.actions[l_ch(channel.first.as<std::string>())] =
-						extractTransforms(channel.second, rformat);
+					    extractTransforms(channel.second, rformat);
 				}
 			}
-			
+
 			control.remove("replace");
 		}
 		if (auto&& grammars = control["grammars"]) {
@@ -192,13 +190,15 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng) : bm(this, rng)
 			control.remove("start");
 		}
 		for (auto&& other : control) {
-			log_notice("Ignoring unknown control \"", kblib::escapify(other.first.as<std::string>()), '"');
+			log_notice("Ignoring unknown control \"",
+			           kblib::escapify(other.first.as<std::string>()), '"');
 		}
 		data.remove("control");
 	}
 	if (auto&& channels = data["channels"]) {
 		if (control_block_has_channels) {
-			log_notice("treating 'replace' as normal node because control.replace overrides it");
+			log_notice("treating 'replace' as normal node because control.replace "
+			           "overrides it");
 		} else {
 			assert(channels.IsMap());
 			for (auto&& v : channels.as<std::map<std::string, std::string>>()) {
@@ -215,47 +215,52 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng) : bm(this, rng)
 			this->replace.resize(1);
 			auto& rs = this->replace.back();
 			for (auto&& ch : replace) {
-				rs.actions[::l_ch(ch.first.as<std::string>())] = 
-					extractTransforms(ch.second, rformat);
+				rs.actions[::l_ch(ch.first.as<std::string>())] =
+				    extractTransforms(ch.second, rformat);
 			}
 		}
 		data.remove("replace");
 		if (data["replacement"]) {
-			log_notice("Treating 'replacement' as normal node because 'replace' overrides it");
+			log_notice("Treating 'replacement' as normal node because 'replace' "
+			           "overrides it");
 		}
 		if (data["replaceIPA"]) {
-			log_notice("Treating 'replaceIPA' as normal node because 'replace' overrides it");
+			log_notice("Treating 'replaceIPA' as normal node because 'replace' "
+			           "overrides it");
 		}
 	} else {
 		if (auto&& replaceVal = data["replacement"]) {
-			log_notice("Old-style 'replacement' is deprecated, use 'replace' instead");
-			
+			log_notice(
+			    "Old-style 'replacement' is deprecated, use 'replace' instead");
+
 			assert(replaceVal.IsSequence());
 			this->replace.resize(1);
 			auto& rs = this->replace.back();
 			rs.actions["val"_ch] = extractTransforms(replaceVal, rformat);
-			
+
 			data.remove("replacement");
 		}
 		if (auto&& replaceIPA = data["replaceIPA"]) {
-			log_notice("Old-style 'replaceIPA' is deprecated, use 'replace' instead");
-			
+			log_notice(
+			    "Old-style 'replaceIPA' is deprecated, use 'replace' instead");
+
 			assert(replaceIPA.IsSequence());
 			this->replace.resize(1);
 			auto& rs = this->replace.back();
 			rs.actions["ipa"_ch] = extractTransforms(replaceIPA, rformat);
-			
+
 			data.remove("replaceIPA");
 		}
 	}
-	auto isDouble = [](auto){return false;};
+	auto isDouble = [](auto) { return false; };
 	for (auto&& n : data) {
 		node tmp;
 		std::string nodename = n.first.as<std::string>();
 		tmp.name = nodename;
 		std::tie(tmp.declared_argc, tmp.variadic) = argsDeclared(nodename);
 		if (n.second.IsMap()) {
-			log_warn("Literal nodes not implemented. Translating ", nodename, " to regular node.");
+			log_warn("Literal nodes not implemented. Translating ", nodename,
+			         " to regular node.");
 			YAML::Node branch;
 			branch[0] = std::move(n.second);
 			n.second = std::move(branch);
@@ -268,7 +273,7 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng) : bm(this, rng)
 			for (auto&& c_v : b) {
 				auto&& channel = c_v.first.as<std::string>();
 				auto&& data = c_v.second;
-				
+
 				if (channel == "val") {
 					val = bm.to_bytes(data.as<std::string>());
 				} else if (channel == "freq") {
@@ -279,7 +284,9 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng) : bm(this, rng)
 						freq = bm.to_bytes(data.as<std::string>());
 					}
 				} else if (channel == "path") {
-					throw wordgen_error(ec::internal, "'path' is reserved as a channel name.", "", "");
+					throw wordgen_error(ec::internal,
+					                    "'path' is reserved as a channel name.", "",
+					                    "");
 				} else {
 					ocs[l_ch(channel)] = bm.to_bytes(data.as<std::string>());
 				}
@@ -298,9 +305,8 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng) : bm(this, rng)
 
 namespace fsm {
 
-//Cannot get state*s out of the node
-std::optional<state> toState(const YAML::Node& node)
-{
+// Cannot get state*s out of the node
+std::optional<state> toState(const YAML::Node& node) {
 	state output;
 	output.ret = nullptr;
 	for (const auto& rule : node) {
@@ -315,8 +321,9 @@ std::optional<state> toState(const YAML::Node& node)
 					log_err("'set' rules must be a sequence of sequences.");
 					return std::nullopt;
 				}
-				output.set.push_back({set[0].as<std::string>(),
-					state::action_t{set[1].as<std::string>(), nullptr}});
+				output.set.push_back(
+				    {set[0].as<std::string>(),
+				     state::action_t{set[1].as<std::string>(), nullptr}});
 			}
 			continue;
 		}
@@ -331,19 +338,19 @@ std::optional<state> toState(const YAML::Node& node)
 					log_err("'map' rules must be a sequence of sequences.");
 					return std::nullopt;
 				}
-				log_debug('\t', kblib::quoted(map[0].as<std::string>()), ", ", kblib::quoted(map[1].as<std::string>()));
+				log_debug('\t', kblib::quoted(map[0].as<std::string>()), ", ",
+				          kblib::quoted(map[1].as<std::string>()));
 				if (map.size() > 2) {
 					log_debug("\t    -> ", kblib::quoted(map[2].as<std::string>()));
 				}
-				std::pair<std::u32string, std::u32string> tmp {
-					tr::expand_set(tr::widen(map[0].as<std::string>())),
-					tr::expand_set(tr::widen(map[1].as<std::string>()))
-				};
-				output.map.push_back({
-					decltype(state::map_action_t::in_set){tmp.first.begin(), tmp.first.end()},
-					decltype(state::map_action_t::out_set){tmp.second.begin(), tmp.second.end()},
-					nullptr
-				});
+				std::pair<std::u32string, std::u32string> tmp{
+					 tr::expand_set(tr::widen(map[0].as<std::string>())),
+					 tr::expand_set(tr::widen(map[1].as<std::string>()))};
+				output.map.push_back({decltype(state::map_action_t::in_set){
+				                          tmp.first.begin(), tmp.first.end()},
+				                      decltype(state::map_action_t::out_set){
+				                          tmp.second.begin(), tmp.second.end()},
+				                      nullptr});
 			}
 			continue;
 		}
@@ -358,12 +365,12 @@ std::optional<state> toState(const YAML::Node& node)
 					log_err("'match' rules must be a sequence of sequences.");
 					return std::nullopt;
 				}
-				log_debug('\t', kblib::quoted(match[0].as<std::string>()), "\n\t    -> ", kblib::quoted(match[1].as<std::string>()));
+				log_debug('\t', kblib::quoted(match[0].as<std::string>()),
+				          "\n\t    -> ", kblib::quoted(match[1].as<std::string>()));
 				auto tmp = tr::expand_set(tr::widen(match[0].as<std::string>()));
-				output.match.push_back({
-					decltype(state::match_action_t::matches){tmp.begin(), tmp.end()},
-					nullptr
-				});
+				output.match.push_back({decltype(state::match_action_t::matches){
+				                            tmp.begin(), tmp.end()},
+				                        nullptr});
 			}
 			continue;
 		}
@@ -374,7 +381,7 @@ std::optional<state> toState(const YAML::Node& node)
 			output.end = rule.second.as<std::string>();
 			continue;
 		}
-		//character rules
+		// character rules
 		if (name == "default") {
 			output.def = {rule.second[0].as<std::string>(), nullptr};
 			continue;
@@ -389,8 +396,8 @@ std::optional<state> toState(const YAML::Node& node)
 	return output;
 }
 
-bool set_dests(std::map<std::string, state>& states, std::string sname, const YAML::Node& data)
-{
+bool set_dests(std::map<std::string, state>& states, std::string sname,
+               const YAML::Node& data) {
 	using kblib::to_signed;
 	auto& cstate = states[sname];
 	for (const auto& rule : data) {
@@ -399,15 +406,16 @@ bool set_dests(std::map<std::string, state>& states, std::string sname, const YA
 			for (std::ptrdiff_t i = 0; i < to_signed(cstate.set.size()); ++i) {
 				if (rule.second[i][2]) {
 					cstate.set[i].action.dest =
-						&states.at(rule.second[i][2].as<std::string>());
-					#if LOG_LOADING_NOISY
-					log_debug(sname, ": ", name, " -> ", rule.second[i][2].as<std::string>());
-					#endif
+					    &states.at(rule.second[i][2].as<std::string>());
+#if LOG_LOADING_NOISY
+					log_debug(sname, ": ", name, " -> ",
+					          rule.second[i][2].as<std::string>());
+#endif
 				} else {
 					cstate.set[i].action.dest = &cstate;
-					#if LOG_LOADING_NOISY
+#if LOG_LOADING_NOISY
 					log_debug(sname, ": ", name, " -> ", sname);
-					#endif
+#endif
 				}
 			}
 			continue;
@@ -416,15 +424,16 @@ bool set_dests(std::map<std::string, state>& states, std::string sname, const YA
 			for (std::ptrdiff_t i = 0; i < to_signed(cstate.map.size()); ++i) {
 				if (rule.second[i].size() > 2) {
 					cstate.map[i].dest =
-						&states.at(rule.second[i][2].as<std::string>());
-					#if LOG_LOADING_NOISY
-					log_debug(sname, ": ", name, " -> ", rule.second[i][2].as<std::string>());
-					#endif
+					    &states.at(rule.second[i][2].as<std::string>());
+#if LOG_LOADING_NOISY
+					log_debug(sname, ": ", name, " -> ",
+					          rule.second[i][2].as<std::string>());
+#endif
 				} else {
 					cstate.map[i].dest = &cstate;
-					#if LOG_LOADING_NOISY
+#if LOG_LOADING_NOISY
 					log_debug(sname, ": ", name, " -> ", sname);
-					#endif
+#endif
 				}
 			}
 			continue;
@@ -433,59 +442,66 @@ bool set_dests(std::map<std::string, state>& states, std::string sname, const YA
 			for (std::ptrdiff_t i = 0; i < to_signed(cstate.match.size()); ++i) {
 				if (rule.second[i].size() > 1) {
 					cstate.match[i].dest =
-						&states.at(rule.second[i][1].as<std::string>());
-					#if LOG_LOADING_NOISY
-					log_debug(sname, ": ", name, " -> ", rule.second[i][1].as<std::string>());
-					#endif
+					    &states.at(rule.second[i][1].as<std::string>());
+#if LOG_LOADING_NOISY
+					log_debug(sname, ": ", name, " -> ",
+					          rule.second[i][1].as<std::string>());
+#endif
 				} else {
 					cstate.match[i].dest = &cstate;
-					#if LOG_LOADING_NOISY
+#if LOG_LOADING_NOISY
 					log_debug(sname, ": ", name, " -> ", sname);
-					#endif
+#endif
 				}
 			}
 			continue;
 		}
 		if (name == "return") {
 			cstate.ret = &states.at(rule.second.as<std::string>());
-			#if LOG_LOADING_NOISY
+#if LOG_LOADING_NOISY
 			log_debug(sname, ": ", name, " -> ", rule.second.as<std::string>());
-			#endif
+#endif
 			continue;
 		}
 		if (name == "end") {
 			continue;
 		}
-		//character rules
+		// character rules
 		if (name == "default") {
 			if (rule.second.size() > 1) {
 				cstate.def->dest = &states.at(rule.second[1].as<std::string>());
-				#if LOG_LOADING_NOISY
-				log_debug(sname, ": ", name, " -> ", rule.second[1].as<std::string>());
-				#endif
+#if LOG_LOADING_NOISY
+				log_debug(sname, ": ", name, " -> ",
+				          rule.second[1].as<std::string>());
+#endif
 			} else {
 				cstate.def->dest = &cstate;
-				#if LOG_LOADING_NOISY
+#if LOG_LOADING_NOISY
 				log_debug(sname, ": ", name, " -> ", sname);
-				#endif
+#endif
 			}
 			continue;
 		}
 		auto uname = tr::widen(name);
 		if (rule.second.size() > 1) {
 			if (!kblib::get_check(states, rule.second[1].as<std::string>())) {
-				log_err("FSM state '", sname, "' rule '", name, ": [", kblib::quoted(rule.second[0].as<std::string>()), ", ", kblib::quoted(rule.second[1].as<std::string>()), "]' references unknown state '", rule.second[1].as<std::string>(), "'.");
+				log_err("FSM state '", sname, "' rule '", name, ": [",
+				        kblib::quoted(rule.second[0].as<std::string>()), ", ",
+				        kblib::quoted(rule.second[1].as<std::string>()),
+				        "]' references unknown state '",
+				        rule.second[1].as<std::string>(), "'.");
 				return false;
 			}
-			cstate.cmap[uname[0]].dest = &states.at(rule.second[1].as<std::string>());
-			#if LOG_LOADING_NOISY
+			cstate.cmap[uname[0]].dest =
+			    &states.at(rule.second[1].as<std::string>());
+#if LOG_LOADING_NOISY
 			log_debug(sname, ": ", name, " -> ", rule.second[1].as<std::string>());
-			#endif
+#endif
 		} else {
 			cstate.cmap[uname[0]].dest = &cstate;
-			#if LOG_LOADING_NOISY
+#if LOG_LOADING_NOISY
 			log_debug(sname, ": ", name, " -> ", sname);
-			#endif
+#endif
 		}
 	}
 	return true;
@@ -495,23 +511,26 @@ bool set_dests(std::map<std::string, state>& states, std::string sname, const YA
 
 namespace YAML {
 
-bool convert<fsm::state_machine>::decode(const Node& node, fsm::state_machine& sm)
-{
+bool convert<fsm::state_machine>::decode(const Node& node,
+                                         fsm::state_machine& sm) {
 	if (!node.IsMap() || !node["S"]) {
-		log_err("State machines must be a mapping and must include an \"S\" state.");
+		log_err(
+		    "State machines must be a mapping and must include an \"S\" state.");
 		return false;
 	}
 	if (node["reversed"]) {
 		auto dir = node["reversed"].as<int>();
 		if (dir > 3 || dir < 0) {
-			log_warn("FSM directions should only be 0, 1, 2, or 3. Interpreting direction 'reversed: ", dir, "' as ", dir & 3, ".");
+			log_warn("FSM directions should only be 0, 1, 2, or 3. Interpreting "
+			         "direction 'reversed: ",
+			         dir, "' as ", dir & 3, ".");
 			dir &= 3;
 		}
 		sm.dir = static_cast<fsm::state_machine::dir_override>(dir);
 	} else {
 		sm.dir = fsm::state_machine::dir_override::none;
 	}
-	//populate states
+	// populate states
 	for (const auto& state : node) {
 		auto name = state.first.as<std::string>();
 		if (name == "reversed") {
@@ -523,11 +542,11 @@ bool convert<fsm::state_machine>::decode(const Node& node, fsm::state_machine& s
 			return false;
 		}
 		sm.states[name] = *tstate;
-		#if LOG_LOADING_NOISY
-		std::clog<<name<<'\n';
-		#endif
+#if LOG_LOADING_NOISY
+		std::clog << name << '\n';
+#endif
 	}
-	//set dest pointers
+	// set dest pointers
 	for (const auto& state : node) {
 		if (!set_dests(sm.states, state.first.as<std::string>(), state.second)) {
 			log_err("Reference to undefined state.");

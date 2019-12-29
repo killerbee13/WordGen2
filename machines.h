@@ -9,10 +9,11 @@
 namespace fsm {
 
 class state {
-public:
+ public:
 	std::pair<std::string, const state*> step(char32_t c) const;
-	const std::string& suf() const {return end;}
-private:
+	const std::string& suf() const { return end; }
+
+ private:
 	struct action_t {
 		std::string format;
 		const state* dest;
@@ -37,28 +38,29 @@ private:
 	std::optional<action_t> def;
 	const state* ret;
 	std::string end;
-	
+
 	friend std::optional<state> toState(const YAML::Node&);
-	friend bool set_dests(std::map<std::string, state>& states, std::string name, const YAML::Node& data);
+	friend bool set_dests(std::map<std::string, state>& states, std::string name,
+	                      const YAML::Node& data);
 };
 
 class state_machine {
-public:
+ public:
 	enum dir_override : unsigned char {
 		none = 0,
 		r_in = 1,
 		r_out = 2,
 		r_both = 3,
 	};
-	
-	//be a valid string_transformer
+
+	// be a valid string_transformer
 	word_data_t operator()(Word, channelID) const;
-	
-private:
-	//using std::map for reference stability
+
+ private:
+	// using std::map for reference stability
 	std::map<std::string, state> states;
 	dir_override dir;
-	
+
 	friend struct YAML::convert<state_machine>;
 };
 
@@ -66,16 +68,16 @@ private:
 
 namespace YAML {
 
-template<>
+template <>
 struct convert<fsm::state_machine> {
 	static bool decode(const Node& node, fsm::state_machine& sm);
 };
 
-template<>
+template <>
 struct convert<fsm::state> {
 	static bool decode(const Node& node, fsm::state& s);
 };
 
-}
+} // namespace YAML
 
 #endif //__MACHINES_H_INCLUDED__

@@ -4,21 +4,20 @@
 
 namespace tr {
 
-std::string filter(std::string whitelist, std::string_view input)
-{
+std::string filter(std::string whitelist, std::string_view input) {
 	if (whitelist.empty()) {
 		return {};
 	}
-	//ascii only
+	// ascii only
 	if (std::none_of(whitelist.begin(), whitelist.end(), [](char c) {
-		return static_cast<bool>(kblib::to_unsigned(c) & 128);
-	})) {
+	       return static_cast<bool>(kblib::to_unsigned(c) & 128);
+       })) {
 		std::array<bool, 256> mask{};
 		for (char c : whitelist) {
 			mask[kblib::to_unsigned(c)] = true;
 		}
-		
-		return [&]{
+
+		return [&] {
 			std::string out;
 			for (char c : input) {
 				if (mask[c]) {
@@ -28,19 +27,20 @@ std::string filter(std::string whitelist, std::string_view input)
 			return out;
 		}();
 	}
-	//unicode
-	
+	// unicode
+
 	std::vector<char32_t> uwhitelist;
-	utf8::utf8to32(whitelist.begin(), whitelist.end(), std::back_inserter(uwhitelist));
+	utf8::utf8to32(whitelist.begin(), whitelist.end(),
+	               std::back_inserter(uwhitelist));
 	std::sort(uwhitelist.begin(), uwhitelist.end());
-	//work around std::vector<bool>
+	// work around std::vector<bool>
 	std::vector<signed char> mask(uwhitelist.back());
-	
+
 	for (char32_t c : uwhitelist) {
 		mask[kblib::to_unsigned(c)] = 1;
 	}
-	
-	return [&]{
+
+	return [&] {
 		std::string out;
 		for (char32_t c : input) {
 			if (c < mask.size() && mask[c]) {
@@ -53,22 +53,20 @@ std::string filter(std::string whitelist, std::string_view input)
 
 namespace {
 
-template <typename To, typename str>
-std::array<To, 256> ascii_buildmap(std::string_view set1, const str& set2)
-{
-	//by default, each character maps to itself
-	auto map = kblib::buildiota<std::array<To, 256>>('\0');
-	//fill in mappings
-	kblib::for_each(set1.begin(), set1.end(), set2.begin(), [&](char f, To t) {
-		map[kblib::to_unsigned(f)] = t;
-	});
-	return map;
-}
+   template <typename To, typename str>
+   std::array<To, 256> ascii_buildmap(std::string_view set1, const str& set2) {
+		// by default, each character maps to itself
+		auto map = kblib::buildiota<std::array<To, 256>>('\0');
+		// fill in mappings
+		kblib::for_each(set1.begin(), set1.end(), set2.begin(),
+		                [&](char f, To t) { map[kblib::to_unsigned(f)] = t; });
+		return map;
+	}
 
-} // namespace 
+} // namespace
 
-std::string translate(std::string_view set1, std::string set2, std::string_view input)
-{
+std::string translate(std::string_view set1, std::string set2,
+                      std::string_view input) {
 	if (set1.empty()) {
 		return std::string(input);
 	}
@@ -81,45 +79,44 @@ std::string translate(std::string_view set1, std::string set2, std::string_view 
 	};
 	bool set1_ascii = std::none_of(set1.begin(), set1.end(), is_multibyte);
 	bool set2_ascii = std::none_of(set2.begin(), set2.end(), is_multibyte);
-	if (set1_ascii && set2_ascii) { //ascii to ascii only
+	if (set1_ascii && set2_ascii) { // ascii to ascii only
 		auto map = ascii_buildmap<char>(set1, set2);
-		return kblib::build<std::string>(input.begin(), input.end(),
-			[&](char c) {
-				return map[kblib::to_unsigned(c)];
+		return kblib::build<std::string>(input.begin(), input.end(), [&](char c) {
+			return map[kblib::to_unsigned(c)];
 		});
-	} else if (set1_ascii) { //ascii to unicode
+	} else if (set1_ascii) { // ascii to unicode
 		auto map = ascii_buildmap<char32_t>(set1, utf8_string(set2));
-		return kblib::build_dy<utf8_string>(input.begin(), input.end(),
-			[&](char c) {
-				return map[kblib::to_unsigned(c)];
-		}).cpp_str();
+		return kblib::build_dy<utf8_string>(
+		           input.begin(), input.end(),
+		           [&](char c) { return map[kblib::to_unsigned(c)]; })
+		    .cpp_str();
 	}
-	//unicode to unicode
+	// unicode to unicode
 	auto uset1 = utf8_string(set1.data(), set1.size());
 	auto uset2 = utf8_string(set2.data(), set2.size());
-	auto limit = static_cast<std::size_t>(*std::max_element(set1.begin(), set1.end()));
-	
+	auto limit =
+	    static_cast<std::size_t>(*std::max_element(set1.begin(), set1.end()));
+
 	auto map = kblib::buildiota<std::vector<char32_t>>(limit, U'\0');
-	kblib::for_each(uset1.begin(), uset1.end(), uset2.begin(), [&](char32_t f, char32_t t) {
-		map[kblib::to_unsigned(f)] = t;
-	});
-	
+	kblib::for_each(
+	    uset1.begin(), uset1.end(), uset2.begin(),
+	    [&](char32_t f, char32_t t) { map[kblib::to_unsigned(f)] = t; });
+
 	auto uinput = utf8_string(input.data(), input.size());
-	return kblib::build_dy<utf8_string>(uinput.begin(), uinput.end(),
-		[&](char32_t c) {
-			return map[kblib::to_unsigned(c)];
-	}).cpp_str();
+	return kblib::build_dy<utf8_string>(
+	           uinput.begin(), uinput.end(),
+	           [&](char32_t c) { return map[kblib::to_unsigned(c)]; })
+	    .cpp_str();
 }
 
-//Algorithm adapted from python-tr make_char_list.
-//This does not support all features of POSIX tr; to be replaced later by the
-//algorithm used in the heirloom toolchest's tr.
-std::u32string expand_set(std::u32string_view set)
-{
+// Algorithm adapted from python-tr make_char_list.
+// This does not support all features of POSIX tr; to be replaced later by the
+// algorithm used in the heirloom toolchest's tr.
+std::u32string expand_set(std::u32string_view set) {
 	std::u32string list;
 	bool escape{false};
 	bool hyphen{false};
-	
+
 	for (char32_t c : set) {
 		if (c == U'\\') {
 			if (!escape) {
@@ -137,9 +134,7 @@ std::u32string expand_set(std::u32string_view set)
 		} else if (hyphen) {
 			char32_t start = list.back() + 1;
 			std::generate_n(std::back_inserter(list), c - start,
-				[start]() mutable {
-					return start++;
-			});
+			                [start]() mutable { return start++; });
 		}
 		list.push_back(c);
 		escape = false;
@@ -148,4 +143,4 @@ std::u32string expand_set(std::u32string_view set)
 	return list;
 }
 
-} //namespace tr
+} // namespace tr

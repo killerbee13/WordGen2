@@ -5,10 +5,8 @@
 #include <vector>
 
 template <typename String, >
-class generic_statemachine {
-	
-};
+class generic_statemachine {};
 
-using 
+using
 
 #endif //_KBSM_H_INCLUDED_
