@@ -1,6 +1,6 @@
 TEMPLATE = app
-CONFIG += c++17 thread warn_on
-CONFIG -= app_bundle console
+CONFIG += c++17 thread warn_on console
+CONFIG -= app_bundle
 CONFIG -= qt
 
 DESTDIR = bin
@@ -29,9 +29,9 @@ QMAKE_CXXFLAGS += -msse3 -march=native
 QMAKE_CXXFLAGS_DEBUG += -glldb -Og -fstandalone-debug -D_DEBUG
 QMAKE_CXXFLAGS_DEBUG += -fsanitize=address,undefined -fno-omit-frame-pointer
 
-QMAKE_CXXFLAGS_RELEASE += -Ofast -flto
+QMAKE_CXXFLAGS_RELEASE += -flto
 
-QMAKE_LFLAGS += -stdlib=libc++ -lc++ -lc++abi
+QMAKE_LFLAGS += -stdlib=libc++ -lc++ -lc++abi -fuse-ld=lld
 QMAKE_LFLAGS_DEBUG += -fsanitize=address,undefined
 QMAKE_LFLAGS -= -ccc-gcc-name g++
 
