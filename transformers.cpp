@@ -1060,6 +1060,9 @@ Word ReplaceStage::operator()(const Word& word) const {
 }
 
 Word datafile::transform(Word word, bool keephist, std::string_view sep) const {
+	// The 'freq' channel is special during generation, but not during
+	// formatting, so we stringize it here.
+	word.data.insert_or_assign("freq"_ch, std::to_string(word.freq));
 	for (const auto& stage : replace) {
 		// std::clog<<format(word, "{%all%}"sv)<<'\n';
 		word = stage(word);

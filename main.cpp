@@ -17,9 +17,6 @@
 
 #include "srell.hpp"
 
-std::string toUTF8(const std::u16string&) { return {}; }
-std::u16string fromUTF8(const std::string&) { return {}; }
-
 extern const char* vnum;
 randutils::random_generator<pcg64> randgen;
 
@@ -203,15 +200,21 @@ int main(int argc, char** argv) {
 		                                 "CHANNEL", cmd);
 		TCLAP::SwitchArg ipaMode("p", "ipa", "print IPA transcriptions (-c ipa)",
 		                         cmd);
+		TCLAP::SwitchArg showFreqs("f", "freqs",
+		                           "print calculated frequencies (-c freq)", cmd);
 		TCLAP::SwitchArg allChannels(
-		    "C", "printAll", "print all channels present (overrides -c, -p, -V)",
-		    cmd);
-		TCLAP::ValueArg<int> depth("d", "depth", "maximum recursion depth", false,
-		                           -1, "int", cmd);
-		TCLAP::ValueArg<int> expansions("e", "expansions",
-		                                "maximum number of expansions (implies "
-		                                "-d equal to -e) (defaults to depth^2)",
-		                                false, -1, "int", cmd);
+		    "C", "printAll",
+		    "print all channels present (overrides -c, -p, -f, -V, -F)", cmd);
+		TCLAP::ValueArg<int> depth(
+		    "d", "depth",
+		    "maximum recursion depth (defaults to 24, or equal to expansion "
+		    "limit if -e is used without -d.)",
+		    false, -1, "int", cmd);
+		TCLAP::ValueArg<int> expansions(
+		    "e", "expansions",
+		    "maximum number of expansions (implies "
+		    "-d equal to -e if used alone) (defaults to depth^2)",
+		    false, -1, "int", cmd);
 		TCLAP::SwitchArg HTMLMode("H", "html", "write output as HTML table", cmd);
 		TCLAP::ValueArg<int> num("n", "num", "number of words to generate", false,
 		                         1, "int", cmd);
@@ -223,6 +226,8 @@ int main(int argc, char** argv) {
 		TCLAP::ValueArg<string> fstr("F", "fmt",
 		                             "format string for printing words", false,
 		                             "", "fmt_str", cmd);
+		TCLAP::ValueArg<string> hfstr("", "hfmt", "format string for the header",
+		                              false, "", "fmt_str", cmd);
 		TCLAP::ValuesConstraint<string> loglevels("none", "err", "error", "warn",
 		                                          "notice", "info", "debug");
 		TCLAP::ValueArg<string> loglevel(
@@ -230,16 +235,16 @@ int main(int argc, char** argv) {
 		    false, "notice", &loglevels, cmd);
 
 		TCLAP::SwitchArg listZeros("0", "listZeros",
-		                           "list: include 0-frequency values", cmd);
+		                           "list: include 0-frequency values. NYI", cmd);
 
-		TCLAP::SwitchArg dumpREs("", "regex", "diag: Dump regular expressions",
+		TCLAP::SwitchArg dumpREs("", "regex", "diag: Dump regular expressions. NYI",
 		                         cmd);
-		TCLAP::SwitchArg dumpNodes("", "nodes", "diag: Dump switching nodes",
+		TCLAP::SwitchArg dumpNodes("", "nodes", "diag: Dump switching nodes. NYI",
 		                           cmd);
 		TCLAP::SwitchArg testREs(
 		    "", "retest", "diag: Apply tranformations from CHANNELS to input",
 		    cmd);
-		TCLAP::SwitchArg EbnfExport("", "bnf", "diag: Export to EBNF (val only)",
+		TCLAP::SwitchArg EbnfExport("", "bnf", "diag: Export to EBNF (val only). NYI",
 		                            cmd);
 		TCLAP::MultiArg<string> testParser(
 		    "", "tstr", "diag: Test template parser with file(s)", false,
@@ -270,6 +275,9 @@ int main(int argc, char** argv) {
 		}
 		if (ipaMode.getValue()) {
 			printChannels.push_back("ipa");
+		}
+		if (showFreqs.getValue()) {
+			printChannels.push_back("freq");
 		}
 		if (showPaths.getValue()) {
 			printChannels.push_back("path");
@@ -308,7 +316,7 @@ int main(int argc, char** argv) {
 				return log_level::debug;
 			default:
 				log_warn("Unknown log level ", kblib::quoted(loglevel.getValue()),
-				         " ignored.");
+				         " ignored. Validation bug?");
 				return get_log_level();
 			}
 		}());
@@ -333,29 +341,34 @@ int main(int argc, char** argv) {
 		// std::ifstream retest(file.getValue());
 		// testRE(retest);
 		try {
-			string fmt = [&] {
+			auto gen_format = [&](const auto& format, bool header) {
 				if (allChannels.getValue()) {
 					if (HTMLMode.getValue()) {
-						return "<tr>{%all%!h}{path!h}</tr>"s;
+						if (header) {
+							return "<tr>{%all%!H}{path!H}</tr>"s;
+						} else {
+							return "<tr>{%all%!h}{path!h}</tr>"s;
+						}
 					}
 					return "{%all%}\t{path}"s;
-				} else if (fstr.getValue().empty()) {
-					std::string mods = [&] {
-						if (HTMLMode.getValue()) {
-							return "!h";
+				} else if (format.empty()) {
+					std::string flags;
+					if (HTMLMode.getValue()) {
+						if (header) {
+							flags = "!H";
 						} else {
-							return "";
+							flags = "!h";
 						}
-					}();
+					}
 					auto base_str = std::accumulate(
 					    printChannels.begin(), printChannels.end(), std::string{},
 					    [&, first = true](std::string out,
 					                      const std::string& ch) mutable {
 						    if (first || HTMLMode.getValue()) {
 								 first = false;
-								 return kblib::concat(out, '{', ch, mods, '}');
+								 return kblib::concat(out, '{', ch, flags, '}');
 							 } else {
-								 return kblib::concat(out, "\\t{", ch, mods, '}');
+								 return kblib::concat(out, "\\t{", ch, flags, '}');
 							 }
 					    });
 					if (HTMLMode.getValue()) {
@@ -364,12 +377,14 @@ int main(int argc, char** argv) {
 					return base_str;
 				} else {
 					if (HTMLMode.getValue()) {
-						return kblib::concat(
-						    "<tr>", kblib::html_encode(fstr.getValue()), "</tr>");
+						return kblib::concat("<tr>", kblib::html_encode(format),
+						                     "</tr>");
 					}
-					return fstr.getValue();
+					return format;
 				}
-			}();
+			};
+			string fmt = gen_format(fstr.getValue(), false);
+			string hfmt = gen_format(hfstr.getValue(), true);
 			// cout<<"Using format "<<kblib::quoted(fmt)<<'\n';
 			if (command.getValue() == "gen"s) {
 				RandomGenerator rng(seed_data);
@@ -384,6 +399,17 @@ int main(int argc, char** argv) {
 					}
 					return 1;
 				}
+
+				if (HTMLMode.getValue()) {
+					std::cout << "<table>";
+				}
+				if (!quiet.getValue()) {
+					std::cout << format(Data.channelNames, hfmt) << '\n';
+					if (!HTMLMode.getValue()) {
+						std::cout << kblib::repeat('-', 40) << '\n';
+					}
+				}
+
 				for (int n = 0; n != num.getValue(); ++n) {
 					try {
 						int e{};
@@ -402,6 +428,10 @@ int main(int argc, char** argv) {
 						return 1;
 					}
 				}
+				if (HTMLMode.getValue()) {
+					std::cout << "</table>\n";
+				}
+
 			} else if (command.getValue() == "list"s) {
 				cerr << "list not implemented yet.\n";
 				return 1;
@@ -431,6 +461,7 @@ int main(int argc, char** argv) {
 						srell::u8regex re(regex);
 					}
 				} else if (dumpfmt.getValue()) {
+					cout << std::quoted(hfmt) << '\n';
 					cout << std::quoted(fmt) << '\n';
 				} else {
 					cout << "d: " << cdepth << " e: " << cexps

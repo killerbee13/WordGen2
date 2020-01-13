@@ -149,7 +149,12 @@ inline auto word_from_val(std::string v) -> word_data_t {
 	return ret;
 }
 
-std::string format(const Word&, std::string_view fmt);
+std::string format(const word_data_t& data, std::string_view fmt,
+                   const path_t* path = nullptr);
+
+inline std::string format(const Word& word, std::string_view fmt) {
+	return format(word.data, fmt, &word.path);
+}
 
 using string_transformer = std::function<word_data_t(Word, channelID)>;
 
@@ -185,7 +190,7 @@ class datafile {
 
 	static std::unordered_map<channelID, std::string>& ch_db();
 
-	vmap<channelID, std::string> channelNames;
+	word_data_t channelNames;
 	vmap<channelID, std::shared_ptr<datafile>> externFiles;
 	small_vector<ReplaceStage, 1> replace;
 	std::optional<std::string> startNode;

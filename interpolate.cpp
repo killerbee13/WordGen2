@@ -117,16 +117,20 @@ std::string format_path(const path_t& path) {
 	return out;
 }
 
-static std::string mod_string(const std::string& in, std::string_view mods) {
+static std::string mod_string(std::string_view in, std::string_view mods) {
 	using namespace kblib::literals;
 	switch (kblib::FNV32a(mods)) {
 	case ""_fnv32:
 	default:
-		return in;
+		return std::string(in);
 	case "q"_fnv32:
 		return kblib::quoted(in);
 	case "h"_fnv32:
 		return kblib::concat("<td>", kblib::html_encode(in), "</td>");
+	case "Hh"_fnv32:
+	case "hH"_fnv32:
+	case "H"_fnv32:
+		return kblib::concat("<th>", kblib::html_encode(in), "</th>");
 	case "e"_fnv32:
 		return kblib::escapify(in);
 	case "u"_fnv32:
@@ -134,7 +138,7 @@ static std::string mod_string(const std::string& in, std::string_view mods) {
 	}
 }
 
-std::string format(const Word& word, std::string_view fmt) {
+std::string format(const word_data_t& data, std::string_view fmt, const path_t* path) {
 	std::string out;
 	for (const auto& [text, spec, mods] : basic_parser(fmt)) {
 		if (!text.empty()) {
@@ -144,7 +148,7 @@ std::string format(const Word& word, std::string_view fmt) {
 			if (*spec == "%all%") {
 				bool htmlMode = (mods == "h");
 				out += std::accumulate(
-				    word.data.begin(), word.data.end(), std::string{},
+				    data.begin(), data.end(), std::string{},
 				    [&, mods = mods, first = true](
 				        std::string out,
 				        const std::pair<channelID, std::string>& ch) mutable {
@@ -154,10 +158,15 @@ std::string format(const Word& word, std::string_view fmt) {
 						 first = false;
 						 return out += mod_string(ch.second, mods);
 				    });
+				out += mod_string(data.at("freq"_ch), mods);
 			} else if (*spec == "path") {
-				out += format_path(word.path);
-			} else if (auto check = kblib::get_check(word.data, ch(*spec))) {
-				out += mod_string(word.data.at(ch(*spec)), mods);
+				if (path != nullptr) {
+					out += format_path(*path);
+				} else if (auto check = kblib::get_check(data, ch(*spec))) {
+					out += mod_string(check.it->second, mods);
+				}
+			} else if (auto check = kblib::get_check(data, ch(*spec))) {
+				out += mod_string(check.it->second, mods);
 			}
 		}
 	}
