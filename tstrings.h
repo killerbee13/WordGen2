@@ -187,6 +187,7 @@ class bytecode_machine {
 	 * #p: escaped | (pipe) character
 	 * #lt: escaped < (less than) character
 	 * #gt: escaped > (greater than) character
+	 * #b: escaped \ (backslash) character
 	 *
 	 * #d: current expansion depth
 	 * #D: maximum expansion depth

@@ -244,7 +244,8 @@ struct noderef {
 };
 
 // After eval
-[[nodiscard]] cppcoro::generator<std::variant<std::string, noderef>>
+[[nodiscard]] cppcoro::generator<
+    std::variant<std::string, noderef, wordgen_error>>
 fparse(const datafile&, const std::string& s);
 
 Word chooseFrom(const datafile&, RandomGenerator&, counters, const node&,

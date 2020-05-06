@@ -237,15 +237,15 @@ int main(int argc, char** argv) {
 		TCLAP::SwitchArg listZeros("0", "listZeros",
 		                           "list: include 0-frequency values. NYI", cmd);
 
-		TCLAP::SwitchArg dumpREs("", "regex", "diag: Dump regular expressions. NYI",
-		                         cmd);
+		TCLAP::SwitchArg dumpREs("", "regex",
+		                         "diag: Dump regular expressions. NYI", cmd);
 		TCLAP::SwitchArg dumpNodes("", "nodes", "diag: Dump switching nodes. NYI",
 		                           cmd);
 		TCLAP::SwitchArg testREs(
 		    "", "retest", "diag: Apply tranformations from CHANNELS to input",
 		    cmd);
-		TCLAP::SwitchArg EbnfExport("", "bnf", "diag: Export to EBNF (val only). NYI",
-		                            cmd);
+		TCLAP::SwitchArg EbnfExport("", "bnf",
+		                            "diag: Export to EBNF (val only). NYI", cmd);
 		TCLAP::MultiArg<string> testParser(
 		    "", "tstr", "diag: Test template parser with file(s)", false,
 		    "filename", cmd);
@@ -342,15 +342,29 @@ int main(int argc, char** argv) {
 		// testRE(retest);
 		try {
 			auto gen_format = [&](const auto& format, bool header) {
+				std::string out;
 				if (allChannels.getValue()) {
 					if (HTMLMode.getValue()) {
+						out = "<tr>";
 						if (header) {
-							return "<tr>{%all%!H}{path!H}</tr>"s;
-						} else {
-							return "<tr>{%all%!h}{path!h}</tr>"s;
+							if (!noVal.getValue()) {
+								out += "{val!H}"s;
+							}
+							out += "{%all%!H}{path!H}"s;
 						}
+						else {
+							if (!noVal.getValue()) {
+								out += "{val!h}"s;
+							}
+							out += "{%all%!h}{path!h}"s;
+						}
+						out += "</tr>";
+					} else {
+						if (!noVal.getValue()) {
+							out = "{val}\t";
+						}
+						out += "{%all%}\t{path}";
 					}
-					return "{%all%}\t{path}"s;
 				} else if (format.empty()) {
 					std::string flags;
 					if (HTMLMode.getValue()) {
@@ -372,16 +386,18 @@ int main(int argc, char** argv) {
 							 }
 					    });
 					if (HTMLMode.getValue()) {
-						return kblib::concat("<tr>", base_str, "</tr>");
+						out = kblib::concat("<tr>", base_str, "</tr>");
 					}
 					return base_str;
 				} else {
 					if (HTMLMode.getValue()) {
-						return kblib::concat("<tr>", kblib::html_encode(format),
-						                     "</tr>");
+						out = kblib::concat("<tr>", kblib::html_encode(format),
+						                    "</tr>");
+					} else {
+						out = format;
 					}
-					return format;
 				}
+				return out;
 			};
 			string fmt = gen_format(fstr.getValue(), false);
 			string hfmt = gen_format(hfstr.getValue(), true);

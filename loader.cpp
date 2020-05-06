@@ -204,8 +204,8 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng) : bm(this, rng) {
 			for (auto&& v : channels.as<std::map<std::string, std::string>>()) {
 				channelNames.emplace(l_ch(v.first), std::move(v.second));
 			}
+			data.remove("channels");
 		}
-		data.remove("channels");
 	}
 	if (auto&& replace = data["replace"]) {
 		if (control_block_has_replace) {
@@ -218,8 +218,8 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng) : bm(this, rng) {
 				rs.actions[::l_ch(ch.first.as<std::string>())] =
 				    extractTransforms(ch.second, rformat);
 			}
+			data.remove("replace");
 		}
-		data.remove("replace");
 		if (data["replacement"]) {
 			log_notice("Treating 'replacement' as normal node because 'replace' "
 			           "overrides it");
@@ -298,7 +298,13 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng) : bm(this, rng) {
 		const auto& [name, argc, var] = parse_nodename(nodename);
 		tmp.declared_argc = argc;
 		tmp.variadic = var;
-		nodes[name].push_back(std::move(tmp));
+		auto& matching_nodes = nodes[name];
+		auto pos = std::lower_bound(matching_nodes.begin(), matching_nodes.end(),
+		                            tmp, [](const node& a, const node& b) {
+			                            return a.declared_argc > b.declared_argc;
+		                            });
+		matching_nodes.insert(pos, std::move(tmp));
+		//nodes[name].push_back(std::move(tmp));
 	}
 	log_debug();
 }

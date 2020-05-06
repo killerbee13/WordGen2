@@ -56,7 +56,18 @@ HEADERS += \
 
 DISTFILES += \
     helptext \
-    syllables.yml
+    syllables.yml \
+    CFGs.yml \
+    cmap.yml \
+    cpppre.yml \
+    english.yml \
+    ffb.yml \
+    jokes.yml \
+    english_compact.yml \
+    numbers.yml \
+    recursive.yml \
+    sajemtan.yml \
+    wordgen.py
 
 helptext_inc.target = ../WordGen2/helptext.inc
 helptext_inc.commands = ../xd/xd -dhelp_text ../WordGen2/helptext > ./helptext.inc

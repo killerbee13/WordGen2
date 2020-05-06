@@ -8,9 +8,9 @@
 #include <sstream>
 #include <string>
 
-#include "kblib/stringops.h"
 #include "kblib/containers.h"
 #include "kblib/convert.h"
+#include "kblib/stringops.h"
 
 enum class ec : unsigned {
 	unknown = 0,
@@ -18,7 +18,14 @@ enum class ec : unsigned {
 	no_feature,
 	// section 1: system errors
 	// section 2: YAML errors
+
 	// section 3: noderef syntax errors
+	n_internal = 300,
+	unterminated_noderef,
+	extra_rb,
+	lb_in_name,
+	illegal_escape,
+
 	// section 4: template string errors (parse time)
 	p_internal = 400,
 	bad_format,
@@ -64,8 +71,15 @@ const std::map<ec, std::string> err_strs{
 	 {ec::internal, "Internal error."},
 	 {ec::no_feature, "Feature not implemented yet."},
 
+	 // E300
+	 {ec::n_internal, "Internal error in parser."},
+	 {ec::unterminated_noderef, "Unterminated reference."},
+	 {ec::extra_rb, "Encountered '}' outside reference."},
+	 {ec::lb_in_name, "Encountered '{' inside reference."},
+	 {ec::illegal_escape, "Illegal escape sequence."},
+
 	 // E400
-	 {ec::p_internal, "Internal error in parser."},
+	 {ec::p_internal, "Internal error in template parser."},
 	 {ec::bad_format, "Invalid argref."},
 	 {ec::blank_fname, "Function names cannot be blank."},
 	 {ec::invalid_fname, "Invalid character in function name."},

@@ -150,10 +150,9 @@ class f_iterator {
 
 	f_iterator& operator--() {
 		--_p;
-		_p -= std::visit(kblib::visitor{[](tombstone_t t) { return t.dist; },
-		                                [](const live_type&) { return 0; },
-		                                [](backref_t d) { return d.dist_nvar; }},
-		                 *_p);
+		_p -= kblib::visit2(*_p, [](tombstone_t t) { return t.dist; },
+		                    [](const live_type&) { return 0; },
+		                    [](backref_t d) { return d.dist_nvar; });
 		return *this;
 	}
 	f_iterator& operator--(int) {
@@ -475,198 +474,195 @@ class falldown_array {
 	template <bool nothrow>
 	static typename BC::iterator
 	adjust_down(typename BC::iterator pos) noexcept(nothrow) {
-		return std::visit(kblib::visitor{
-			[&](tombstone_t) -> typename BC::iterator {
-				if constexpr (nothrow) {
-					return pos;
+		return kblib::visit2(*pos,
+		                     [&](tombstone_t) -> typename BC::iterator {
+			                     if constexpr (nothrow) {
+											return pos;
+										} else {
+											throw std::out_of_range("");
+										}
+		                     },
+		                     [&](live_type&) { return pos; },
+	                        [&](element_type&) { return pos; },
+	                        [&](backref_t d) { return pos - d.dist_var; });
 	}
-	else {
-		throw std::out_of_range("");
-	}
-}, [&](live_type&) { return pos; },
-		[&](backref_t d) { return pos - d.dist_var; }
-} // namespace wg_containers
-, *pos);
-}
 
-// Starting from the previous live value, adjusts all back- and
-// forward-references until it reaches the start position.
-void propagate_ref_end(index_type start) noexcept {
-	const auto start_pos = backing.begin() + start;
-	const auto end = backing.end();
-	auto [count, variadic] = scan_backward_for_last_var(start + 1);
-	auto dist_nvar = scan_backward_for_last_entry(start + 1);
-	for (auto it = start_pos + 1;
-	     it != end && !std::holds_alternative<live_type>(*it); ++it) {
-		if (variadic) {
-			*it = backref_t{count, dist_nvar};
-		} else {
-			*it = tombstone_t{count};
-		}
-		++count;
-		++dist_nvar;
-	}
-}
-// Repairs the structure of the falldown_array after a middle-insert. This
-// entails scanning forward to set backreferences, and backward to set next
-// indices.
-void propagate_ref_mid(index_type start) noexcept {
-	const typename BC::iterator pos = backing.begin() + start,
-	                            begin = backing.begin(), end = backing.end();
-
-	assert(start < backing.size());
-	assert(std::holds_alternative<live_type>(*pos));
-	auto& reference = std::get<live_type>(*pos);
-
-	propagate_ref_end(start);
-	if constexpr (AllowIteration) {
-		reference.next = scan_forward_for_next_entry(start + 1) - start;
-		if (reference.next + start == backing.size()) {
-			reference.next = npos;
-		}
-		auto last = scan_backward_for_last_entry(start - 1);
-		if (last != start) {
-			std::get<live_type>(backing[last]).next = (start - last);
+   // Starting from the previous live value, adjusts all back- and
+   // forward-references until it reaches the start position.
+   void propagate_ref_end(index_type start) noexcept {
+	   const auto start_pos = backing.begin() + start;
+		const auto end = backing.end();
+		auto [count, variadic] = scan_backward_for_last_var(start + 1);
+		auto dist_nvar = scan_backward_for_last_entry(start + 1);
+		for (auto it = start_pos + 1;
+		     it != end && !std::holds_alternative<live_type>(*it); ++it) {
+			if (variadic) {
+				*it = backref_t{count, dist_nvar};
+			} else {
+				*it = tombstone_t{count};
+			}
+			++count;
+			++dist_nvar;
 		}
 	}
+   // Repairs the structure of the falldown_array after a middle-insert. This
+   // entails scanning forward to set backreferences, and backward to set next
+   // indices.
+   void propagate_ref_mid(index_type start) noexcept {
+		const typename BC::iterator pos = backing.begin() + start;
 
-	return;
-}
+		assert(start < backing.size());
+		assert(std::holds_alternative<live_type>(*pos));
+		auto& reference = std::get<live_type>(*pos);
 
-// Perform a partial relative backward lookup:
-// If DoShadow, find the nearest live element and return the distance as well as
-// if it is variadic. Else, find the nearest variadic live element and return the
-// distance and true. Else, if there is no nearest variadic live element, return
-// the distance to the nearest nonvariadic live element, and false. Else, the
-// search reached the beginning. Return the distance to the beginning, and false.
-std::pair<difference_type, bool>
-scan_backward_for_last_var(index_type start) const noexcept {
-	const typename BC::const_iterator pos = backing.begin() + start,
-	                                  begin = backing.begin();
-	std::optional<difference_type> nvar_pos;
-	if (pos != begin) {
-		auto it = pos - 1;
-		difference_type steps = 0;
-		do {
-			++steps;
-			if (auto p = std::get_if<live_type>(&*it)) {
-				if constexpr (DoShadow) {
-					return {steps, p->variadic};
-				} else {
-					if (p->variadic) {
-						return {steps, true};
-					} else if (!nvar_pos) {
-						nvar_pos.emplace(steps);
+		propagate_ref_end(start);
+		if constexpr (AllowIteration) {
+			reference.next = scan_forward_for_next_entry(start + 1) - start;
+			if (reference.next + start == backing.size()) {
+				reference.next = npos;
+			}
+			auto last = scan_backward_for_last_entry(start - 1);
+			if (last != start) {
+				std::get<live_type>(backing[last]).next = (start - last);
+			}
+		}
+
+		return;
+	}
+
+	// Perform a partial relative backward lookup:
+	// If DoShadow, find the nearest live element and return the distance as well
+	// as if it is variadic. Else, find the nearest variadic live element and
+	// return the distance and true. Else, if there is no nearest variadic live
+	// element, return the distance to the nearest nonvariadic live element, and
+	// false. Else, the search reached the beginning. Return the distance to the
+	// beginning, and false.
+	std::pair<difference_type, bool>
+	scan_backward_for_last_var(index_type start) const noexcept {
+		const typename BC::const_iterator pos = backing.begin() + start,
+		                                  begin = backing.begin();
+		std::optional<difference_type> nvar_pos;
+		if (pos != begin) {
+			auto it = pos - 1;
+			difference_type steps = 0;
+			do {
+				++steps;
+				if (auto p = std::get_if<live_type>(&*it)) {
+					if constexpr (DoShadow) {
+						return {steps, p->variadic};
+					} else {
+						if (p->variadic) {
+							return {steps, true};
+						} else if (!nvar_pos) {
+							nvar_pos.emplace(steps);
+						}
 					}
+				} else if (auto p = std::get_if<backref_t>(&*it)) {
+					return {steps + p->dist_var, true};
+				} else if (auto p = std::get_if<tombstone_t>(&*it)) {
+					if (nvar_pos) {
+						return {*nvar_pos, false};
+					}
+					return {steps + p->dist, false};
 				}
-			} else if (auto p = std::get_if<backref_t>(&*it)) {
-				return {steps + p->dist_var, true};
-			} else if (auto p = std::get_if<tombstone_t>(&*it)) {
-				if (nvar_pos) {
-					return {*nvar_pos, false};
+			} while (--it != begin);
+			if (nvar_pos) {
+				return {*nvar_pos, false};
+			}
+			return {start, false};
+		} else {
+			return {0, false};
+		}
+	}
+	// Return the index of the next live value, starting at start.
+	index_type scan_forward_for_next_entry(index_type start) const noexcept {
+		return kblib::find_in_if(backing.begin() + start, backing.end(),
+		                         [](const element_type& el) {
+			                         return std::holds_alternative<live_type>(el);
+		                         }) +
+		       start;
+	}
+	// Return the index of the previous live value, starting at start.
+	index_type scan_backward_for_last_entry(index_type start) const noexcept {
+		// Naive search:
+		return kblib::find_last_in_if(
+		    backing.begin(), backing.begin() + start + 1,
+		    [](const element_type& el) {
+			    return std::holds_alternative<live_type>(el);
+		    });
+
+		// Assumes all preconditions are valid:
+		// const typename BC::const_iterator
+		// begin = backing.begin();
+		// typename BC::const_iterator
+		// pos = begin+start;
+		// for (index_type steps{}; pos != begin; ++steps,--pos) {
+		// if (std::holds_alternative<live_type>(*pos)) {
+		// return steps;
+		// } else if (auto p = std::get_if<backref_t>(&*pos)) {
+		// return steps + p->dist_var;
+		// } else if (auto p = std::get_if<tombstone_t>(&*pos)) {
+		// return steps + p->dist;
+		// }
+		// }
+		// return start;
+	}
+
+	void assert_conditions() noexcept {
+		using namespace std::literals;
+		std::cerr << "--------\n";
+		if (!backing.empty()) {
+			{
+				bool var{false};
+				index_type counter{};
+				index_type toNext{_first};
+				[[maybe_unused]] index_type idx = 0;
+				for (const auto& el : backing) {
+					std::cerr << idx++ << " b: -" << counter << " n: " << toNext
+					          << " v: " << var << " | ";
+					kblib::visit2(el,
+					              [&](tombstone_t) {
+						              std::cerr << "X\n";
+										  assert(!var);
+					              },
+					              [&](const live_type& e) {
+						              std::cerr << '[' << e.val << ','
+										            << (e.variadic ? 'T' : 'F');
+										  if constexpr (AllowIteration) {
+											  std::cerr << ',' << e.next;
+										  }
+										  std::cerr << "]\n";
+										  if constexpr (DoShadow) {
+											  var = e.variadic;
+											  counter = 0;
+										  } else {
+											  if (e.variadic) {
+												  var = true;
+												  counter = 0;
+											  }
+										  }
+										  assert(toNext == 0);
+										  toNext = e.next;
+					              },
+					              [&](backref_t b) {
+						              std::cerr << "b -" << b.dist_var << '\n';
+										  assert(b.dist_var == counter);
+										  assert(var);
+					              });
+					--toNext;
+					++counter;
 				}
-				return {steps + p->dist, false};
 			}
-		} while (--it != begin);
-		if (nvar_pos) {
-			return {*nvar_pos, false};
+			assert(!std::holds_alternative<live_type>(backing.back()));
 		}
-		return {start, false};
-	} else {
-		return {0, false};
+		return; // all good
 	}
-}
-// Return the index of the next live value, starting at start.
-index_type scan_forward_for_next_entry(index_type start) const noexcept {
-	return kblib::find_in_if(backing.begin() + start, backing.end(),
-	                         [](const element_type& el) {
-		                         return std::holds_alternative<live_type>(el);
-	                         }) +
-	       start;
-}
-// Return the index of the previous live value, starting at start.
-index_type scan_backward_for_last_entry(index_type start) const noexcept {
-	// Naive search:
-	return kblib::find_last_in_if(backing.begin(), backing.begin() + start + 1,
-	                              [](const element_type& el) {
-		                              return std::holds_alternative<live_type>(
-												    el);
-	                              });
 
-	// Assumes all preconditions are valid:
-	// const typename BC::const_iterator
-	// begin = backing.begin();
-	// typename BC::const_iterator
-	// pos = begin+start;
-	// for (index_type steps{}; pos != begin; ++steps,--pos) {
-	// if (std::holds_alternative<live_type>(*pos)) {
-	// return steps;
-	// } else if (auto p = std::get_if<backref_t>(&*pos)) {
-	// return steps + p->dist_var;
-	// } else if (auto p = std::get_if<tombstone_t>(&*pos)) {
-	// return steps + p->dist;
-	// }
-	// }
-	// return start;
-}
-
-void assert_conditions() noexcept {
-	using namespace std::literals;
-	std::cerr << "--------\n";
-	if (!backing.empty()) {
-		{
-			bool var{false};
-			index_type counter{};
-			index_type toNext{_first};
-			[[maybe_unused]] index_type idx = 0;
-			for (const auto& el : backing) {
-				std::cerr << idx++ << " b: -" << counter << " n: " << toNext
-				          << " v: " << var << " | ";
-				std::visit(kblib::visitor{[&](tombstone_t) {
-				                             std::cerr << "X\n";
-				                             assert(!var);
-				                          },
-				                          [&](const live_type& e) {
-				                             std::cerr << '[' << e.val << ','
-				                                       << (e.variadic ? 'T' : 'F');
-				                             if constexpr (AllowIteration) {
-				                                std::cerr << ',' << e.next;
-				                             }
-				                             std::cerr << "]\n";
-				                             if constexpr (DoShadow) {
-				                                var = e.variadic;
-				                                counter = 0;
-				                             } else {
-				                                if (e.variadic) {
-				                                   var = true;
-				                                   counter = 0;
-				                                }
-				                             }
-				                             assert(toNext == 0);
-				                             toNext = e.next;
-				                          },
-				                          [&](backref_t b) {
-				                             std::cerr << "b -" << b.dist_var
-				                                       << '\n';
-				                             assert(b.dist_var == counter);
-				                             assert(var);
-				                          }},
-				           el);
-				--toNext;
-				++counter;
-			}
-		}
-		assert(!std::holds_alternative<live_type>(backing.back()));
-	}
-	return; // all good
-}
-
-BC backing{tombstone_t{}};
-index_type _first{npos};
-size_type _size{};
-}
-;
-}
+	BC backing{tombstone_t{}};
+	index_type _first{npos};
+	size_type _size{};
+};
+} // namespace wg_containers
 
 void c_test_func();
 

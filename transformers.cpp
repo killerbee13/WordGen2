@@ -21,130 +21,116 @@ using kblib::lexical_coerce;
 using kblib::pop;
 
 [[nodiscard]] std::string stringize(const arg_t& arg) {
-	return std::visit(
-	    kblib::visitor{
-	        [](const std::string& str) { return str; },
-	        [](const std::vector<std::string>& vec) {
-	           return std::accumulate(vec.begin(), vec.end(), std::string{});
-	        },
-	        [](const node* n) {
-	           return kblib::concat(n->name, std::string(n->declared_argc, '|'),
-	                                kblib::repeat("..."s, n->variadic));
-	        },
-	        [](const std::unique_ptr<node>&) -> std::string {
-	           throw wordgen_error(ec::node_bad_cvt, "", "", "");
-	        },
-	        [](const wordgen_error& e) -> std::string { throw e; }},
-	    arg);
+	return kblib::visit2(
+	    arg, [](const std::string& str) { return str; },
+	    [](const std::vector<std::string>& vec) {
+		    return std::accumulate(vec.begin(), vec.end(), std::string{});
+	    },
+	    [](const node* n) {
+		    return kblib::concat(n->name, std::string(n->declared_argc, '|'),
+			                      kblib::repeat("..."s, n->variadic));
+	    },
+	    [](const std::unique_ptr<node>&) -> std::string {
+		    throw wordgen_error(ec::node_bad_cvt, "", "", "");
+	    },
+	    [](const wordgen_error& e) -> std::string { throw e; });
 }
 
 [[nodiscard]] static std::string stringize(const arg_t& arg,
                                            const std::string& joiner) {
-	return std::visit(
-	    kblib::visitor{[](const std::string& str) { return str; },
-	                   [&joiner](const std::vector<std::string>& vec) {
-	                      return std::accumulate(
-	                          vec.begin(), vec.end(), std::string{},
-	                          [&joiner](std::string l, const std::string& r) {
-	                             return (l += joiner) += r;
-	                          });
-	                   },
-	                   [](const node* n) {
-	                      return kblib::concat(
-	                          n->name, std::string(n->declared_argc, '|'),
-	                          kblib::repeat("..."s, n->variadic));
-	                   },
-	                   [](const std::unique_ptr<node>&) -> std::string {
-	                      throw wordgen_error(ec::node_bad_cvt, "", "", "");
-	                   },
-	                   [](const wordgen_error& e) -> std::string { throw e; }},
-	    arg);
+	return kblib::visit2(
+	    arg, [](const std::string& str) { return str; },
+	    [&joiner](const std::vector<std::string>& vec) {
+		    return kblib::sum(vec.begin(), vec.end(),
+			                   [&joiner](std::string l, const std::string& r) {
+				                   return (l += joiner) += r;
+			                   });
+	    },
+	    [](const node* n) {
+		    return kblib::concat(n->name, std::string(n->declared_argc, '|'),
+			                      kblib::repeat("..."s, n->variadic));
+	    },
+	    [](const std::unique_ptr<node>&) -> std::string {
+		    throw wordgen_error(ec::node_bad_cvt, "", "", "");
+	    },
+	    [](const wordgen_error& e) -> std::string { throw e; });
 }
 
 [[nodiscard]] std::string stringize(arg_t&& arg) {
-	return std::visit(
-	    kblib::visitor{
-	        [](std::string&& str) { return std::move(str); },
-	        [](std::vector<std::string>&& vec) {
-	           return std::accumulate(vec.begin(), vec.end(), std::string{});
-	        },
-	        [](const node* n) {
-	           return kblib::concat(n->name, std::string(n->declared_argc, '|'),
-	                                kblib::repeat("..."s, n->variadic));
-	        },
-	        [](const std::unique_ptr<node>&) -> std::string {
-	           throw wordgen_error(ec::node_bad_cvt, "", "", "");
-	        },
-	        [](const wordgen_error& e) -> std::string { throw e; }},
-	    std::move(arg));
+	return kblib::visit2(
+	    std::move(arg), [](std::string&& str) { return std::move(str); },
+	    [](std::vector<std::string>&& vec) {
+	       return std::accumulate(vec.begin(), vec.end(), std::string{});
+       },
+       [](const node* n) {
+	       return kblib::concat(n->name, std::string(n->declared_argc, '|'),
+			                      kblib::repeat("..."s, n->variadic));
+       },
+       [](const std::unique_ptr<node>&) -> std::string {
+	       throw wordgen_error(ec::node_bad_cvt, "", "", "");
+       },
+       [](const wordgen_error& e) -> std::string { throw e; });
 }
 
 [[nodiscard]] static std::string stringize(arg_t&& arg,
                                            const std::string& joiner) {
-	return std::visit(
-	    kblib::visitor{[](std::string&& str) { return std::move(str); },
-	                   [&joiner](std::vector<std::string>&& vec) {
-	                      return std::accumulate(
-	                          vec.begin(), vec.end(), std::string{},
-	                          [&joiner](std::string l, const std::string& r) {
-	                             return (l += joiner) += r;
-	                          });
-	                   },
-	                   [](const node* n) {
-	                      return kblib::concat(
-	                          n->name, std::string(n->declared_argc, '|'),
-	                          kblib::repeat("..."s, n->variadic));
-	                   },
-	                   [](const std::unique_ptr<node>&) -> std::string {
-	                      throw wordgen_error(ec::node_bad_cvt, "", "", "");
-	                   },
-	                   [](const wordgen_error& e) -> std::string { throw e; }},
-	    std::move(arg));
+	return kblib::visit2(
+	    std::move(arg), [](std::string&& str) { return std::move(str); },
+	    [&joiner](std::vector<std::string>&& vec) {
+	       return kblib::sum(vec.begin(), vec.end(),
+	                         [&joiner](std::string l, const std::string& r) {
+	                            return (l += joiner) += r;
+                            });
+       },
+       [](const node* n) {
+	       return kblib::concat(n->name, std::string(n->declared_argc, '|'),
+			                      kblib::repeat("..."s, n->variadic));
+       },
+       [](const std::unique_ptr<node>&) -> std::string {
+	       throw wordgen_error(ec::node_bad_cvt, "", "", "");
+       },
+       [](const wordgen_error& e) -> std::string { throw e; });
 }
 
 [[nodiscard]] static arg_t to_string(const arg_t& arg) {
-	return std::visit(
-	    kblib::visitor{
-	        [](const std::string& str) -> arg_t { return str; },
-	        [](const std::vector<std::string>& vec) -> arg_t {
-	           return std::accumulate(vec.begin(), vec.end(), std::string{});
-	        },
-	        [](const node* n) -> arg_t {
-	           return kblib::concat(n->name, std::string(n->declared_argc, '|'),
-	                                kblib::repeat("..."s, n->variadic));
-	        },
-	        [](const std::unique_ptr<node>&) -> arg_t {
-	           return wordgen_error(ec::node_bad_cvt, "", "", "");
-	        },
-	        [](const wordgen_error& e) -> arg_t { return e; }},
-	    arg);
+	return kblib::visit2(
+	    arg, [](const std::string& str) -> arg_t { return str; },
+	    [](const std::vector<std::string>& vec) -> arg_t {
+		    return std::accumulate(vec.begin(), vec.end(), std::string{});
+	    },
+	    [](const node* n) -> arg_t {
+		    return kblib::concat(n->name, std::string(n->declared_argc, '|'),
+			                      kblib::repeat("..."s, n->variadic));
+	    },
+	    [](const std::unique_ptr<node>&) -> arg_t {
+		    return wordgen_error(ec::node_bad_cvt, "", "", "");
+	    },
+	    [](const wordgen_error& e) -> arg_t { return e; });
 }
 
 [[nodiscard]] static arg_t to_string(arg_t&& arg) {
-	return std::visit(
-	    kblib::visitor{
-	        [](std::string&& str) -> arg_t { return std::move(str); },
-	        [](const std::vector<std::string>& vec) -> arg_t {
-	           std::string out;
-	           out.reserve(
-	               std::accumulate(vec.begin(), vec.end(), std::size_t{},
-	                               [](std::size_t acc, const std::string& s) {
-	                                  return acc + s.length();
-	                               }));
-	           std::copy(
-	               vec.begin(), vec.end(),
-	               kblib::consumer([&](const std::string& s) { out += s; }));
-	           return out;
-	        },
-	        [](const node* n) -> arg_t {
-	           return kblib::concat(n->name, std::string(n->declared_argc, '|'),
-	                                kblib::repeat("..."s, n->variadic));
-	        },
-	        [](const std::unique_ptr<node>&) -> arg_t {
-	           return wordgen_error(ec::node_bad_cvt, "", "", "");
-	        },
-	        [](const wordgen_error& e) -> arg_t { return e; }},
-	    std::move(arg));
+	return kblib::visit2(
+	    std::move(arg),
+	    [](std::string&& str) -> arg_t { return std::move(str); },
+	    [](const std::vector<std::string>& vec) -> arg_t {
+	       std::string out;
+	       out.reserve(
+			     std::accumulate(vec.begin(), vec.end(), std::size_t{},
+			                     [](std::size_t acc, const std::string& s) {
+			                        return acc + s.length();
+			                     }));
+			 std::copy(vec.begin(), vec.end(),
+			           kblib::consumer([&](const std::string& s) { out += s; }));
+			 return out;
+       },
+       [](const node* n) -> arg_t {
+	       return kblib::concat(n->name, std::string(n->declared_argc, '|'),
+			                      kblib::repeat("..."s, n->variadic));
+       },
+       [](const std::unique_ptr<node>&) -> arg_t {
+	       return wordgen_error(ec::node_bad_cvt, "", "", "");
+       },
+       [](const wordgen_error& e) -> arg_t { return e; });
 }
 
 // std::vector<std::string> flatten(argslist args)
@@ -167,18 +153,15 @@ using kblib::pop;
 	return std::accumulate(
 	    args.begin(), args.end(), std::vector<std::string>{},
 	    [](std::vector<std::string> vec, const arg_t& a) {
-		    std::visit(
-			     kblib::visitor{
-			         [&](const std::string& s) { vec.push_back(s); },
-			         [&](const std::vector<std::string>& v) {
-			            vec.insert(vec.end(), v.begin(), v.end());
-			         },
-			         [&](const node* n) { vec.push_back(stringize(n)); },
-			         [](const std::unique_ptr<node>&) {
-			            throw wordgen_error(ec::node_bad_cvt, "", "", "");
-			         },
-			         [](const wordgen_error& e) { throw e; }},
-			     a);
+		    kblib::visit2(a, [&](const std::string& s) { vec.push_back(s); },
+			               [&](const std::vector<std::string>& v) {
+				               vec.insert(vec.end(), v.begin(), v.end());
+			               },
+			               [&](const node* n) { vec.push_back(stringize(n)); },
+			               [](const std::unique_ptr<node>&) {
+				               throw wordgen_error(ec::node_bad_cvt, "", "", "");
+			               },
+			               [](const wordgen_error& e) { throw e; });
 			 return vec;
 	    });
 }
@@ -192,32 +175,32 @@ using kblib::pop;
 }
 
 [[nodiscard]] static std::vector<std::string> listize(arg_t arg) {
-	return std::visit(
-	    kblib::visitor{
-	        [](std::string&& s) -> std::vector<std::string> {
-	           std::vector<std::string> v;
-	           v.emplace_back(std::move(s));
-	           return v;
-	        },
-	        [](std::vector<std::string>&& v) -> std::vector<std::string> {
-	           return {std::move(v)};
-	        },
-	        [](const node* n) -> std::vector<std::string> {
-	           return std::vector<std::string>{stringize(n)};
-	        },
-	        [](const std::unique_ptr<node>&) -> std::vector<std::string> {
-	           throw wordgen_error(ec::node_bad_cvt, "", "", "");
-	        },
-	        [](const wordgen_error& e) -> std::vector<std::string> { throw e; }},
-	    std::move(arg));
+	return kblib::visit2(
+	    std::move(arg),
+	    [](std::string&& s) -> std::vector<std::string> {
+		    std::vector<std::string> v;
+			 v.emplace_back(std::move(s));
+			 return v;
+	    },
+	    [](std::vector<std::string>&& v) -> std::vector<std::string> {
+	       return {std::move(v)};
+       },
+       [](const node* n) -> std::vector<std::string> {
+	       return std::vector<std::string>{stringize(n)};
+       },
+       [](const std::unique_ptr<node>&) -> std::vector<std::string> {
+	       throw wordgen_error(ec::node_bad_cvt, "", "", "");
+       },
+       [](const wordgen_error& e) -> std::vector<std::string> { throw e; });
 }
 
 [[nodiscard]] arg_t Echo::operator()(argslist v) const {
 	try {
-		return std::accumulate(v.begin(), v.end(), std::string{},
-		                       [](std::string s, const arg_t& arg) {
-			                       return s += stringize(arg, "|");
-		                       });
+		std::string ret;
+		std::copy(v.begin(), v.end(), kblib::consumer([&](arg_t& a) {
+		             ret += stringize(std::move(a), "|");
+		          }));
+		return ret;
 	} catch (const wordgen_error& e) {
 		return e;
 	}
@@ -286,19 +269,16 @@ using kblib::pop;
 		return wordgen_error(ec::not_enough_args, "len",
 		                     std::to_string(args.size()), "");
 	}
-	return std::visit(
-	    kblib::visitor{[](const std::string&) -> arg_t { return "1"s; },
-	                   [](const std::vector<std::string>& vec) -> arg_t {
-	                      return std::to_string(vec.size());
-	                   },
-	                   [](const node* n) -> arg_t {
-	                      return std::to_string(n->vals.size());
-	                   },
-	                   [](const std::unique_ptr<node>& n) -> arg_t {
-	                      return std::to_string(n->vals.size());
-	                   },
-	                   [](const wordgen_error& e) -> arg_t { return e; }},
-	    args[0]);
+	return kblib::visit2(
+	    args[0], [](const std::string&) -> arg_t { return "1"s; },
+	    [](const std::vector<std::string>& vec) -> arg_t {
+		    return std::to_string(vec.size());
+	    },
+	    [](const node* n) -> arg_t { return std::to_string(n->vals.size()); },
+	    [](const std::unique_ptr<node>& n) -> arg_t {
+		    return std::to_string(n->vals.size());
+	    },
+	    [](const wordgen_error& e) -> arg_t { return e; });
 }
 
 template <typename T>
@@ -863,6 +843,23 @@ default_transformers(bytecode_machine* owner, datafile* df,
 	           [](const std::string& str) -> double { return std::stod(str); });
 	       return std::to_string(kblib::chooseCategorical(freqs, rng));
 	    }));
+	transformers.emplace(
+	    "oneof", make_transformer([&rng](argslist args) -> arg_t {
+	       auto exparams = flatten(std::move(args));
+	       return kblib::visit(exparams)(
+	           [&](std::vector<std::string>& options) -> arg_t {
+	              if (options.empty()) {
+	                 return wordgen_error(ec::not_enough_args, "oneof",
+	                                      std::to_string(options.size()),
+	                                      "(arguments have been flattened)");
+	              }
+	              std::uniform_int_distribution dist(std::size_t{},
+	                                                 options.size() - 1);
+	              return std::move(options[dist(rng)]);
+	           },
+	           [](wordgen_error& e) -> arg_t { return std::move(e); },
+	           [](auto& x) -> arg_t { return std::move(x); });
+	    }));
 
 	transformers.emplace("invoke", std::make_unique<Evaluator>(owner));
 #if 0
@@ -879,7 +876,7 @@ default_transformers(bytecode_machine* owner, datafile* df,
 	transformers.emplace("branches", make_transformer([df](argslist args) -> arg_t {
 		assert(args.size() > 0);
 		if (args.size() == 1) {
-			return kblib::visit(args.front(),
+	      return kblib::visit2(args.front(),
 				[](const node* n) {
 					return std::to_string(n->vals.size());
 				},
@@ -912,14 +909,14 @@ default_transformers(bytecode_machine* owner, datafile* df,
 				return kblib::build<std::vector<std::string>>(
 					n->freqs.begin(), n->freqs.end(),
 					[&](const std::variant<double, bytecodes>& v) {
-						return kblib::visit(v,
+					   return kblib::visit2(v,
 							[](double d) {return std::to_string(d);},
 							[&](const bytecodes& b) {return owner->eval(b);}
 						);
 					}
 				);
 			};
-			return kblib::visit(args.front(),
+			return kblib::visit2(args.front(),
 				node_to_freqs,
 				[&](const std::string& str) -> std::vector<std::string> {
 					const node* n = df->find_node(str);
@@ -957,12 +954,17 @@ default_transformers(bytecode_machine* owner, datafile* df,
 }
 
 [[nodiscard]] std::vector<std::pair<std::string, int>> default_names() {
-	return {{"p", -12}, {"lt", -11}, {"gt", -10}, {"d", -9},
-		     {"D", -8},  {"e", -7},   {"E", -6},   {"c", -5},
-		     {"C", -4},  {"a", -3},   {"A", -2},   {"...", -1}};
+	return {{"b", -13}, {"p", -12}, {"lt", -11}, {"gt", -10}, {"d", -9},
+		     {"D", -8},  {"e", -7},  {"E", -6},   {"c", -5},   {"C", -4},
+		     {"a", -3},  {"A", -2},  {"...", -1}};
 }
 
-[[nodiscard]] int bytecode_machine::min_argument() const { return -12; }
+[[nodiscard]] int bytecode_machine::min_argument() const {
+	assert(arg_names.size() > 0);
+	return std::min_element(arg_names.begin(), arg_names.end(),
+	                        [](auto& l, auto& r) { return l.second < r.second; })
+	    ->second;
+}
 
 ArgsType copy(const ArgsType& special, const std::vector<std::string>& vals) {
 	ArgsType ret{origin_tag{special.low()}};

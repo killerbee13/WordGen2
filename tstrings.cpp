@@ -105,9 +105,9 @@ class token_iterator {
 			};
 			const auto flag = srell::regex_constants::dotall;
 			const static std::vector<match_action> textmode {
-				{srell::regex{u8R"__(^((?:[^<>\\]|<<|>>|\\.)+))__"s, flag},
+				{srell::regex{u8R"__(^((?:[^<>\\]|<<|>>|\\.)+))__", flag},
 				 [](token_iterator* t, srell::smatch matches) {
-					 t->curr = {op::text, strip_escapes(matches.str(1))};
+					 t->curr = {op::text, matches.str(1)};
 				 }},
 				    {srell::regex{u8R"__(^<>)__", flag},
 					  [](token_iterator* t, srell::smatch) {
@@ -267,6 +267,10 @@ class token_iterator {
 			     [](token_iterator* t, srell::smatch) {
 			        t->error(ec::early_close);
 			     }},
+			    {srell::regex{u8R"__(\\\()__", flag},
+			     [](token_iterator* t, srell::smatch matches) {
+			        t->curr = {op::text, "("};
+			     }},
 			    {srell::regex{u8R"__(^[^>(|]*\()__", flag},
 			     [](token_iterator* t, srell::smatch) {
 			        t->error(ec::invalid_fname);
@@ -304,7 +308,7 @@ class token_iterator {
 			     }},
 			    {srell::regex{u8R"__(^((?:[^|()<>\\]|\\.)*)\|?)__", flag},
 			     [](token_iterator* t, srell::smatch matches) {
-			        t->curr = {op::text, strip_escapes(matches.str(1))};
+			        t->curr = {op::text, matches.str(1)};
 			     }},
 
 			    {srell::regex{u8R"__(^.+)__", flag},
@@ -434,6 +438,10 @@ bytecode_machine::eval(const bytecodes& in,
 	    std::vector<std::string>{p_args.begin() + argc, p_args.end()};
 	args[sa("A")] = std::vector<std::string>{p_args.begin(), p_args.end()};
 
+	args[sa("lt")] = "<";
+	args[sa("gt")] = ">";
+	args[sa("b")] = "\\";
+
 	struct frame {
 		const transformer* call = nullptr;
 		argslist args;
@@ -510,20 +518,16 @@ bytecode_machine::reverse_lookup(const transformer& t) const noexcept(false) {
 
 [[nodiscard]] std::string to_string(const op_data& data,
                                     const bytecode_machine& b) {
-	return std::visit(
-	    kblib::visitor{
-	        [](std::monostate) { return "NULL"s; },
-	        [](int i) { return std::to_string(i); },
-	        [](const std::string& s) { return kblib::quoted(s); },
-	        [&b](const transformer* t) {
-	           try {
-	              return '"' + b.reverse_lookup(*t) + "(\"";
-	           } catch (std::out_of_range&) {
-	              return "INVALID"s;
-	           }
-	        },
-	    },
-	    data);
+	return kblib::visit2(data, [](std::monostate) { return "NULL"s; },
+	                     [](int i) { return std::to_string(i); },
+                        [](const std::string& s) { return kblib::quoted(s); },
+                        [&b](const transformer* t) {
+	                        try {
+		                        return '"' + b.reverse_lookup(*t) + "(\"";
+	                        } catch (std::out_of_range&) {
+		                        return "INVALID"s;
+	                        }
+                        });
 }
 
 [[nodiscard]] std::string to_string(const bytecode_op& op,
@@ -547,20 +551,17 @@ bytecode_machine::reverse_lookup(const transformer& t) const noexcept(false) {
 
 [[nodiscard]] std::string serialize(const bytecode_op& op,
                                     const bytecode_machine& b) {
-	auto data = std::visit(
-	    kblib::visitor{
-	        [](std::monostate) { return "null"s; },
-	        [](int i) { return std::to_string(i); },
-	        [](const std::string& s) { return kblib::quoted(s); },
-	        [&b](const transformer* t) {
-	           try {
-	              return b.reverse_lookup(*t);
-	           } catch (std::out_of_range&) {
-	              return "INVALID"s;
-	           }
-	        },
-	    },
-	    op.data);
+	auto data =
+	    kblib::visit2(op.data, [](std::monostate) { return "null"s; },
+	                  [](int i) { return std::to_string(i); },
+	                  [](const std::string& s) { return kblib::quoted(s); },
+	                  [&b](const transformer* t) {
+		                  try {
+			                  return b.reverse_lookup(*t);
+		                  } catch (std::out_of_range&) {
+			                  return "INVALID"s;
+		                  }
+	                  });
 	switch (op.type) {
 	case op::null:
 		return "null	" + data;

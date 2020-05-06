@@ -13,4 +13,7 @@ using tmap = flat_map<K, V, std::less<>, AC>;
 template <typename K, typename V, std::size_t N = 4>
 using vmap = flat_map<K, V, std::less<>, small_vector<std::pair<K, V>, N>>;
 
+template <typename K, typename V, typename C, std::size_t N = 4>
+using vmapc = flat_map<K, V, C, small_vector<std::pair<K, V>, N>>;
+
 #endif

@@ -138,7 +138,8 @@ static std::string mod_string(std::string_view in, std::string_view mods) {
 	}
 }
 
-std::string format(const word_data_t& data, std::string_view fmt, const path_t* path) {
+std::string format(const word_data_t& data, std::string_view fmt,
+                   const path_t* path) {
 	std::string out;
 	for (const auto& [text, spec, mods] : basic_parser(fmt)) {
 		if (!text.empty()) {
@@ -147,22 +148,24 @@ std::string format(const word_data_t& data, std::string_view fmt, const path_t* 
 		if (spec) {
 			if (*spec == "%all%") {
 				bool htmlMode = (mods == "h");
+				out += mod_string(data.at("val"_ch), mods);
 				out += std::accumulate(
 				    data.begin(), data.end(), std::string{},
-				    [&, mods = mods, first = true](
+				    [&, mods = mods](
 				        std::string out,
 				        const std::pair<channelID, std::string>& ch) mutable {
-					    if (!(first || htmlMode)) {
-							 out.push_back('\t');
-						 }
-						 first = false;
-						 return out += mod_string(ch.second, mods);
+					if (htmlMode) {
+						out += "</tr><tr>";
+					} else {
+						out += "\t";
+					}
+					    return out += mod_string(ch.second, mods);
 				    });
 				out += mod_string(data.at("freq"_ch), mods);
 			} else if (*spec == "path") {
 				if (path != nullptr) {
 					out += format_path(*path);
-				} else if (auto check = kblib::get_check(data, ch(*spec))) {
+				} else if (auto check = kblib::get_check(data, "path"_ch)) {
 					out += mod_string(check.it->second, mods);
 				}
 			} else if (auto check = kblib::get_check(data, ch(*spec))) {
@@ -178,15 +181,15 @@ small_vector<double, 16> freqs_of(const bytecode_machine& bm, const node& n,
                                   const counters& c, int argc) {
 	return kblib::build<small_vector<double, 16>>(
 	    n.freqs.begin(), n.freqs.end(), [&](auto v) {
-		    return std::visit(
-			     kblib::visitor{// Negative frequencies are set to zero
-			                    [](double f) { return std::max(f, 0.); },
-			                    [&](const bytecodes& v) {
-			                       return std::max(kblib::lexical_cast<double>(
-			                                           bm.eval(v, args, c, argc)),
-			                                       0.);
-			                    }},
-			     v);
+		    return kblib::visit2(
+			     v,
+			     // Negative frequencies are set to zero
+			     [](double f) { return std::max(f, 0.); },
+			     [&](const bytecodes& v) {
+				     return std::max(
+					      kblib::lexical_cast<double>(bm.eval(v, args, c, argc)),
+					      0.);
+			     });
 	    });
 }
 
@@ -204,14 +207,12 @@ fixed_branch apply_args_lazy(const bytecode_machine& bm, const node& n,
 	const auto& ocsel = n.other_channels[selection];
 	return fixed_branch{
 		 bm.eval(valsel, args, c, argc),
-		 std::visit(kblib::visitor{[](double f) { return std::max(f, 0.); },
-		                           [&](const bytecodes& v) {
-		                              return std::max(
-		                                  kblib::lexical_cast<double>(
-		                                      bm.eval(v, args, c, argc)),
-		                                  0.);
-		                           }},
-		            n.freqs[selection]),
+		 kblib::visit2(
+		     n.freqs[selection], [](double f) { return std::max(f, 0.); },
+		     [&](const bytecodes& v) {
+			     return std::max(
+				      kblib::lexical_cast<double>(bm.eval(v, args, c, argc)), 0.);
+		     }),
 		 [&] {
 			 auto x = kblib::build<small_vector<
 			     std::pair<channelID, std::string>,
@@ -245,40 +246,51 @@ Word chooseFrom(
 	// std::clog<<"node: "<<n.name;
 	auto computed_freqs = [&] {
 		auto raw_freqs = freqs_of(data.bm, n, args, c, n.declared_argc);
-		return std::visit(
-		    kblib::visitor{
-		        [&](std::monostate) { return raw_freqs; },
-		        [&](const flist_t& fl) {
-		           std::copy_n(fl.begin(), std::min(fl.size(), raw_freqs.size()),
-		                       raw_freqs.begin());
-		           return raw_freqs;
-		        },
-		        [&](const ilist_t& il) {
-		           decltype(raw_freqs) new_freqs(raw_freqs.size(), 0.0);
-		           // std::clog<<'!';
-		           for (const auto& [idx, f] : il) {
-		              // std::clog<<' '<<idx;
-		              if (f) {
-		                 std::clog << ':' << *f;
-		                 new_freqs[idx] = *f;
-		              } else {
-		                 new_freqs[idx] = raw_freqs[idx];
-		              }
-		           }
-		           return new_freqs;
-		        },
-		    },
-		    freq_override);
+		return kblib::visit2(
+		    freq_override, [&](std::monostate) { return raw_freqs; },
+		    [&](const flist_t& fl) {
+		       std::copy_n(fl.begin(), std::min(fl.size(), raw_freqs.size()),
+		                   raw_freqs.begin());
+		       return raw_freqs;
+	       },
+	       [&](const ilist_t& il) {
+		       decltype(raw_freqs) new_freqs(raw_freqs.size(), 0.0);
+				 // std::clog<<'!';
+				 for (const auto& [idx, f] : il) {
+					 // std::clog<<' '<<idx;
+					 if (f) {
+						 std::clog << ':' << *f;
+						 new_freqs[idx] = *f;
+					 } else {
+						 new_freqs[idx] = raw_freqs[idx];
+					 }
+				 }
+				 return new_freqs;
+	       });
 	}();
-	// std::clog<<"\nfreqs:";
-	// for (auto& f : computed_freqs) {
-	// std::clog<<' '<<f;
-	// }
-	// std::clog<<'\n';
+//   std::clog << "node: " << n.name << "\n"
+//	          << "args: (" << args.size() << ") ";
+//	for (auto& a : args) {
+//		std::clog << ' ' << std::quoted(a);
+//	}
+//	std::clog << "\nfreqs:";
+//	for (auto& f : computed_freqs) {
+//		std::clog << ' ' << f;
+//	}
+//	std::clog << '\n';
 
-	auto selection = kblib::chooseCategorical(computed_freqs, rng);
+   // auto selection = kblib::chooseCategorical(computed_freqs, rng);
+
+   std::discrete_distribution dist(computed_freqs.begin(),
+	                                computed_freqs.end());
+	auto selection = dist(rng);
+
 	auto branch =
 	    apply_args_lazy(data.bm, n, args, c, n.declared_argc, selection);
+
+//	std::clog << "selected branch " << selection
+//	          << "; val: " << std::quoted(branch.val) << "\n";
+
 	double probability =
 	    computed_freqs[selection] /
 	    std::max(kblib::sum(computed_freqs.begin(), computed_freqs.end()),
@@ -306,34 +318,33 @@ Word chooseFrom(
 		return ret;
 	}
 	for (auto&& e : fparse(data, branch.val)) {
-		std::visit(
-		    kblib::visitor{
-		        [&](const std::string& s) {
-		           ret.val() += s;
-		           include_ocs();
-		        },
-		        [&](const noderef& nr) {
-		           if (!nr.source) {
-		              assert(false);
-		           }
-		           const auto* onode =
-		               (*nr.source)->find_node(nr.name, nr.args.size());
-		           if (!onode) {
-		              log_err("Node not found: ", kblib::quoted(nr.name),
-		                      " (with ", std::to_string(nr.args.size()),
-		                      " arguments).");
-		              std::abort();
-		              throw wordgen_error(ec::internal, "", "\n", branch.val);
-		           }
-		           auto tmp = chooseFrom(**nr.source, rng, incr(c), *onode,
-		                                 nr.args, nr.freq_override);
-		           for (auto&& ch : tmp.data) {
-		              ret.data[ch.first] += std::move(ch.second);
-		           }
-		           ret.freq *= tmp.freq;
-		           ret.path.children.push_back(tmp.path);
-		        }},
-		    e);
+		kblib::visit2(
+		    e,
+		    [&](const std::string& s) {
+			    ret.val() += s;
+				 include_ocs();
+		    },
+		    [&](const noderef& nr) {
+			    if (!nr.source) {
+					 assert(false);
+				 }
+				 const auto* onode =
+				     (*nr.source)->find_node(nr.name, nr.args.size());
+				 if (!onode) {
+					 log_err("Node not found: ", kblib::quoted(nr.name), " (with ",
+					         std::to_string(nr.args.size()), " arguments).");
+					 std::abort();
+					 throw wordgen_error(ec::internal, "", "\n", branch.val);
+				 }
+				 auto tmp = chooseFrom(**nr.source, rng, incr(c), *onode, nr.args,
+				                       nr.freq_override);
+				 for (auto&& ch : tmp.data) {
+					 ret.data[ch.first] += std::move(ch.second);
+				 }
+				 ret.freq *= tmp.freq;
+				 ret.path.children.push_back(tmp.path);
+		    },
+		    [&](wordgen_error& e) { throw std::move(e); });
 	}
 	return ret;
 }
@@ -497,7 +508,8 @@ struct parse_result {
 cppcoro::generator<parse_result> refParseSM(std::string refstr);
 cppcoro::generator<parse_result> refParseRE(std::string refstr);
 
-[[nodiscard]] cppcoro::generator<std::variant<std::string, noderef>>
+[[nodiscard]] cppcoro::generator<
+    std::variant<std::string, noderef, wordgen_error>>
 fparse(const datafile& domain, const std::string& s) {
 	/*
 		format:
@@ -523,14 +535,18 @@ fparse(const datafile& domain, const std::string& s) {
 			ignore(re('[^0-9.:]+'))
 	*/
 	// std::clog<<kblib::quoted(s)<<'\n';
-	for (const parse_result& val : refParseSM(s)) {
-		if (!val.literal.empty()) {
-			co_yield val.literal;
+	try {
+		for (const parse_result& val : refParseSM(s)) {
+			if (!val.literal.empty()) {
+				co_yield val.literal;
+			}
+			if (val.name) {
+				co_yield noderef{domain.lookup_domain(val.domain), *val.name,
+					              val.args, val.freq_override};
+			}
 		}
-		if (val.name) {
-			co_yield noderef{domain.lookup_domain(val.domain), *val.name, val.args,
-				              val.freq_override};
-		}
+	} catch (wordgen_error e) {
+		co_yield std::move(e);
 	}
 }
 
@@ -574,7 +590,6 @@ ilist_t scan_ilist(const std::string& input) {
 	const static thread_local srell::u8regex isep{
 		 u8R"__([^\d.:+=-]+(\d+)(?::([-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?))?)__",
 		 srell::regex_constants::dotall};
-	std::size_t pos = 0;
 	ilist_t ret;
 	for (srell::u8sregex_iterator it{input.begin(), input.end(), isep}, end{};
 	     it != end; ++it) {
@@ -588,6 +603,7 @@ ilist_t scan_ilist(const std::string& input) {
 	}
 	return ret;
 #if 0
+	std::size_t pos = 0;
 	while (pos < input.size()) {
 		auto opos = pos;
 		srell::u8smatch m;
@@ -661,6 +677,20 @@ cppcoro::generator<parse_result> refParseSM(std::string refstr) {
 		}
 	};
 
+	auto push_char = [&](char c, s state) {
+		if (state == s::literal) {
+			lit += c;
+		} else if (state == s::name) {
+			name += c;
+		} else if (state == s::flist) {
+			flist += c;
+		} else if (state == s::ilist) {
+			ilist += c;
+		} else if (state == s::args) {
+			args.back() += c;
+		}
+	};
+
 	for (char c : refstr) {
 		if (state == s::literal) {
 			if (c == '{') {
@@ -669,29 +699,36 @@ cppcoro::generator<parse_result> refParseSM(std::string refstr) {
 			} else if (c == '}') {
 				ostate = state;
 				state = s::rb;
+			} else if (c == '\\') {
+				ostate = state;
+				state = s::esc;
 			} else {
 				lit += c;
 			}
 		} else if (state == s::lb) {
 			if (c == '{') {
-				if (ostate == s::literal) {
-					lit += c;
-				} else if (ostate == s::name) {
-					name += c;
-				} else if (ostate == s::flist) {
-					flist += c;
-				} else if (ostate == s::ilist) {
-					ilist += c;
-				} else if (ostate == s::args) {
-					args.back() += c;
-				}
+				//				if (ostate == s::literal) {
+				//					lit += c;
+				//				} else if (ostate == s::name) {
+				//					name += c;
+				//				} else if (ostate == s::flist) {
+				//					flist += c;
+				//				} else if (ostate == s::ilist) {
+				//					ilist += c;
+				//				} else if (ostate == s::args) {
+				//					args.back() += c;
+				//				}
+				push_char(c, ostate);
 				state = ostate;
 			} else if (c == '}') {
 				if (ostate == s::literal) {
 					state = s::rb;
 					ostate = s::name;
 				} else {
-					throw std::invalid_argument("{ encountered in reference");
+					throw wordgen_error(
+					    ec::lb_in_name, kblib::quoted(refstr), "\n",
+					    "state=" + std::to_string(kblib::etoi(state)) +
+					        " ostate=" + std::to_string(kblib::etoi(ostate)) + '\n');
 				}
 			} else if (c == ':') {
 				state = s::flist;
@@ -715,21 +752,25 @@ cppcoro::generator<parse_result> refParseSM(std::string refstr) {
 			}
 		} else if (state == s::rb) {
 			if (c == '}') {
-				if (ostate == s::literal) {
-					lit += c;
-				} else if (ostate == s::name) {
-					name += c;
-				} else if (ostate == s::flist) {
-					flist += c;
-				} else if (ostate == s::ilist) {
-					ilist += c;
-				} else if (ostate == s::args) {
-					args.back() += c;
-				}
+				//				if (ostate == s::literal) {
+				//					lit += c;
+				//				} else if (ostate == s::name) {
+				//					name += c;
+				//				} else if (ostate == s::flist) {
+				//					flist += c;
+				//				} else if (ostate == s::ilist) {
+				//					ilist += c;
+				//				} else if (ostate == s::args) {
+				//					args.back() += c;
+				//				}
+				push_char(c, ostate);
 				state = ostate;
 			} else {
 				if (ostate == s::literal) {
-					throw std::invalid_argument("Single '}' encountered");
+					throw wordgen_error(
+					    ec::extra_rb, kblib::quoted(refstr), "\n",
+					    "state=" + std::to_string(kblib::etoi(state)) +
+					        " ostate=" + std::to_string(kblib::etoi(ostate)) + '\n');
 				} else if (c == '{') {
 					co_yield parse_result{lit, name, prep_fo(), args, domain};
 					state = s::lb;
@@ -819,20 +860,22 @@ cppcoro::generator<parse_result> refParseSM(std::string refstr) {
 			}
 		} else if (state == s::esc) {
 			if ("\\\"':!|{}"s.find(c) != std::string::npos) {
-				if (ostate == s::literal) {
-					lit += c;
-				} else if (ostate == s::name) {
-					name += c;
-				} else if (ostate == s::flist) {
-					flist += c;
-				} else if (ostate == s::ilist) {
-					ilist += c;
-				} else if (ostate == s::args) {
-					args.back() += c;
-				}
+				//				if (ostate == s::literal) {
+				//					lit += c;
+				//				} else if (ostate == s::name) {
+				//					name += c;
+				//				} else if (ostate == s::flist) {
+				//					flist += c;
+				//				} else if (ostate == s::ilist) {
+				//					ilist += c;
+				//				} else if (ostate == s::args) {
+				//					args.back() += c;
+				//				}
+				push_char(c, ostate);
 				state = ostate;
 			} else {
-				throw std::invalid_argument("Illegal escape: \\"s + c);
+				throw wordgen_error(ec::illegal_escape, "\\"s + c, "\n",
+				                    "in: " + kblib::quoted(refstr) + '\n');
 			}
 		}
 	}
@@ -840,8 +883,19 @@ cppcoro::generator<parse_result> refParseSM(std::string refstr) {
 		co_yield parse_result{lit, std::nullopt, prep_fo(), args, domain};
 	} else if (state == s::rb and ostate != s::literal) {
 		co_yield parse_result{lit, name, prep_fo(), args, domain};
+	} else if (state == s::rb and ostate == s::literal) {
+		throw wordgen_error(ec::extra_rb, kblib::quoted(refstr), "\n",
+		                    "state=" + std::to_string(kblib::etoi(state)) +
+		                        " ostate=" + std::to_string(kblib::etoi(ostate)) +
+		                        '\n');
+	} else if (state == s::esc and ostate == s::literal) {
+		// If a string ends with \, just treat it as a normal character.
+		co_yield parse_result{lit + '\\', std::nullopt, prep_fo(), args, domain};
 	} else {
-		throw std::invalid_argument("Unterminated reference");
+		throw wordgen_error(ec::unterminated_noderef, kblib::quoted(refstr), "\n",
+		                    "state=" + std::to_string(kblib::etoi(state)) +
+		                        " ostate=" + std::to_string(kblib::etoi(ostate)) +
+		                        '\n');
 	}
 }
 
@@ -879,7 +933,9 @@ cppcoro::generator<parse_result> refParseRE(std::string refstr) {
 	}
 }
 
-bool test_parser(std::vector<std::pair<std::string, parse_result>> tests) {}
+bool test_parser(std::vector<std::pair<std::string, parse_result>> tests) {
+	throw tests;
+}
 
 std::unordered_map<channelID, std::string>& datafile::ch_db() {
 	static std::unordered_map<channelID, std::string> db;
