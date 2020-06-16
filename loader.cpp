@@ -25,7 +25,7 @@ channelID l_ch(std::string_view name) {
 
 std::pair<int, bool> argsDeclared(std::string_view name) {
 	auto args_pos = name.find('|');
-	if (args_pos == name.npos) {
+	if (args_pos == std::string_view::npos) {
 		return {0, kblib::ends_with(name, "...")};
 	}
 	auto args_spec = name.substr(args_pos);
@@ -100,7 +100,7 @@ replace_sequence extractTransforms(const YAML::Node& data,
 		} else if (stage.IsSequence()) {
 			std::vector<std::pair<srell::regex, std::string>> steps;
 			for (const auto& step : stage) {
-				std::string match = step["m"].as<std::string>();
+				auto match = step["m"].as<std::string>();
 				if (match.empty()) {
 					continue;
 				}
@@ -291,7 +291,7 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng) : bm(this, rng) {
 					ocs[l_ch(channel)] = bm.to_bytes(data.as<std::string>());
 				}
 			}
-			if (val.size() == 0) {
+			if (val.empty()) {
 				val = bm.to_bytes("");
 			}
 		}
@@ -304,7 +304,7 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng) : bm(this, rng) {
 			                            return a.declared_argc > b.declared_argc;
 		                            });
 		matching_nodes.insert(pos, std::move(tmp));
-		//nodes[name].push_back(std::move(tmp));
+		// nodes[name].push_back(std::move(tmp));
 	}
 	log_debug();
 }
@@ -322,7 +322,7 @@ std::optional<state> toState(const YAML::Node& node) {
 				log_err("'set' rules must be a sequence.");
 				return std::nullopt;
 			}
-			for (const auto set : rule.second) {
+			for (const auto& set : rule.second) {
 				if (!set.IsSequence()) {
 					log_err("'set' rules must be a sequence of sequences.");
 					return std::nullopt;
@@ -529,8 +529,8 @@ bool convert<fsm::state_machine>::decode(const Node& node,
 		if (dir > 3 || dir < 0) {
 			log_warn("FSM directions should only be 0, 1, 2, or 3. Interpreting "
 			         "direction 'reversed: ",
-			         dir, "' as ", dir & 3, ".");
-			dir &= 3;
+			         dir, "' as ", dir & 3u, ".");
+			dir &= 3u;
 		}
 		sm.dir = static_cast<fsm::state_machine::dir_override>(dir);
 	} else {

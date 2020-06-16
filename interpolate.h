@@ -44,8 +44,8 @@ struct str_prefix {
 
 	constexpr str_prefix() : str{} {}
 
-	constexpr str_prefix(std::string_view s) : str{} {
-		kblib::copy_n(s.begin(), std::min(s.size(), (std::size_t)N), &str[0]);
+	/* implicit */ constexpr str_prefix(std::string_view s) : str{} {
+		kblib::copy_n(s.begin(), std::min(s.size(), N), &str[0]);
 	}
 
 	constexpr str_prefix reverse() const {
@@ -61,13 +61,15 @@ struct str_prefix {
 	template <std::size_t shift = std::numeric_limits<unsigned char>::digits*(N -
 	                                                                          1)>
 	constexpr auto to_uint() const {
-		using To = details::min_unsigned_t<N>;
+		using To = details::min_unsigned_t<N + shift / CHAR_BIT>;
 		static_assert(N <= sizeof(To));
 		if constexpr (N >= 2) {
 			return static_cast<To>(str[N - 1]) << shift |
-			       str_prefix<N - 1>(std::string_view{std::begin(str), N})
-			           .template to_uint<
-			               shift - std::numeric_limits<unsigned char>::digits>();
+			       static_cast<To>(
+			           str_prefix<N - 1>(std::string_view{std::begin(str), N})
+			               .template to_uint<
+			                   shift -
+			                   std::numeric_limits<unsigned char>::digits>());
 		} else {
 			return static_cast<To>(str[0]) << shift;
 		}
@@ -118,12 +120,12 @@ struct str_prefix {
 using channelID = uint64_t;
 
 constexpr inline channelID ch(std::string_view s) {
-	return (static_cast<uint64_t>(str_prefix<4>(s).to_uint_fast()) << 32 |
+	return (static_cast<uint64_t>(str_prefix<4>(s).to_uint_fast()) << 32u |
 	        kblib::FNVa<std::uint32_t>(s));
 }
 
 constexpr channelID operator""_ch(const char* s, std::size_t len) {
-	return (static_cast<uint64_t>(str_prefix<4>({s, len}).to_uint()) << 32 |
+	return (static_cast<uint64_t>(str_prefix<4>({s, len}).to_uint()) << 32u |
 	        kblib::FNVa<std::uint32_t>(std::string_view{s, len}));
 }
 
@@ -166,7 +168,7 @@ struct node {
 	std::vector<std::variant<double, bytecodes>> freqs;
 	std::vector<bytecodes> vals;
 	std::vector<Alternative> other_channels;
-	int declared_argc;
+	unsigned declared_argc;
 	bool variadic;
 	std::string name;
 };
@@ -187,7 +189,6 @@ Word chooseFrom(const datafile&, RandomGenerator&, counters, const node&,
 
 class datafile {
  public:
-	datafile() = default;
 	datafile(YAML::Node data, RandomGenerator&);
 
 	Word transform(Word, bool keephist, std::string_view hist_sep) const;
@@ -196,8 +197,9 @@ class datafile {
 	              const std::vector<std::string>& args,
 	              std::variant<std::monostate, flist_t, ilist_t> freq_override,
 	              bool keephist, std::string_view sep) {
-		auto w = transform(chooseFrom(*this, rng, c, node, args, freq_override),
-		                   keephist, sep);
+		auto w = transform(
+		    chooseFrom(*this, rng, c, node, args, std::move(freq_override)),
+		    keephist, sep);
 		bm.variables.clear();
 		return w;
 	}

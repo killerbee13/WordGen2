@@ -141,20 +141,19 @@ inline std::string format_err(ec err) {
 
 class wordgen_error : public std::runtime_error {
  public:
-	wordgen_error(const std::string& desc, const std::string& context,
-	              const std::string& loc, const std::string& info)
+	wordgen_error(std::string desc, std::string context, std::string loc,
+	              std::string info)
 	    : std::runtime_error(kblib::concat(desc, context, loc, info)),
-	      l1(std::make_shared<std::string>(desc)),
-	      l2(std::make_shared<std::string>(context)),
-	      l3(std::make_shared<std::string>(loc)),
-	      l4(std::make_shared<std::string>(info)), c(ec::unknown) {}
-	wordgen_error(ec err, const std::string& context, const std::string& loc,
-	              const std::string& info)
+	      l1(std::make_shared<std::string>(std::move(desc))),
+	      l2(std::make_shared<std::string>(std::move(context))),
+	      l3(std::make_shared<std::string>(std::move(loc))),
+	      l4(std::make_shared<std::string>(std::move(info))), c(ec::unknown) {}
+	wordgen_error(ec err, std::string context, std::string loc, std::string info)
 	    : std::runtime_error(kblib::concat(format_err(err), context, loc, info)),
 	      l1(std::make_shared<std::string>(format_err(err))),
-	      l2(std::make_shared<std::string>(context)),
-	      l3(std::make_shared<std::string>(loc)),
-	      l4(std::make_shared<std::string>(info)), c(err) {}
+	      l2(std::make_shared<std::string>(std::move(context))),
+	      l3(std::make_shared<std::string>(std::move(loc))),
+	      l4(std::make_shared<std::string>(std::move(info))), c(err) {}
 	std::shared_ptr<std::string> l1, l2, l3, l4;
 	ec c;
 	ec code() const { return c; }

@@ -5,7 +5,7 @@
 
 namespace detail {
 void log(std::string_view str);
-}
+} // namespace detail
 
 enum class log_level {
 	silent = 0,

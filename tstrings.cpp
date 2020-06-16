@@ -28,7 +28,7 @@ struct token {
 
 namespace {
 
-[[nodiscard]] std::string strip_escapes(std::string in) {
+[[nodiscard, maybe_unused]] std::string strip_escapes(std::string in) {
 	srell::regex double_lb("<<");
 	in = srell::regex_replace(in, double_lb, "<");
 	srell::regex double_rb(">>");
@@ -64,7 +64,7 @@ class token_iterator {
 		} while (!data.empty() && curr.type == op::null);
 		return *this;
 	}
-	token_iterator operator++(int) {
+	const token_iterator operator++(int) {
 		token_iterator tmp{*this};
 		do {
 			extract_next();
@@ -73,7 +73,7 @@ class token_iterator {
 	}
 
 	[[nodiscard]] explicit operator bool() const noexcept {
-		return curr.o_val.size();
+		return !curr.o_val.empty();
 	}
 
 	friend bool operator==(const token_iterator& a,
@@ -91,7 +91,7 @@ class token_iterator {
 		try {
 			if (cpos == ptrdiff_t(data.size())) {
 				// revert to sentinel on end of range
-				if (data.size()) {
+				if (!data.empty()) {
 					if (parenDepth != -1) {
 						error(ec::eos);
 					}
@@ -268,7 +268,7 @@ class token_iterator {
 			        t->error(ec::early_close);
 			     }},
 			    {srell::regex{u8R"__(\\\()__", flag},
-			     [](token_iterator* t, srell::smatch matches) {
+			     [](token_iterator* t, srell::smatch) {
 			        t->curr = {op::text, "("};
 			     }},
 			    {srell::regex{u8R"__(^[^>(|]*\()__", flag},
@@ -398,7 +398,7 @@ class tokenize {
 	case op::special_argument:
 		return {in.type, in.o_val};
 		break;
-	default:
+	case op::null:
 		return {op::null, {}};
 	}
 }
@@ -422,7 +422,8 @@ bytecode_machine::eval(const bytecodes& in,
                        const counters& c, int argc) const {
 	auto sa = [&](std::string_view a) { return special_argument(a); };
 
-	ArgsType args{origin_tag{min_argument()}, -min_argument() + p_args.size()};
+	ArgsType args{origin_tag{min_argument()},
+		           kblib::signed_cast<unsigned>(-min_argument()) + p_args.size()};
 	std::copy(p_args.begin(), p_args.end(), args.begin() - min_argument());
 	args[sa("d")] = std::to_string(c.depth);
 	args[sa("D")] = std::to_string(c.depthLimit);

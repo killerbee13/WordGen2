@@ -1,5 +1,5 @@
 TEMPLATE = app
-CONFIG += c++17 thread warn_on console
+CONFIG += c++2a thread warn_on console
 CONFIG -= app_bundle
 CONFIG -= qt
 
@@ -24,6 +24,8 @@ SOURCES += main.cpp \
 
 QMAKE_CXXFLAGS += -stdlib=libc++ -std=c++17 -fcoroutines-ts
 QMAKE_CXXFLAGS += -Wall -Wextra -pedantic-errors -Wno-missing-braces
+QMAKE_CXXFLAGS += -Wno-return-std-move-in-c++11 -Wno-undef -Wno-padded
+QMAKE_CXXFLAGS += -Wno-covered-switch-default
 QMAKE_CXXFLAGS += -msse3 -march=native
 
 QMAKE_CXXFLAGS_DEBUG += -glldb -Og -fstandalone-debug -D_DEBUG
@@ -52,7 +54,8 @@ HEADERS += \
     machines.h \
     parser.h \
     random.h \
-    tr.h
+    tr.h \
+    vnum.h
 
 DISTFILES += \
     helptext \
@@ -67,9 +70,14 @@ DISTFILES += \
     numbers.yml \
     recursive.yml \
     sajemtan.yml \
-    wordgen.py
+    wordgen.py \
+    .clang_tidy
 
 helptext_inc.target = ../WordGen2/helptext.inc
 helptext_inc.commands = ../xd/xd -dhelp_text ../WordGen2/helptext > ./helptext.inc
 
 QMAKE_EXTRA_TARGETS += helptext_inc
+
+BUILDNO = $$quote($$system(../get_git_commit.sh))
+DEFINES += N_COMMIT=\"$${BUILDNO}\"
+

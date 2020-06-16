@@ -1,4 +1,4 @@
-#ifndef _REPLACER_H_INCLUDED_
-#define _REPLACER_H_INCLUDED_
+#ifndef REPLACER_H_INCLUDED_
+#define REPLACER_H_INCLUDED_
 
-#endif
+#endif // REPLACER_H_INCLUDED_

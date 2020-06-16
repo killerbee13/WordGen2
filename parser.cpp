@@ -21,15 +21,21 @@ namespace {
 		digit = 1024,
 		xdigit = 2048,
 	};
-	constexpr c operator|(c l, c r) {
+	[[nodiscard]] constexpr c operator|(c l, c r) {
 		return static_cast<c>(static_cast<int>(l) | static_cast<int>(r));
 	}
-	constexpr c operator*(bool l, c r) { return l ? r : c::none; }
-	constexpr c operator*(c l, bool r) { return r ? l : c::none; }
+	[[nodiscard, maybe_unused]] constexpr c operator*(bool l, c r) {
+		return l ? r : c::none;
+	}
+	[[nodiscard, maybe_unused]] constexpr c operator*(c l, bool r) {
+		return r ? l : c::none;
+	}
 
-	constexpr bool in(int v, int min, int max) { return v >= min && v <= max; }
+	[[nodiscard]] constexpr bool in(int v, int min, int max) {
+		return v >= min && v <= max;
+	}
 
-	constexpr c classify_r(int c) {
+	[[nodiscard]] constexpr c classify_r(int c) {
 		return c::cntrl * (in(c, '\x0', '\x1F') || c == '\x7F') |
 		       c::print * (in(c, ' ', '~')) |
 		       c::space * (in(c, '\t', '\r') || c == ' ') |
@@ -40,21 +46,20 @@ namespace {
 		           (in(c, 'A', 'Z') || in(c, 'a', 'z') || in(c, '0', '9')) |
 		       c::alpha * (in(c, 'A', 'Z') || in(c, 'a', 'z')) |
 		       c::upper * (in(c, 'A', 'Z')) | c::lower * (in(c, 'a', 'z')) |
-		       c::digit * (in(c, '0', '9')) |
-		       c::xdigit * (in(c, '0', '9') || in(c, '0', '9'));
+		       c::digit * (in(c, '0', '9')) | c::xdigit * (in(c, '0', '9'));
 	}
 
-	constexpr std::array<c, 256> make_char_table() {
+	[[nodiscard]] constexpr std::array<c, 256> make_char_table() {
 		std::array<c, 256> a{};
-		for (int ch = 0; ch < 256; ++ch) {
-			a[ch] = classify_r(ch);
+		for (auto ch : kblib::range(256)) {
+			a[kblib::signed_cast<unsigned>(ch)] = classify_r(ch);
 		}
 		return a;
 	}
 
-	constexpr c classify(char ch) {
+	[[nodiscard, maybe_unused]] constexpr c classify(char ch) {
 		constexpr std::array<c, 256> table = make_char_table();
-		return table[ch];
+		return table[kblib::signed_cast<unsigned>(+ch)];
 	}
 
 } // namespace

@@ -1,5 +1,5 @@
-#ifndef __MACHINES_H_INCLUDED__
-#define __MACHINES_H_INCLUDED__
+#ifndef MACHINES_H_INCLUDED_
+#define MACHINES_H_INCLUDED_
 
 #include "interpolate.h"
 
@@ -80,4 +80,4 @@ struct convert<fsm::state> {
 
 } // namespace YAML
 
-#endif //__MACHINES_H_INCLUDED__
+#endif // MACHINES_H_INCLUDED_

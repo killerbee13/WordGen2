@@ -61,7 +61,7 @@ void c_test_func() {
 		std::cout << "info(3) == " << arr.info(3) << '\n';
 		try {
 			std::cerr << "[7]  == " << arr[7] << '\n';
-		} catch (const std::out_of_range& e) {
+		} catch (const std::out_of_range&) {
 			std::cerr << "illegal lookup\n";
 		} catch (...) {
 			assert(false);
@@ -110,7 +110,7 @@ void c_test_func() {
 		std::cout << "info(16) == " << arr.info(16) << '\n';
 		try {
 			std::cerr << "[3]  == " << arr[3] << '\n';
-		} catch (const std::out_of_range& e) {
+		} catch (const std::out_of_range&) {
 			std::cerr << "illegal lookup\n";
 		} catch (...) {
 			assert(false);

@@ -54,8 +54,9 @@ class floating_array : private std::deque<T, Allocator> {
 	floating_array(const floating_array& other) = default;
 	floating_array(const floating_array& other, const Allocator& alloc)
 	    : BC(static_cast<const BC&>(other), alloc), offset(other.offset) {}
-	floating_array(floating_array&& other) = default;
-	floating_array(floating_array&& other, const Allocator& alloc)
+	floating_array(floating_array&& other) noexcept = default;
+	floating_array(floating_array&& other, const Allocator& alloc) noexcept(
+	    noexcept(BC(static_cast<BC&&>(other), alloc)))
 	    : BC(static_cast<BC&&>(other), alloc), offset(other.offset) {}
 	floating_array(std::initializer_list<T> init,
 	               const Allocator& alloc = Allocator())
@@ -206,6 +207,8 @@ class floating_array : private std::deque<T, Allocator> {
 	}
 
 	friend bool operator==(const floating_array&, const floating_array&);
+
+	~floating_array() = default;
 
  private:
 	difference_type offset{0};

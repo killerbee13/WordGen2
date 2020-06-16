@@ -14,11 +14,11 @@
 
 #include "randutils.hpp"
 #include <pcg_random.hpp>
+static randutils::random_generator<pcg64> randgen;
 
 #include "srell.hpp"
 
-extern const char* vnum;
-randutils::random_generator<pcg64> randgen;
+#include "vnum.h"
 
 using std::cerr;
 using std::cin;
@@ -275,18 +275,18 @@ int main(int argc, char** argv) {
 
 		std::vector<std::string> printChannels;
 		if (!noVal.getValue()) {
-			printChannels.push_back("val");
+			printChannels.emplace_back("val");
 		}
 		if (ipaMode.getValue()) {
-			printChannels.push_back("ipa");
+			printChannels.emplace_back("ipa");
 		}
 		if (showFreqs.getValue()) {
-			printChannels.push_back("freq");
+			printChannels.emplace_back("freq");
 		}
 		if (showPaths.getValue()) {
-			printChannels.push_back("path");
+			printChannels.emplace_back("path");
 		}
-		for (auto c : channels) {
+		for (const auto& c : channels) {
 			printChannels.push_back(c);
 		}
 
@@ -296,7 +296,7 @@ int main(int argc, char** argv) {
 			seed_data.seed(seed.getValue().begin(), seed.getValue().end());
 		} else {
 			[&](auto& seed) {
-				std::array<std::uint32_t, 4> data;
+				std::array<std::uint32_t, 4> data{};
 				seed.param(data.begin());
 				seed_data.seed(data.begin(), data.end());
 			}(randutils::auto_seed_128{}.base());
@@ -462,7 +462,7 @@ int main(int argc, char** argv) {
 			} else if (command.getValue() == "diag"s) {
 				RandomGenerator rng;
 				bytecode_machine BM(nullptr, rng);
-				if (auto& tests = testParser.getValue(); tests.size()) {
+				if (auto& tests = testParser.getValue(); !tests.empty()) {
 					for (auto& t : tests) {
 						try {
 							std::ifstream tfile(t);

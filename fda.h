@@ -82,8 +82,8 @@ template <typename T>
 class el_impl<T, false> {
  public:
 	template <typename Ti>
-	el_impl(Ti&& v, bool var, [[maybe_unused]] std::ptrdiff_t)
-	    : val(v), variadic(var) {}
+	el_impl(Ti&& v, bool var, [[maybe_unused]] std::ptrdiff_t _)
+	    : val(std::forward(v)), variadic(var) {}
 	T val;
 	bool variadic;
 };
@@ -110,12 +110,14 @@ enum class fda_policy : unsigned {
 	DenyIteration = 2,
 };
 
-[[nodiscard]] constexpr fda_policy operator|(fda_policy l, fda_policy r) {
+[[nodiscard]] constexpr fda_policy operator|(fda_policy l,
+                                             fda_policy r) noexcept {
 	using kblib::etoi;
 	return static_cast<fda_policy>(etoi(l) | etoi(r));
 }
 
-[[nodiscard]] constexpr fda_policy operator&(fda_policy l, fda_policy r) {
+[[nodiscard]] constexpr fda_policy operator&(fda_policy l,
+                                             fda_policy r) noexcept {
 	using kblib::etoi;
 	return static_cast<fda_policy>(etoi(l) & etoi(r));
 }
@@ -142,7 +144,7 @@ class f_iterator {
 		_p += std::get<live_type>(*_p).next;
 		return *this;
 	}
-	f_iterator& operator++(int) {
+	const f_iterator operator++(int) {
 		auto tmp = *this;
 		operator++();
 		return tmp;
@@ -155,7 +157,7 @@ class f_iterator {
 		                    [](backref_t d) { return d.dist_nvar; });
 		return *this;
 	}
-	f_iterator& operator--(int) {
+	const f_iterator operator--(int) {
 		auto tmp = *this;
 		operator--();
 		return tmp;
@@ -167,14 +169,13 @@ class f_iterator {
 	}
 
 	template <typename T1, typename BI1>
-	friend bool operator==(const f_iterator<T1, BI1> a,
-	                       const f_iterator<T1, BI1> b) noexcept;
+	friend bool operator==(f_iterator<T1, BI1> a,
+	                       f_iterator<T1, BI1> b) noexcept;
 	template <typename T1, typename BI1>
-	friend bool operator<(const f_iterator<T1, BI1> a,
-	                      const f_iterator<T1, BI1> b) noexcept;
+	friend bool operator<(f_iterator<T1, BI1> a, f_iterator<T1, BI1> b) noexcept;
 
 	[[nodiscard]] auto get() const noexcept {
-		return &const_cast<const std::decay_t<decltype(*_p)>&>(*_p);
+		return &static_cast<const std::decay_t<decltype(*_p)>&>(*_p);
 	}
 
  private:
@@ -291,7 +292,7 @@ class falldown_array {
 
 	falldown_array() = default;
 	falldown_array(const falldown_array&) = default;
-	falldown_array(falldown_array&&) = default;
+	falldown_array(falldown_array&&) noexcept = default;
 
 	struct el_val {
 		index_type idx;
@@ -303,7 +304,7 @@ class falldown_array {
 	}
 
 	falldown_array& operator=(const falldown_array&) = default;
-	falldown_array& operator=(falldown_array&&) = default;
+	falldown_array& operator=(falldown_array&&) noexcept = default;
 	falldown_array& operator=(std::initializer_list<el_val> v) { assign(v); }
 
 	allocator_type get_allocator() const { return backing.get_allocator(); }
@@ -464,6 +465,8 @@ class falldown_array {
 		swap(a._first, b._first);
 		swap(a._size, b._size);
 	}
+
+	~falldown_array() = default;
 
  private:
 	// Perform a lookup.

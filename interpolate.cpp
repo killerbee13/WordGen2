@@ -283,8 +283,8 @@ Word chooseFrom(
 
    // auto selection = kblib::chooseCategorical(computed_freqs, rng);
 
-   std::discrete_distribution dist(computed_freqs.begin(),
-	                                computed_freqs.end());
+   std::discrete_distribution<std::size_t> dist(computed_freqs.begin(),
+	                                             computed_freqs.end());
 	auto selection = dist(rng);
 
 	auto branch =
@@ -315,7 +315,7 @@ Word chooseFrom(
 		include_ocs();
 		return ret;
 	}
-	if (branch.val == "") {
+	if (branch.val.empty()) {
 		include_ocs();
 		return ret;
 	}
@@ -547,7 +547,7 @@ fparse(const datafile& domain, const std::string& s) {
 					              val.args, val.freq_override};
 			}
 		}
-	} catch (wordgen_error e) {
+	} catch (wordgen_error& e) {
 		co_yield std::move(e);
 	}
 }
@@ -596,7 +596,7 @@ ilist_t scan_ilist(const std::string& input) {
 	for (srell::u8sregex_iterator it{input.begin(), input.end(), isep}, end{};
 	     it != end; ++it) {
 		ret.emplace_back(std::stoi((*it)[1]), [&]() -> std::optional<double> {
-			if ((*it)[2].length()) {
+			if ((*it)[2].length() > 0) {
 				return std::stod((*it)[2]);
 			} else {
 				return std::nullopt;
@@ -861,7 +861,7 @@ cppcoro::generator<parse_result> refParseSM(std::string refstr) {
 				args.back() += c;
 			}
 		} else if (state == s::esc) {
-			if ("\\\"':!|{}"s.find(c) != std::string::npos) {
+			if (R"(\"':!|{})"sv.find(c) != std::string_view::npos) {
 				//				if (ostate == s::literal) {
 				//					lit += c;
 				//				} else if (ostate == s::name) {
@@ -901,7 +901,7 @@ cppcoro::generator<parse_result> refParseSM(std::string refstr) {
 	}
 }
 
-// TODO: error handling
+// TODO(killerbee): error handling
 // bug: includes | in arguments after expansion
 cppcoro::generator<parse_result> refParseRE(std::string refstr) {
 	const static thread_local srell::u8regex ref{

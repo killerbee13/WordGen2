@@ -136,9 +136,9 @@ struct token;
 class datafile;
 
 struct counters {
-	int depthLimit;
-	int expansionsLimit;
-	int* expansions;
+	int depthLimit{};
+	int expansionsLimit{};
+	int* expansions{nullptr};
 	int depth{0};
 };
 inline counters incr(counters& c) {
@@ -234,8 +234,9 @@ class bytecode_machine {
 	// re-assign a name to a new transformer (key must already be associated with
 	// a transformer)
 	void reset(const std::string& key, std::unique_ptr<transformer> val) {
+		using namespace std::literals;
 		// . is an invariant function
-		assert(key != ".");
+		assert(key != "."sv);
 		auto it = transformers.find(key);
 		assert(it !=
 		       transformers.end()); // reset does not register new transformers
@@ -243,7 +244,8 @@ class bytecode_machine {
 	}
 	// clears a key
 	void unset(const std::string& key) {
-		assert(key != ".");
+		using namespace std::literals;
+		assert(key != "."sv);
 		auto it = transformers.find(key);
 		assert(it != transformers.end()); // key must be registered already
 		transformers.erase(it);

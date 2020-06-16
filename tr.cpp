@@ -10,7 +10,7 @@ std::string filter(std::string whitelist, std::string_view input) {
 	}
 	// ascii only
 	if (std::none_of(whitelist.begin(), whitelist.end(), [](char c) {
-	       return static_cast<bool>(kblib::to_unsigned(c) & 128);
+	       return static_cast<bool>(kblib::to_unsigned(c) & 128u);
        })) {
 		std::array<bool, 256> mask{};
 		for (char c : whitelist) {
@@ -20,7 +20,7 @@ std::string filter(std::string whitelist, std::string_view input) {
 		return [&] {
 			std::string out;
 			for (char c : input) {
-				if (mask[c]) {
+				if (mask[kblib::to_unsigned(c)]) {
 					out.push_back(c);
 				}
 			}
@@ -75,7 +75,7 @@ std::string translate(std::string_view set1, std::string set2,
 		set2.append(set1.length() - set2.length(), set2.back());
 	}
 	auto is_multibyte = [](char c) {
-		return static_cast<bool>(kblib::to_unsigned(c) & 128);
+		return static_cast<bool>(kblib::to_unsigned(c) & 128u);
 	};
 	bool set1_ascii = std::none_of(set1.begin(), set1.end(), is_multibyte);
 	bool set2_ascii = std::none_of(set2.begin(), set2.end(), is_multibyte);

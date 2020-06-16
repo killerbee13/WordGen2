@@ -1,12 +1,12 @@
-#ifndef _KBSM_H_INCLUDED_
-#define _KBSM_H_INCLUDED_
+#ifndef KBSM_H_INCLUDED_
+#define KBSM_H_INCLUDED_
 
 #include <optional>
 #include <vector>
 
-template <typename String, >
+template <typename String>
 class generic_statemachine {};
 
-using
+// using
 
-#endif //_KBSM_H_INCLUDED_
+#endif // KBSM_H_INCLUDED_

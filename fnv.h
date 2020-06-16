@@ -25,7 +25,7 @@ constexpr uint32_t FNV32a(it begin, it end) {
 		// get *p as a reference to array of unsigned char
 		auto repr = array_from_object(*p);
 		for (auto ch : repr) {
-			hval ^= (uint32_t)ch;
+			hval ^= std::uint32_t{ch};
 			hval *= FNV_32_PRIME;
 		}
 	}

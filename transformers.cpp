@@ -92,7 +92,7 @@ using kblib::pop;
        [](const wordgen_error& e) -> std::string { throw e; });
 }
 
-[[nodiscard]] static arg_t to_string(const arg_t& arg) {
+[[nodiscard, maybe_unused]] static arg_t to_string(const arg_t& arg) {
 	return kblib::visit2(
 	    arg, [](const std::string& str) -> arg_t { return str; },
 	    [](const std::vector<std::string>& vec) -> arg_t {
@@ -108,7 +108,7 @@ using kblib::pop;
 	    [](const wordgen_error& e) -> arg_t { return e; });
 }
 
-[[nodiscard]] static arg_t to_string(arg_t&& arg) {
+[[nodiscard, maybe_unused]] static arg_t to_string(arg_t&& arg) {
 	return kblib::visit2(
 	    std::move(arg),
 	    [](std::string&& str) -> arg_t { return std::move(str); },
@@ -343,7 +343,7 @@ template <typename op>
 		    args.at(1 + pFromStr(unsigned, stringize(std::move(args.at(0))))));
 	} catch (const wordgen_error& e) {
 		return e;
-	} catch (const std::out_of_range& e) {
+	} catch (const std::out_of_range&) {
 		return wordgen_error(
 		    ec::range_error, "?",
 		    kblib::concat("failed to index ", stringize(args.front())),
@@ -484,25 +484,26 @@ using math_type = std::variant<double, std::string>;
 	return ops.find(c) != std::string::npos;
 }
 
-[[nodiscard]] static math_type plus(math_type v1, math_type v2) {
+[[nodiscard]] static math_type plus(const math_type& v1, const math_type& v2) {
 	return lexical_coerce<double>(v1) + lexical_coerce<double>(v2);
 }
-[[nodiscard]] static math_type minus(math_type v1, math_type v2) {
+[[nodiscard]] static math_type minus(const math_type& v1, const math_type& v2) {
 	return lexical_coerce<double>(v1) - lexical_coerce<double>(v2);
 }
-[[nodiscard]] static math_type mul(math_type v1, math_type v2) {
+[[nodiscard]] static math_type mul(const math_type& v1, const math_type& v2) {
 	return lexical_coerce<double>(v1) * lexical_coerce<double>(v2);
 }
-[[nodiscard]] static math_type div(math_type v1, math_type v2) {
+[[nodiscard]] static math_type div(const math_type& v1, const math_type& v2) {
 	auto rhs = lexical_coerce<double>(v2);
 	if (rhs == 0) {
+		throw wordgen_error(ec::m_divzero, "", "", "");
 	}
 	return lexical_coerce<double>(v1) / rhs;
 }
-[[nodiscard]] static math_type pow(math_type v1, math_type v2) {
+[[nodiscard]] static math_type pow(const math_type& v1, const math_type& v2) {
 	return std::pow(lexical_coerce<double>(v1), lexical_coerce<double>(v2));
 }
-[[nodiscard]] static math_type cat(math_type v1, math_type v2) {
+[[nodiscard]] static math_type cat(const math_type& v1, const math_type& v2) {
 	return lexical_coerce<std::string>(v1) + lexical_coerce<std::string>(v2);
 }
 
@@ -557,7 +558,7 @@ using math_type = std::variant<double, std::string>;
 			} else {
 				math_type v2 = a;
 				if (pending) {
-					while (valstack.size()) {
+					while (!valstack.empty()) {
 						// print_state(v1, true);
 						if (opstack.empty()) {
 							throw wordgen_error(ec::bad_math, "pn",
@@ -644,7 +645,7 @@ using math_type = std::variant<double, std::string>;
 	try {
 		if (pFromStr(double, str) == 0)
 			return false;
-	} catch (std::runtime_error& e) {
+	} catch (std::runtime_error&) {
 		return true;
 	}
 	return true;
@@ -684,7 +685,7 @@ using math_type = std::variant<double, std::string>;
 	return (!truthy(args[0])) ? "1" : "0";
 }
 
-[[nodiscard]] static arg_t subscript(argslist args) {
+[[nodiscard, maybe_unused]] static arg_t subscript(argslist args) {
 	if (args.size() < 2) {
 		return wordgen_error(ec::not_enough_args, "[]",
 		                     std::to_string(args.size()), "");
@@ -694,7 +695,7 @@ using math_type = std::variant<double, std::string>;
 	                                  std::make_move_iterator(args.end())});
 	args.clear();
 
-	// TODO
+	// TODO(killerbee): write subscript function
 
 	return wordgen_error(ec::no_feature, "[]", "", "");
 }
@@ -715,7 +716,7 @@ using math_type = std::variant<double, std::string>;
 	return str;
 }
 
-[[nodiscard]] static arg_t polychannel_literal(argslist args) {
+[[nodiscard, maybe_unused]] static arg_t polychannel_literal(argslist args) {
 	// Replace literal nodes with an inline syntax, using template-strings.
 	// ex: <lit(val|a|ipa|a)>
 	// These control characters will be interpreted by the noderef layer.
@@ -737,7 +738,7 @@ using math_type = std::variant<double, std::string>;
 }
 
 [[nodiscard]] tmap<std::string, std::unique_ptr<transformer>>
-default_transformers(bytecode_machine* owner, datafile* df,
+default_transformers(bytecode_machine* owner, [[maybe_unused]] datafile* df,
                      RandomGenerator& rng) {
 	tmap<std::string, std::unique_ptr<transformer>> transformers;
 
@@ -785,6 +786,9 @@ default_transformers(bytecode_machine* owner, datafile* df,
 	          if (auto name = std::get_if<std::string>(&args[0])) {
 	             owner->variables.insert_or_assign(*name, std::move(args[1]));
 	             return args[1];
+	          } else {
+	             throw wordgen_error(ec::bad_arg_type, "expected name|value", "",
+	                                 "");
 	          }
 	       } else if (args.size() < 2) {
 	          throw wordgen_error(ec::not_enough_args, "Expected name|value.",
@@ -820,7 +824,7 @@ default_transformers(bytecode_machine* owner, datafile* df,
 	transformers.emplace(
 	    "rand", make_transformer([&rng](argslist argsin) -> arg_t {
 	       auto args = flatten_impl(std::move(argsin));
-	       if (args.size() == 0) {
+	       if (args.empty()) {
 	          throw wordgen_error(
 	              ec::bad_randspec,
 	              "No arguments received. Expected either max or min|max.", "",
@@ -854,7 +858,7 @@ default_transformers(bytecode_machine* owner, datafile* df,
 	transformers.emplace(
 	    "randint", make_transformer([&rng](argslist argsin) -> arg_t {
 	       auto args = flatten_impl(std::move(argsin));
-	       if (args.size() == 0) {
+	       if (args.empty()) {
 	          throw wordgen_error(
 	              ec::bad_randspec,
 	              "No arguments received. Expected either max or min|max.", "",
@@ -878,7 +882,9 @@ default_transformers(bytecode_machine* owner, datafile* df,
 	       auto freqs = kblib::build<std::vector<double>>(
 	           args.begin(), args.end(),
 	           [](const std::string& str) -> double { return std::stod(str); });
-	       return std::to_string(kblib::chooseCategorical(freqs, rng));
+	       std::discrete_distribution<std::size_t> dist(freqs.begin(),
+	                                                    freqs.end());
+	       return std::to_string(dist(rng));
 	    }));
 	transformers.emplace(
 	    "oneof", make_transformer([&rng](argslist args) -> arg_t {
@@ -997,7 +1003,7 @@ default_transformers(bytecode_machine* owner, datafile* df,
 }
 
 [[nodiscard]] int bytecode_machine::min_argument() const {
-	assert(arg_names.size() > 0);
+	assert(!arg_names.empty());
 	return std::min_element(arg_names.begin(), arg_names.end(),
 	                        [](auto& l, auto& r) { return l.second < r.second; })
 	    ->second;
@@ -1063,7 +1069,7 @@ Word ReplaceStage::operator()(const Word& word) const {
 		auto& chname = datafile::ch_db()[ch];
 		log_info(chname, ": ", kblib::quoted(kblib::get_or(word.data, ch, "")));
 		for (auto& step : act) {
-			ret.data = step(std::move(ret), ch);
+			ret.data = step(ret, ch);
 			log_debug("  ", kblib::quoted(kblib::get_or(word.data, ch, "")));
 			// ret.data.insert_or_assign(ch, step(ret, kblib::get_or(ret.data, ch,
 			// std::string{})));
@@ -1098,7 +1104,8 @@ Word ReplaceStage::operator()(const Word& word) const {
 	return ret;
 }
 
-Word datafile::transform(Word word, bool keephist, std::string_view sep) const {
+Word datafile::transform(Word word, [[maybe_unused]] bool keephist,
+                         [[maybe_unused]] std::string_view sep) const {
 	// The 'freq' channel is special during generation, but not during
 	// formatting, so we stringize it here.
 	word.data.insert_or_assign("freq"_ch, std::to_string(word.freq));
