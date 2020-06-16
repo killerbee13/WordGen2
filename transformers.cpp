@@ -736,11 +736,10 @@ using math_type = std::variant<double, std::string>;
 	return out;
 }
 
-[[nodiscard]] std::map<std::string, std::unique_ptr<transformer>, std::less<>>
+[[nodiscard]] tmap<std::string, std::unique_ptr<transformer>>
 default_transformers(bytecode_machine* owner, datafile* df,
                      RandomGenerator& rng) {
-	std::map<std::string, std::unique_ptr<transformer>, std::less<>>
-	    transformers;
+	tmap<std::string, std::unique_ptr<transformer>> transformers;
 
 	transformers.emplace("cat", make_transformer(concat));
 	transformers.emplace(".*", make_transformer(repeat));
@@ -779,6 +778,44 @@ default_transformers(bytecode_machine* owner, datafile* df,
 	transformers.emplace("rpn", make_transformer(rpn));
 
 	transformers.emplace("replace", make_transformer(replacer));
+
+	transformers.emplace(
+	    "set", make_transformer([owner](argslist args) -> arg_t {
+	       if (args.size() == 2) {
+	          if (auto name = std::get_if<std::string>(&args[0])) {
+	             owner->variables.insert_or_assign(*name, std::move(args[1]));
+	             return args[1];
+	          }
+	       } else if (args.size() < 2) {
+	          throw wordgen_error(ec::not_enough_args, "Expected name|value.",
+	                              "", "");
+	       } else {
+	          throw wordgen_error(ec::too_many_args, "Expected name|value.", "",
+	                              "");
+	       }
+	    }));
+	transformers.emplace(
+	    "get", make_transformer([owner](argslist args) -> arg_t {
+	       if (args.size() == 1) {
+	          if (auto name = std::get_if<std::string>(&args[0])) {
+	             if (auto it = owner->variables.find(*name);
+	                 it != owner->variables.end()) {
+	                return it->second;
+	             } else {
+	                throw wordgen_error(ec::null_var, kblib::quoted(*name), "",
+	                                    "");
+	             }
+	          } else {
+	             throw wordgen_error(ec::bad_arg_type,
+	                                 "Variable name must be string", "", "");
+	          }
+	       } else if (args.empty()) {
+	          throw wordgen_error(ec::not_enough_args, "Expected name.", "", "");
+	       } else {
+	          throw wordgen_error(ec::too_many_args, "Expected only name.", "",
+	                              "");
+	       }
+	    }));
 
 	transformers.emplace(
 	    "rand", make_transformer([&rng](argslist argsin) -> arg_t {

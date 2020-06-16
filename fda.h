@@ -471,9 +471,38 @@ class falldown_array {
 	// If there is no such element, or if said element is nonvariadic, then:
 	// if nothrow: return the argument unchanged.
 	// else: throw std::out_of_range.
+
+	template <typename F>
+	struct extract_arg_from;
+	template <typename R, typename Arg>
+	struct extract_arg_from<R (*)(Arg)> {
+		using type = Arg;
+	};
+	template <typename F>
+	struct extract_ret_from;
+	template <typename R, typename Arg>
+	struct extract_ret_from<R (*)(Arg)> {
+		using type = R;
+	};
+
+	template <typename... Fs>
+	struct Funs : Funs<Fs>... {};
+	template <typename F>
+	struct Funs<F> {
+		using arg = typename extract_arg_from<F>::type;
+		using ret = typename extract_ret_from<F>::type;
+		ret operator()(arg a) { return f(a); }
+		F f;
+	};
+
 	template <bool nothrow>
 	static typename BC::iterator
 	adjust_down(typename BC::iterator pos) noexcept(nothrow) {
+		static_assert(std::is_invocable_v<Funs<void (*)(int)>, int>);
+		static_assert(kblib::detail::v_invocable_with_all_v<
+		              Funs<void (*)(tombstone_t), void (*)(live_type),
+		                   void (*)(backref_t)>,
+		              element_type>);
 		return kblib::visit2(*pos,
 		                     [&](tombstone_t) -> typename BC::iterator {
 			                     if constexpr (nothrow) {
@@ -483,9 +512,8 @@ class falldown_array {
 										}
 		                     },
 		                     [&](live_type&) { return pos; },
-	                        [&](element_type&) { return pos; },
 	                        [&](backref_t d) { return pos - d.dist_var; });
-	}
+   }
 
    // Starting from the previous live value, adjusts all back- and
    // forward-references until it reaches the start position.
@@ -504,7 +532,7 @@ class falldown_array {
 			++count;
 			++dist_nvar;
 		}
-	}
+   }
    // Repairs the structure of the falldown_array after a middle-insert. This
    // entails scanning forward to set backreferences, and backward to set next
    // indices.

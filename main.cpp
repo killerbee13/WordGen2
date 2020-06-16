@@ -191,8 +191,9 @@ int main(int argc, char** argv) {
 		    true, "", "filename|help", cmd);
 		TCLAP::UnlabeledValueArg<string> root("root", "Root node", true, "",
 		                                      "root", cmd);
-		TCLAP::ValuesConstraint<string> commands("gen", "list", "diag", "show",
-		                                         "xform");
+		std::vector<std::string> commands_allowed{"gen", "list", "diag", "show",
+			                                       "xform"};
+		TCLAP::ValuesConstraint<string> commands(commands_allowed);
 		TCLAP::UnlabeledValueArg<string> command("command", "command", false,
 		                                         "gen", &commands, cmd);
 
@@ -228,8 +229,9 @@ int main(int argc, char** argv) {
 		                             "", "fmt_str", cmd);
 		TCLAP::ValueArg<string> hfstr("", "hfmt", "format string for the header",
 		                              false, "", "fmt_str", cmd);
-		TCLAP::ValuesConstraint<string> loglevels("none", "err", "error", "warn",
-		                                          "notice", "info", "debug");
+		std::vector<std::string> loglevels_allowed{
+			 "none", "err", "error", "warn", "notice", "info", "debug"};
+		TCLAP::ValuesConstraint<string> loglevels(loglevels_allowed);
 		TCLAP::ValueArg<string> loglevel(
 		    "l", "loglevel", "Set the logging level. Defaults to 'notice'.",
 		    false, "notice", &loglevels, cmd);
@@ -268,6 +270,8 @@ int main(int argc, char** argv) {
 			printHelpText();
 			return EXIT_SUCCESS;
 		}
+
+		bool noheader = quiet || silent;
 
 		std::vector<std::string> printChannels;
 		if (!noVal.getValue()) {
@@ -351,8 +355,7 @@ int main(int argc, char** argv) {
 								out += "{val!H}"s;
 							}
 							out += "{%all%!H}{path!H}"s;
-						}
-						else {
+						} else {
 							if (!noVal.getValue()) {
 								out += "{val!h}"s;
 							}
@@ -401,7 +404,7 @@ int main(int argc, char** argv) {
 			};
 			string fmt = gen_format(fstr.getValue(), false);
 			string hfmt = gen_format(hfstr.getValue(), true);
-			// cout<<"Using format "<<kblib::quoted(fmt)<<'\n';
+			cout << "Using format " << kblib::quoted(fmt) << '\n';
 			if (command.getValue() == "gen"s) {
 				RandomGenerator rng(seed_data);
 				datafile Data{YAML::LoadFile(file.getValue()), rng};
@@ -419,7 +422,7 @@ int main(int argc, char** argv) {
 				if (HTMLMode.getValue()) {
 					std::cout << "<table>";
 				}
-				if (!quiet.getValue()) {
+				if (!noheader) {
 					std::cout << format(Data.channelNames, hfmt) << '\n';
 					if (!HTMLMode.getValue()) {
 						std::cout << kblib::repeat('-', 40) << '\n';
@@ -429,12 +432,17 @@ int main(int argc, char** argv) {
 				for (int n = 0; n != num.getValue(); ++n) {
 					try {
 						int e{};
-						auto w = format(
+						auto w =
+						    format(Data.generate(
+						               rng, counters{cdepth, cexps, &e}, *node, {},
+						               {}, keepHistory.getValue(), KHSep.getValue()),
+						           fmt);
+						/*auto w = format(
 						    Data.transform(chooseFrom(Data, rng,
 						                              counters{cdepth, cexps, &e},
 						                              *node, {}, {}),
 						                   keepHistory.getValue(), KHSep.getValue()),
-						    fmt);
+							 fmt);*/
 						if (!silent.getValue()) {
 							std::cout << w << '\n';
 						}

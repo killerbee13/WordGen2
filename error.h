@@ -60,6 +60,7 @@ enum class ec : unsigned {
 	range_error,
 	bad_math,
 	m_divzero,
+	null_var,
 
 	// section 6: transformation errors
 	t_internal = 600,
@@ -124,6 +125,7 @@ const std::map<ec, std::string> err_strs{
 	 {ec::range_error, "? or [] index out of range."},
 	 {ec::bad_math, "Invalid mathematical expression."},
 	 {ec::m_divzero, "Division by zero occurred."},
+	 {ec::null_var, "get() of nonexistent variable."},
 
 	 // E500
 	 {ec::t_internal, "Internal error in transformation processor"},

@@ -132,7 +132,7 @@ struct path_t {
 	std::vector<path_t> children;
 };
 
-using word_data_t = vmap<channelID, std::string, 4>;
+using word_data_t = vmap<channelID, std::string, 8>;
 
 struct Word {
 	word_data_t data;
@@ -152,7 +152,8 @@ inline auto word_from_val(std::string v) -> word_data_t {
 std::string format(const word_data_t& data, std::string_view fmt,
                    const path_t* path = nullptr);
 
-inline std::string format(const Word& word, std::string_view fmt) {
+inline std::string format(Word word, std::string_view fmt) {
+	word.data.insert_or_assign("freq"_ch, std::to_string(word.freq));
 	return format(word.data, fmt, &word.path);
 }
 
@@ -175,12 +176,31 @@ struct ReplaceStage {
 	Word operator()(const Word&) const;
 };
 
+class datafile;
+
+using flist_t = std::vector<double>;
+using ilist_t = std::vector<std::pair<std::size_t, std::optional<double>>>;
+
+Word chooseFrom(const datafile&, RandomGenerator&, counters, const node&,
+                const std::vector<std::string>& args,
+                std::variant<std::monostate, flist_t, ilist_t> freq_override);
+
 class datafile {
  public:
 	datafile() = default;
 	datafile(YAML::Node data, RandomGenerator&);
 
 	Word transform(Word, bool keephist, std::string_view hist_sep) const;
+
+	Word generate(RandomGenerator& rng, counters c, const node& node,
+	              const std::vector<std::string>& args,
+	              std::variant<std::monostate, flist_t, ilist_t> freq_override,
+	              bool keephist, std::string_view sep) {
+		auto w = transform(chooseFrom(*this, rng, c, node, args, freq_override),
+		                   keephist, sep);
+		bm.variables.clear();
+		return w;
+	}
 
 	// private:
 
@@ -233,9 +253,6 @@ class datafile {
 	}
 };
 
-using flist_t = std::vector<double>;
-using ilist_t = std::vector<std::pair<std::size_t, std::optional<double>>>;
-
 struct noderef {
 	std::optional<const datafile*> source;
 	std::string name;
@@ -248,9 +265,6 @@ struct noderef {
     std::variant<std::string, noderef, wordgen_error>>
 fparse(const datafile&, const std::string& s);
 
-Word chooseFrom(const datafile&, RandomGenerator&, counters, const node&,
-                const std::vector<std::string>& args,
-                std::variant<std::monostate, flist_t, ilist_t> freq_override);
 small_vector<double, 16> freqs_of(const bytecode_machine& bm, const node& n,
                                   const std::vector<std::string>& args,
                                   const counters& c, int argc);

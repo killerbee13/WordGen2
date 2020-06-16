@@ -148,20 +148,22 @@ std::string format(const word_data_t& data, std::string_view fmt,
 		if (spec) {
 			if (*spec == "%all%") {
 				bool htmlMode = (mods == "h");
-				out += mod_string(data.at("val"_ch), mods);
 				out += std::accumulate(
 				    data.begin(), data.end(), std::string{},
 				    [&, mods = mods](
 				        std::string out,
 				        const std::pair<channelID, std::string>& ch) mutable {
-					if (htmlMode) {
-						out += "</tr><tr>";
-					} else {
-						out += "\t";
-					}
-					    return out += mod_string(ch.second, mods);
+					    if (ch.first == "val"_ch || ch.first == "path"_ch) {
+							 return out;
+						 } else {
+							 if (htmlMode) {
+								 out += "</tr><tr>";
+							 } else {
+								 out += "\t";
+							 }
+							 return out += mod_string(ch.second, mods);
+						 }
 				    });
-				out += mod_string(data.at("freq"_ch), mods);
 			} else if (*spec == "path") {
 				if (path != nullptr) {
 					out += format_path(*path);
@@ -268,16 +270,16 @@ Word chooseFrom(
 				 return new_freqs;
 	       });
 	}();
-//   std::clog << "node: " << n.name << "\n"
-//	          << "args: (" << args.size() << ") ";
-//	for (auto& a : args) {
-//		std::clog << ' ' << std::quoted(a);
-//	}
-//	std::clog << "\nfreqs:";
-//	for (auto& f : computed_freqs) {
-//		std::clog << ' ' << f;
-//	}
-//	std::clog << '\n';
+   //   std::clog << "node: " << n.name << "\n"
+   //	          << "args: (" << args.size() << ") ";
+   //	for (auto& a : args) {
+   //		std::clog << ' ' << std::quoted(a);
+   //	}
+   //	std::clog << "\nfreqs:";
+   //	for (auto& f : computed_freqs) {
+   //		std::clog << ' ' << f;
+   //	}
+   //	std::clog << '\n';
 
    // auto selection = kblib::chooseCategorical(computed_freqs, rng);
 
@@ -288,8 +290,8 @@ Word chooseFrom(
 	auto branch =
 	    apply_args_lazy(data.bm, n, args, c, n.declared_argc, selection);
 
-//	std::clog << "selected branch " << selection
-//	          << "; val: " << std::quoted(branch.val) << "\n";
+	//	std::clog << "selected branch " << selection
+	//	          << "; val: " << std::quoted(branch.val) << "\n";
 
 	double probability =
 	    computed_freqs[selection] /

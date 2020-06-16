@@ -2,10 +2,7 @@
 #define TSTRINGS_H_INCLUDED_
 
 #define KBLIB_DEF_MACROS 1
-#include "floating_array.h"
 #include "kblib/kblib.h"
-
-#include <boost/container/small_vector.hpp>
 
 #include <map>
 #include <memory>
@@ -17,7 +14,9 @@
 #include <variant>
 #include <vector>
 
+#include "containers.h"
 #include "error.h"
+#include "floating_array.h"
 #include "random.h"
 
 // move to grammar file header
@@ -46,7 +45,7 @@ std::pair<int, bool> argsDeclared(std::string_view in);
 struct node;
 
 using arg_t = std::variant<std::string, std::vector<std::string>, const node*,
-                           wordgen_error, std::unique_ptr<node>>;
+                           wordgen_error /*, std::unique_ptr<node>*/>;
 using argslist = std::vector<arg_t>;
 
 [[nodiscard]] std::string stringize(const arg_t& arg);
@@ -152,15 +151,14 @@ using ArgsType =
 
 ArgsType copy(const ArgsType& special, const std::vector<std::string>& vals);
 
-[[nodiscard]] std::map<std::string, std::unique_ptr<transformer>, std::less<>>
+[[nodiscard]] tmap<std::string, std::unique_ptr<transformer>>
 default_transformers(bytecode_machine*, datafile*, RandomGenerator&);
 [[nodiscard]] std::vector<std::pair<std::string, int>> default_names();
 
 // One per data file
 class bytecode_machine {
  private:
-	std::map<std::string, std::unique_ptr<transformer>, std::less<>>
-	    transformers;
+	tmap<std::string, std::unique_ptr<transformer>> transformers;
 	std::vector<std::pair<std::string, int>> arg_names;
 
  public:
@@ -179,6 +177,8 @@ class bytecode_machine {
 	[[nodiscard]] std::string eval(const bytecodes&,
 	                               const std::vector<std::string>&,
 	                               const counters&, int argc) const;
+
+	std::map<std::string, arg_t> variables;
 
 	// Given the name of a special argument, return its index in an ArgsType
 
