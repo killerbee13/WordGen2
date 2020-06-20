@@ -109,7 +109,7 @@ CheckOptions:
   - key:             google-runtime-int.UnsignedTypePrefix
     value:           uint
   - key:             google-runtime-references.WhiteListTypes
-    value:           ''
+    value:           'pcg64'
   - key:             hicpp-function-size.BranchThreshold
     value:           '4294967295'
   - key:             hicpp-function-size.LineThreshold
