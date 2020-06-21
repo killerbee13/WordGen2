@@ -359,7 +359,7 @@ static void include_ocs(const fixed_branch& branch, Word& ret) {
 
 static cppcoro::generator<Word> enumerate_helper(const datafile& data,
                                                  counters c, bool include_zeros,
-                                                 Word so_far, const node& onode,
+                                                 Word so_far, const node& node,
                                                  const fixed_branch& branch,
                                                  std::size_t skip_to) {
 	std::size_t pos{};
@@ -374,9 +374,19 @@ static cppcoro::generator<Word> enumerate_helper(const datafile& data,
 			include_ocs(branch, so_far);
 		} else if (auto* pnr = std::get_if<noderef>(&e)) {
 			auto& nr = *pnr;
+			if (!nr.source) {
+				assert(false);
+			}
+			const auto* onode = (*nr.source)->find_node(nr.name, nr.args.size());
+			if (!onode) {
+				log_err("Node not found: ", kblib::quoted(nr.name), " (with ",
+				        std::to_string(nr.args.size()), " arguments).");
+				std::abort();
+				throw wordgen_error(ec::internal, "", "\n", branch.val);
+			}
 			log_info("Building on[B]: ", kblib::quoted(so_far.val()));
 			log_notice("Recursing at position ", pos);
-			for (auto word : enumerate(**nr.source, incr(c), onode, nr.args,
+			for (auto word : enumerate(**nr.source, incr(c), *onode, nr.args,
 			                           nr.freq_override, include_zeros)) {
 				Word ret = so_far;
 				for (auto&& [ch, val] : word.data) {
@@ -386,8 +396,8 @@ static cppcoro::generator<Word> enumerate_helper(const datafile& data,
 				ret.path.children.push_back(word.path);
 				log_info("Building on[C]: ", kblib::quoted(ret.val()));
 				log_notice("Recursing at position ", pos);
-				for (auto word : enumerate_helper(data, c, include_zeros, ret,
-				                                  onode, branch, pos + 1)) {
+				for (auto word : enumerate_helper(data, c, include_zeros, ret, node,
+				                                  branch, pos + 1)) {
 					log_info("Yielding word: ", kblib::quoted(word.val()));
 					co_yield word;
 				}
@@ -484,45 +494,11 @@ enumerate(const datafile& data, counters c, const node& n,
 			include_ocs(branch, ret);
 			co_yield ret;
 		} else {
-			std::size_t pos{};
-			bool handled = false;
-			for (auto&& e : fparse(data, branch.val)) {
-				if (const std::string* s = std::get_if<std::string>(&e)) {
-					ret.val() += *s;
-					include_ocs(branch, ret);
-				} else if (const noderef* pnr = std::get_if<noderef>(&e)) {
-					handled = true;
-					log_info("Building on[A]: ", kblib::quoted(ret.val()));
-					auto& nr = *pnr;
-					if (!nr.source) {
-						assert(false);
-					}
-					const auto* onode =
-					    (*nr.source)->find_node(nr.name, nr.args.size());
-					if (!onode) {
-						log_err("Node not found: ", kblib::quoted(nr.name), " (with ",
-						        std::to_string(nr.args.size()), " arguments).");
-						std::abort();
-						throw wordgen_error(ec::internal, "", "\n", branch.val);
-					}
-					log_notice("Recursing at position ", pos);
-					for (auto&& word :
-					     enumerate_helper(**nr.source, c, include_zeros, ret, *onode,
-					                      branch, pos)) {
-						log_info("Yielding word: ", kblib::quoted(word.val()),
-						         " from node ", kblib::quoted(nr.name));
-						co_yield word;
-					}
-					break;
-				} else {
-					throw std::move(std::get<wordgen_error>(e));
-				}
-				++pos;
-			}
-			if (!handled) {
-				log_info("[final] yielding word: ", kblib::quoted(ret.val()),
+			for (auto&& word :
+			     enumerate_helper(data, c, include_zeros, ret, n, branch, 0)) {
+				log_info("Yielding word: ", kblib::quoted(word.val()),
 				         " from node ", kblib::quoted(n.name));
-				co_yield ret;
+				co_yield word;
 			}
 		}
 	}

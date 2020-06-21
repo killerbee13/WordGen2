@@ -164,7 +164,7 @@ class f_iterator {
 	}
 
 	template <typename T1, typename BI1>
-	friend void swap(f_iterator<T1, BI1>& a, f_iterator<T1, BI1>& b) noexcept {
+	friend void swap(f_iterator& a, f_iterator& b) noexcept {
 		std::swap(a._p, b._p);
 	}
 

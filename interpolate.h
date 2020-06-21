@@ -155,7 +155,8 @@ std::string format(const word_data_t& data, std::string_view fmt,
                    const path_t* path = nullptr);
 
 inline std::string format(Word word, std::string_view fmt) {
-	word.data.insert_or_assign("freq"_ch, std::to_string(word.freq));
+	// word.data.insert_or_assign("freq"_ch, std::to_string(word.freq));
+	word.data.insert_or_assign("freq"_ch, kblib::toStr(word.freq));
 	return format(word.data, fmt, &word.path);
 }
 
