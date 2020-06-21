@@ -101,7 +101,7 @@ auto utf8_end(std::string_view input)
 
 word_data_t state_machine::operator()(Word w, channelID ch) const {
 	std::string& input = w.data[ch];
-	log_info("fsm");
+	log_debug("transform: fsm");
 	std::u32string ustr;
 	utf8::utf8to32(input.begin(), input.end(), std::back_inserter(ustr));
 	if (dir & r_in) {

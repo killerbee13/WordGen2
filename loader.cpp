@@ -109,7 +109,7 @@ replace_sequence extractTransforms(const YAML::Node& data,
 				    translate_r(step["r"].as<std::string>()));
 			}
 			ret.emplace_back([steps = std::move(steps)](Word w, channelID ch) {
-				log_info("regex");
+				log_debug("transform: regex");
 				for (const auto& [m, r] : steps) {
 					w.data[ch] = srell::regex_replace(std::move(w.data[ch]), m, r);
 				}

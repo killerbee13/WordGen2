@@ -28,7 +28,7 @@ QMAKE_CXXFLAGS += -Wno-return-std-move-in-c++11 -Wno-undef -Wno-padded
 QMAKE_CXXFLAGS += -Wno-covered-switch-default
 QMAKE_CXXFLAGS += -msse3 -march=native
 
-QMAKE_CXXFLAGS_DEBUG += -glldb -Og -fstandalone-debug -D_DEBUG
+QMAKE_CXXFLAGS_DEBUG += -glldb -fstandalone-debug -D_DEBUG
 QMAKE_CXXFLAGS_DEBUG += -fsanitize=address,undefined -fno-omit-frame-pointer
 
 QMAKE_CXXFLAGS_RELEASE += -flto

@@ -183,9 +183,16 @@ class datafile;
 using flist_t = std::vector<double>;
 using ilist_t = std::vector<std::pair<std::size_t, std::optional<double>>>;
 
-Word chooseFrom(const datafile&, RandomGenerator&, counters, const node&,
-                const std::vector<std::string>& args,
-                std::variant<std::monostate, flist_t, ilist_t> freq_override);
+Word chooseFrom(
+    const datafile& data, RandomGenerator& rng, counters c, const node& n,
+    const std::vector<std::string>& args,
+    const std::variant<std::monostate, flist_t, ilist_t>& freq_override);
+
+cppcoro::generator<Word>
+enumerate(const datafile& data, counters c, const node& n,
+          std::vector<std::string> args,
+          std::variant<std::monostate, flist_t, ilist_t> freq_override,
+          bool include_zeros);
 
 class datafile {
  public:
@@ -193,10 +200,11 @@ class datafile {
 
 	Word transform(Word, bool keephist, std::string_view hist_sep) const;
 
-	Word generate(RandomGenerator& rng, counters c, const node& node,
-	              const std::vector<std::string>& args,
-	              std::variant<std::monostate, flist_t, ilist_t> freq_override,
-	              bool keephist, std::string_view sep) {
+	Word
+	generate(RandomGenerator& rng, counters c, const node& node,
+	         const std::vector<std::string>& args,
+	         const std::variant<std::monostate, flist_t, ilist_t>& freq_override,
+	         bool keephist, std::string_view sep) {
 		auto w = transform(
 		    chooseFrom(*this, rng, c, node, args, std::move(freq_override)),
 		    keephist, sep);

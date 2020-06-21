@@ -457,8 +457,44 @@ int main(int argc, char** argv) {
 				}
 
 			} else if (command.getValue() == "list"s) {
-				cerr << "list not implemented yet.\n";
-				return 1;
+				RandomGenerator rng(seed_data);
+				datafile Data{YAML::LoadFile(file.getValue()), rng};
+				auto* node = Data.find_node(root.getValue());
+				if (!node) {
+					cerr << "Could not find node named "
+					     << kblib::quoted(root.getValue()) << '\n';
+					cerr << "List of all nodes:\n";
+					for (const auto& [name, nodes] : Data.nodes) {
+						cerr << kblib::quoted(name) << '\t' << nodes.size() << '\n';
+					}
+					return 1;
+				}
+
+				if (HTMLMode.getValue()) {
+					std::cout << "<table>";
+				}
+				if (!noheader) {
+					std::cout << format(Data.channelNames, hfmt) << '\n';
+					if (!HTMLMode.getValue()) {
+						std::cout << kblib::repeat('-', 40) << '\n';
+					}
+				}
+
+				int e{};
+				for (auto word : enumerate(Data, counters{cdepth, cexps, &e}, *node,
+				                           {}, {}, listZeros.getValue())) {
+					auto w = format(Data.transform(word, keepHistory.getValue(),
+					                               KHSep.getValue()),
+					                fmt);
+					if (!silent.getValue()) {
+						std::cout << w << '\n';
+					}
+					e = 0;
+				}
+				if (HTMLMode.getValue()) {
+					std::cout << "</table>\n";
+				}
+
 			} else if (command.getValue() == "diag"s) {
 				RandomGenerator rng;
 				bytecode_machine BM(nullptr, rng);

@@ -228,7 +228,7 @@ fixed_branch apply_args_lazy(const bytecode_machine& bm, const node& n,
 Word chooseFrom(
     const datafile& data, RandomGenerator& rng, counters c, const node& n,
     const std::vector<std::string>& args,
-    const std::variant<std::monostate, flist_t, ilist_t> freq_override) {
+    const std::variant<std::monostate, flist_t, ilist_t>& freq_override) {
 	// Algorithm:
 	// 1. Determine branch to take
 	//  1. Apply args to node frequencies
@@ -340,8 +340,8 @@ Word chooseFrom(
 				 }
 				 auto tmp = chooseFrom(**nr.source, rng, incr(c), *onode, nr.args,
 				                       nr.freq_override);
-				 for (auto&& ch : tmp.data) {
-					 ret.data[ch.first] += std::move(ch.second);
+				 for (auto&& [ch, val] : tmp.data) {
+					 ret.data[ch] += std::move(val);
 				 }
 				 ret.freq *= tmp.freq;
 				 ret.path.children.push_back(tmp.path);
@@ -349,6 +349,183 @@ Word chooseFrom(
 		    [&](wordgen_error& e) { throw std::move(e); });
 	}
 	return ret;
+}
+
+static void include_ocs(const fixed_branch& branch, Word& ret) {
+	for (const auto& ch : branch.other_channels) {
+		ret.data[ch.first] += ch.second;
+	}
+};
+
+static cppcoro::generator<Word> enumerate_helper(const datafile& data,
+                                                 counters c, bool include_zeros,
+                                                 Word so_far, const node& onode,
+                                                 const fixed_branch& branch,
+                                                 std::size_t skip_to) {
+	std::size_t pos{};
+	for (auto&& e : fparse(data, branch.val)) {
+		if (pos < skip_to) {
+			++pos;
+			continue;
+		}
+		assert(pos >= skip_to);
+		if (const std::string* s = std::get_if<std::string>(&e)) {
+			so_far.val() += *s;
+			include_ocs(branch, so_far);
+		} else if (auto* pnr = std::get_if<noderef>(&e)) {
+			auto& nr = *pnr;
+			log_info("Building on[B]: ", kblib::quoted(so_far.val()));
+			log_notice("Recursing at position ", pos);
+			for (auto word : enumerate(**nr.source, incr(c), onode, nr.args,
+			                           nr.freq_override, include_zeros)) {
+				Word ret = so_far;
+				for (auto&& [ch, val] : word.data) {
+					ret.data[ch] += std::move(val);
+				}
+				ret.freq *= word.freq;
+				ret.path.children.push_back(word.path);
+				log_info("Building on[C]: ", kblib::quoted(ret.val()));
+				log_notice("Recursing at position ", pos);
+				for (auto word : enumerate_helper(data, c, include_zeros, ret,
+				                                  onode, branch, pos + 1)) {
+					log_info("Yielding word: ", kblib::quoted(word.val()));
+					co_yield word;
+				}
+			}
+			co_return;
+		} else {
+			throw std::move(std::get<wordgen_error>(e));
+		}
+		++pos;
+	}
+	log_info("Yielding word: ", kblib::quoted(so_far.val()));
+	co_yield so_far;
+}
+
+cppcoro::generator<Word>
+enumerate(const datafile& data, counters c, const node& n,
+          std::vector<std::string> args,
+          const std::variant<std::monostate, flist_t, ilist_t> freq_override,
+          bool include_zeros) {
+	// Algorithm:
+	// 1. Calculate branch frequencies:
+	//  1. Apply args to node frequencies
+	//  2. Apply frequency override
+	// 2. For each branch (if included):
+	//  1. Apply args to branch
+	//	 2. For each fragment:
+	//   1. if literal, add to current
+	//   2. else if noderef, recurse with helper
+	//   3. else if error, throw
+
+	if (n.freqs.size() != n.vals.size() ||
+	    n.freqs.size() != n.other_channels.size()) {
+		log_err("valsize: ", std::to_string(n.vals.size()),
+		        "\nfreqsize: ", std::to_string(n.freqs.size()),
+		        "\nocsize: ", n.other_channels.size());
+		std::terminate();
+	}
+
+	// std::clog<<"node: "<<n.name;
+	auto computed_freqs = [&] {
+		auto raw_freqs = freqs_of(data.bm, n, args, c, n.declared_argc);
+		return kblib::visit2(
+		    freq_override, [&](std::monostate) { return raw_freqs; },
+		    [&](const flist_t& fl) {
+		       std::copy_n(fl.begin(), std::min(fl.size(), raw_freqs.size()),
+		                   raw_freqs.begin());
+		       return raw_freqs;
+	       },
+	       [&](const ilist_t& il) {
+		       decltype(raw_freqs) new_freqs(raw_freqs.size(), 0.0);
+				 // std::clog<<'!';
+				 for (const auto& [idx, f] : il) {
+					 // std::clog<<' '<<idx;
+					 if (f) {
+						 std::clog << ':' << *f;
+						 new_freqs[idx] = *f;
+					 } else {
+						 new_freqs[idx] = raw_freqs[idx];
+					 }
+				 }
+				 return new_freqs;
+	       });
+   }();
+
+   log_info("Searching node ", kblib::quoted(n.name));
+
+	for (auto selection : kblib::range(computed_freqs.size())) {
+		if (!include_zeros && computed_freqs[selection] == 0) {
+			continue;
+		}
+		auto branch =
+		    apply_args_lazy(data.bm, n, args, c, n.declared_argc, selection);
+
+		log_info("Searching branch ", selection, ": ", kblib::quoted(branch.val));
+
+		double probability =
+		    computed_freqs[selection] /
+		    std::max(kblib::sum(computed_freqs.begin(), computed_freqs.end()),
+		             std::numeric_limits<double>::epsilon());
+
+		Word ret{{}, probability, {static_cast<int>(selection), {}}};
+
+		if (*c.expansions >= c.expansionsLimit) {
+			log_warn("expansion limit reached.");
+			ret.val() = branch.val;
+			include_ocs(branch, ret);
+			co_yield ret;
+		} else if (c.depth >= c.depthLimit) {
+			log_warn("depth limit reached.");
+			ret.val() = branch.val;
+			include_ocs(branch, ret);
+			co_yield ret;
+		} else if (branch.val.empty()) {
+			include_ocs(branch, ret);
+			co_yield ret;
+		} else {
+			std::size_t pos{};
+			bool handled = false;
+			for (auto&& e : fparse(data, branch.val)) {
+				if (const std::string* s = std::get_if<std::string>(&e)) {
+					ret.val() += *s;
+					include_ocs(branch, ret);
+				} else if (const noderef* pnr = std::get_if<noderef>(&e)) {
+					handled = true;
+					log_info("Building on[A]: ", kblib::quoted(ret.val()));
+					auto& nr = *pnr;
+					if (!nr.source) {
+						assert(false);
+					}
+					const auto* onode =
+					    (*nr.source)->find_node(nr.name, nr.args.size());
+					if (!onode) {
+						log_err("Node not found: ", kblib::quoted(nr.name), " (with ",
+						        std::to_string(nr.args.size()), " arguments).");
+						std::abort();
+						throw wordgen_error(ec::internal, "", "\n", branch.val);
+					}
+					log_notice("Recursing at position ", pos);
+					for (auto&& word :
+					     enumerate_helper(**nr.source, c, include_zeros, ret, *onode,
+					                      branch, pos)) {
+						log_info("Yielding word: ", kblib::quoted(word.val()),
+						         " from node ", kblib::quoted(nr.name));
+						co_yield word;
+					}
+					break;
+				} else {
+					throw std::move(std::get<wordgen_error>(e));
+				}
+				++pos;
+			}
+			if (!handled) {
+				log_info("[final] yielding word: ", kblib::quoted(ret.val()),
+				         " from node ", kblib::quoted(n.name));
+				co_yield ret;
+			}
+		}
+	}
 }
 
 cppcoro::generator<basic_parse_token> basic_parser(std::string_view input) {
