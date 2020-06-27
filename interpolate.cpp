@@ -690,6 +690,7 @@ fparse(const datafile& domain, const std::string& s) {
 			ignore(re('[^0-9.:]+'))
 	*/
 	// std::clog<<kblib::quoted(s)<<'\n';
+	std::optional<wordgen_error> r;
 	try {
 		for (const parse_result& val : refParseSM(s)) {
 			if (!val.literal.empty()) {
@@ -701,7 +702,11 @@ fparse(const datafile& domain, const std::string& s) {
 			}
 		}
 	} catch (wordgen_error& e) {
-		co_yield std::move(e);
+		// Apparently you can't co_yield from a handler.
+		r.emplace(std::move(e));
+	}
+	if (r) {
+		co_yield* r;
 	}
 }
 
