@@ -596,7 +596,7 @@ cppcoro::generator<basic_parse_token> basic_parser(std::string_view input) {
 				text.push_back(c);
 				s = start;
 			} else if (c == '}') {
-				co_yield{text, "", ""};
+				co_yield {text, "", ""};
 				text.clear();
 				s = start;
 			} else if (c == '!') {
@@ -616,7 +616,7 @@ cppcoro::generator<basic_parse_token> basic_parser(std::string_view input) {
 			break;
 		case lb:
 			if (c == '}') {
-				co_yield{text, spec, ""};
+				co_yield {text, spec, ""};
 				text.clear();
 				spec.clear();
 				s = start;
@@ -632,7 +632,7 @@ cppcoro::generator<basic_parse_token> basic_parser(std::string_view input) {
 			break;
 		case mod:
 			if (c == '}') {
-				co_yield{text, spec, mods};
+				co_yield {text, spec, mods};
 				text.clear();
 				spec.clear();
 				mods.clear();
@@ -649,7 +649,7 @@ cppcoro::generator<basic_parse_token> basic_parser(std::string_view input) {
 	if (s == lb || s == backslash || s == backslashlb || s == rbe) {
 		parse_error(ec::t_internal, input, input.end() - 1);
 	}
-	co_yield{text, std::nullopt, ""};
+	co_yield {text, std::nullopt, ""};
 }
 
 struct parse_result {

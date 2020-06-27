@@ -8,6 +8,12 @@
 
 namespace fsm {
 
+// TODO(killerbee13): Change state machines to do arbitrary string prefix
+// matching instead of using char32_t
+// see: https://conlang.lianamir.com/2019/11/the-dailies-november-5-2019/
+
+// TODO(killerbee13): Add template-states for state machines.
+
 class state {
  public:
 	std::pair<std::string, const state*> step(char32_t c) const;

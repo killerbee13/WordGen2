@@ -153,15 +153,16 @@ using kblib::pop;
 	return std::accumulate(
 	    args.begin(), args.end(), std::vector<std::string>{},
 	    [](std::vector<std::string> vec, const arg_t& a) {
-		    kblib::visit2(a, [&](const std::string& s) { vec.push_back(s); },
-			               [&](const std::vector<std::string>& v) {
-				               vec.insert(vec.end(), v.begin(), v.end());
-			               },
-			               [&](const node* n) { vec.push_back(stringize(n)); },
-			               [](const std::unique_ptr<node>&) {
-				               throw wordgen_error(ec::node_bad_cvt, "", "", "");
-			               },
-			               [](const wordgen_error& e) { throw e; });
+		    kblib::visit2(
+			     a, [&](const std::string& s) { vec.push_back(s); },
+			     [&](const std::vector<std::string>& v) {
+				     vec.insert(vec.end(), v.begin(), v.end());
+			     },
+			     [&](const node* n) { vec.push_back(stringize(n)); },
+			     [](const std::unique_ptr<node>&) {
+				     throw wordgen_error(ec::node_bad_cvt, "", "", "");
+			     },
+			     [](const wordgen_error& e) { throw e; });
 			 return vec;
 	    });
 }
@@ -1062,6 +1063,8 @@ void set_copy_and_difference(InputIt1 first1, InputIt1 last1, InputIt2 first2,
 	}
 	std::copy(first2, last2, out2);
 }
+
+// TODO(killerbee13): Add Unicode normalization transformers (NFC, NFD)
 
 Word ReplaceStage::operator()(const Word& word) const {
 	Word ret = word;
