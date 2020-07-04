@@ -1,4 +1,4 @@
-Wordgen Specification v0.2
+WordGen Specification v0.1.00
 
 # WordGen
 
@@ -7,7 +7,9 @@ followed by text rewriting. The grammar specification language is
 idiosyncratic, but powerful and expressive.
 
 This specification covers both WordGen/Py and WordGen/Cpp. They are
-equivalently-featured unless otherwise noted.
+equivalently-featured unless otherwise noted. Most differences, even those
+noted here, are considered bugs and will be fixed as time allows. Neither
+version can currently be held as authoritative, however.
 
 ## Purpose
 
@@ -27,19 +29,25 @@ claim one way or the other.)
 
 Other datafiles included in the distribution include:
 
- - CFGs.yml: a testbed for new features of WordGen, and a collection of
+ - `CFGs.yml`: a testbed for new features of WordGen, and a collection of
  unrelated fairly simple grammars. Additionally, it includes the grammar for
  templated strings.
 
- - recursive.yml: some stress tests for WordGen.
+ - `recursive.yml`: some stress tests for WordGen.
 
- - cmap.yml: a grammar corresponding to a parser for color palettes in another
+ - `cmap.yml`: a grammar corresponding to a parser for color palettes in another
  of my programs, called MapGen. Used to generate random color maps for testing
  the parser.
 
- - numbers.yml: an old datafile, which generates numbers, including phone
+ - `numbers.yml`: an old datafile, which generates numbers, including phone
  numbers, and their English names. Still uses the deprecated `replaceIPA`
  syntax.
+
+ - `cpppre.yml`: The official grammar for the ISO C++ preprocessor, (poorly)
+ adapted to WordGen.
+
+ - `jokes.yml`: A file written as a joke after someone posted a CFG for funny
+ gender-describing sentences online.
 
 ## Grammar Syntax
 
@@ -51,8 +59,12 @@ channel: `path`. `val` is the channel that specifies the grammar (its type is a
 format-string), while `freq` is the channel that assigns weights to each
 alternative (its type is a decimal floating-point value). `path` is generated
 automatically by the program as it traverses the nodes and represents the
-"parse tree" that corresponds to the generated word (its type is a peculiar
-type of tree for which I do not have a name).
+"parse tree" that corresponds to the generated word (its type is a type of tree
+for which I do not have a name). [Note: Currently, `path` does not contain all
+information necessary to fully reconstruct a generated word, because it does
+not include template evaluation, and some template functions have random
+results. WordGen/py currently only has one of those functions, `oneof`. -- End
+note]
 
 Another reason not to use a standard grammar form is that almost all work on
 grammars is in the domain of parsing them, however, as a generative program,
@@ -62,34 +74,47 @@ format exists solely to express how to generate a sentence that looks like what
 the author wants.
 
 Logically, a grammar (as I use the term in the context of WordGen) is composed
-of: a sequence of named "switching nodes", each of which is composed of a
+of:
+
+ - a sequence of named "switching nodes", each of which is composed of a
 sequence of "alternatives", each of which is composed of a set of "channels",
 three of which are given special semantics named `val`, `freq`, and `path` ,
-along with an arbitrary number of channels containing text; (optionally) a node
-named `channels` which contains a mapping from channel-names to strings, which
-controls the presentation; and (optionally) a node named `replace` which
-contains a mapping of channel-names to sequences of "replacement stages", which
-are either a) a sequence of regular expressions with replacement-fields
-(represented by a mapping of `m` to a regex and `r` to a replacement string) or
-b) a finite state transducer, the nature of which are described in a following
-paragraph. This document assumes that the reader is familiar with regular
-expressions, and does not explain them other than to specify the variant
-implemented.
+along with an arbitrary number of channels containing text;
+
+ - (optionally) a node named `channels` which contains a mapping from
+ channel-names to strings, which controls the presentation;
+
+ - and (optionally) a node named `replace` which contains a mapping of
+ channel-names to sequences of "replacement stages", which are either
+
+  1. a sequence of regular expressions with replacement-fields (represented by
+  a mapping of `m` to a regex and `r` to a replacement string) or
+
+  2. a finite state transducer, the nature of which are described in a
+  following paragraph.
+
+[WordGen/Cpp only, WIP] Either or both of `channels` and `replace` may be
+nested within a node named `control`, with slightly different semantics for
+`replace` in that case. This document assumes that the reader is familiar with
+regular expressions, and does not explain them other than to specify the
+variant implemented.
 
 [Note: [WordGen/Py only] There is currently a work-in-progress feature to allow
 literal nodes, which contain only a single "alternative" directly, and which do
 not count toward the depth and expansion limits. This may be removed entirely
 or replaced with a different syntax, however. Literals only work with "gen",
 not with "list". Because WordGen/Cpp does not support literal nodes at the
-current time, a diagnostic will be issued, and the node will be compiled as if
-it were a regular node with a single branch. -- End note]
+current time, a diagnostic will be issued, and the node will be loaded and used
+as if it were a regular node with a single branch. -- End note]
 
-[For backwards-compatibility, instead of a node named `replace`, either or both
+For backwards-compatibility, instead of a node named `replace`, either or both
 of `replacement` and `replaceIPA` may be given instead, which will function in
-exactly the same way as `replace[val]` and `replace[ipa]` respectively. These
-two approaches may not be combined. This is the only part of the code (except
-the "-p" command-line option, equivalent to "-c ipa") that hardcodes a channel
-other than the three named above, and for this reason it is deprecated.]
+exactly the same way as `replace.val` and `replace.ipa` respectively. These
+two approaches may not be combined.
+
+[Note: This is the only part of the code (except the "-p" command-line option,
+equivalent to "-c ipa") that hardcodes a channel other than the three named
+above, and for this reason it is deprecated. -- End note]
 
 In the actual data file, that looks something like this (excerpted from
 `ffb.yml`):
@@ -120,13 +145,23 @@ is allowed to contain (and in most interesting cases will contain) references
 to other switching-nodes. These borrow the syntax of Python format-strings, but
 since the semantics are entirely different, I will specify them here anyway. As
 used in this program, a format-string consists of a sequence of literal-strings
-and references, where references are notated `"{as such}"`. References are also
+and references, where references are notated `"{as such}"`.
+
+References are also
 allowed to contain frequency-lists (aka 'flists'), which look like this:
-`"{Syllable:3 1 0}"`. These overwrite the `freq`s of each alternative of the
+`"{Syllable:3 1 0}"`, or index-lists (aka 'ilists'), which look like this:
+`"{Syllable!1:3 2}"`.
+
+Frequency-lists overwrite the `freq`s of each alternative of the
 named switching-node in order. If there are more elements in the flist than
 alternatives in the node, the excess elements are silently ignored. If there
 are more more alternatives in the node than elements in the flist, then the
 remainder are simply not overwritten.
+
+Index-lists assign freq: 1 to the specified branches, unless provided with a
+frequency overrider, specified with a colon, and freq: 0 to all other branches.
+It is an error for an ilist to contain an index corresponding to a nonexistent
+branch.
 
 ### Special Nodes
 
@@ -199,14 +234,18 @@ the overload resolutions for various numbers of arguments: - 0: Failure. - 1:
 `node|` - 2: `node||...` - 3: `node|||` - 4+: `node||...`
 
 Template expressions in template-strings must be explicitly escaped into, using
-angle brackets (`<>`). There are two allowed syntaxes for template expressions.
+angle brackets (`<>`). The allowed syntaxes for template expressions are:
 
   - `<`_arg-name_`>`
+
   - `<`_function-expression_`>`
 
-An _arg-name_ is either an integer, or one of a predefined set of "special
-argument" names. In the integer case, it refers to a "numeric argument" of the
-node. The special arguments are listed below:
+  - [WordGen/Cpp only] `<raw(`_raw-char-sequence_`)>`
+
+An _arg-name_ is either an integer, one of a predefined set of "special
+argument" names, or [WordGen/Cpp only] a _function-expression_. In the integer
+case, it refers to a "numeric argument" of the node. The special arguments are
+listed below:
 
   - `d`: Current expansion depth. [integer]
   - `D`: The expansion depth limit specified on the command line.
@@ -226,13 +265,23 @@ Strictly speaking, `...` is a third type of _arg-name_, and does not belong in
 this list. However, semantically it is a member of the `A` family. The
 `<`_arg-name_`>` syntax simply evaluates to the indicated argument.
 
+[WordGen/Cpp only] Raw strings are documented below, they function identically
+as arguments inside a function expression as they do at the top level.
+
 ### Functions
 
-_function-expression_s allow much greater complexity. [compatibility node:
+_function-expression_s allow much greater complexity. [Compatibility note:
 WordGen/Py currently does not support nested functions. WordGen/Cpp supports
 arbitrary nesting of _function-expression_s, and has some other additional
-features as well, which will be annotated when described.] A
-function-expression applies a function to a sequence of arguments to yield a
+features as well, which will be annotated when described. -- End note]
+
+The syntax of a function expression is:
+
+ _function-expression_: _function-name_`(`_argument-list_`)` | _raw-string_
+
+ _argument-list_: _arg-name_ [ `|` _argument-list_ ]
+
+A function-expression applies a function to a sequence of arguments to yield a
 result. There is currently no way to add additional functions beyond those
 defined by WordGen. The available functions are:
 
@@ -294,37 +343,64 @@ defined by WordGen. The available functions are:
   evaluate them as a polish notation mathematical expression. Array arguments
   are expanded. Supported operators are: `+`, `-`, `*`, `/`, `^`, `.`. All have
   the meanings assigned above for functions, however they are restricted to
-  exactly two arguments each, as per the rules of polish notation.
+  exactly two arguments each, as per the rules of polish notation. All array
+  arguments are flattened.
 
   - `rpn`: Like `math`, however it interprets reverse polish notation instead.
 
   - `replace`: Given (S, (M, R)...), where (M, R)... is a sequence of pairs,
   for each (M, R) perform `S = regex_replace(S, M, R)`.
 
-  - `rand`: Given A: return a random real number uniformly distributed in the
+  - `set`: [WordGen/Cpp only]
+
+  - `get`: [WordGen/Cpp only]
+
+  - `rand`: [WordGen/Cpp only] Given A: return a random real number uniformly distributed in the
   range [0, A]. Given A, B: return a random real number uniformly distributed
   in the range [A, B]. [WordGen/Cpp only]
 
-  - `randnorm`: Given A, S: return a random real number normally distributed
+  - `randnorm`: [WordGen/Cpp only] Given A, S: return a random real number normally distributed
   about the average A with standard deviation S. [WordGen/Cpp only]
 
-  - `randint`: Integer version of `rand`. [WordGen/Cpp only]
+  - `randint`: [WordGen/Cpp only] Integer version of `rand`. [WordGen/Cpp only]
 
-  - `randcat`: Given a sequence of weights for buckets, return a number
+  - `randcat`: [WordGen/Cpp only] Given a sequence of weights for buckets, return a number
   corresponding to the index of the selected bucket in a categorical
   distribution. This is analogous to how the `freq` values are used.
   [WordGen/Cpp only]
 
-  - `_literal`: Inline multi-channel literal text. Synthesizes an
+  - `oneof`: Given a number of alternatives, selects and returns one at random.
+
+  - `invoke`: [WordGen/Cpp only] Given the name of a function and any number of
+  arguments, invokes the named function with those arguments.
+
+The following functions have preliminary implementations in WordGen/Cpp, but are
+not actually usable.
+
+  - `node`: [WordGen/Cpp only]
+
+  - `branches`: [WordGen/Cpp only]
+
+  - `freqs`: [WordGen/Cpp only]
+
+  - `makenode`: [WordGen/Cpp only]
+
+  - `[]`: [WordGen/Cpp only] Given an array argument A and an integer N, returns
+  the Nth element of A.
+
+  - `_literal`: [WordGen/Cpp only] Inline multi-channel literal text. Synthesizes an
   implementation-defined token which will be expanded during the node-expansion
   step. Takes as arguments a series of paies (C, D), and interprets each C as a
   channel and each D as the contents thereof. Any template-expression or
   noderef syntax inside of the values of C or D is fully uninterpreted by later
-  stages. [WordGen/Cpp only. Experimental.]
+  stages.
+
+### Arguments
 
 Within a _function-expression_, an _arg-name_ must be preceeded by `#`, unless
 it is `...`. Anything else is interpreted as a string. Strings which look like
 arguments may be escaped with the backslash character, such as `\#0` or `\...`.
+
 There is another form of argument, called a raw string [WordGen/Cpp only]. A
 raw string looks superficially like a function, but it is parsed differently.
 
@@ -347,6 +423,11 @@ Truthiness is defined as:
   - If the argument, interpreted as a double, is 0, it is falsy.
 
   - Otherwise, it is truthy.
+
+Certain cases cause arguments to change type. For string-to-number conversions,
+this works by interpreting the string as a decimal number. For array-to-string
+conversions, the elements of the array are concatenated, sometimes with
+separating `|` characters, depending on the context.
 
 ## Transformations
 
@@ -412,19 +493,24 @@ http://www.akenotsuki.com/misc/srell/en/#differences (see version 2)
 [WordGen/Cpp].
 
 The differences in replacement string handling are more significant. In
-summary: - In the "backslash" syntax (aka "Python", case-insensitive),
-backreferences are specified using a backslash followed by the group number. A
-literal backslash is written as `\\`. This is the only syntax supported by
-WordGen/Py. For further information, see the standard here:
-https://docs.python.org/3/library/re.html#re.sub. - N.B.: Despite being the
-default syntax mode for compatibility with WordGen/Py, support for "backslash"
-syntax in WordGen/Cpp is limited and using any syntax more advanced than what
-is explicitly allowed for above may fail. If this proves to be an issue, please
-contact me and I will attempt to implement a more complete functionality. - In
-the "dollar" syntax (aka "ECMAScript", case-insensitive), [WordGen/Cpp only]
-backreferences are specified as the dollar sign followed by the group number,
-while a literal dollar sign is written as `$$`. For further information, see
-the standard here: http://ecma-international.org/ecma-262/5.1/#sec-15.5.4.11.
+summary:
+
+  - In the default "backslash" syntax (aka "Python", case-insensitive),
+  backreferences are specified using a backslash followed by the group number.
+  A literal backslash is written as `\\`. This is the only syntax supported by
+  WordGen/Py. For further information, see the standard here:
+  https://docs.python.org/3/library/re.html#re.sub. [Note: Despite being the
+  default syntax mode for compatibility with WordGen/Py, support for
+  "backslash" syntax in WordGen/Cpp is limited and using any syntax more
+  advanced than what is explicitly allowed for above may fail. If this proves
+  to be an issue, please contact me and I will attempt to implement a more
+  complete functionality. -- End note]
+
+  - In the "dollar" syntax (aka "ECMAScript", case-insensitive), [WordGen/Cpp
+  only] backreferences are specified as the dollar sign followed by the group
+  number, while a literal dollar sign is written as `$$`. For further
+  information, see the standard here:
+  http://ecma-international.org/ecma-262/5.1/#sec-15.5.4.11.
 
 ### FSMs
 
@@ -440,27 +526,33 @@ the following:
     - Type: array[t-string, opt<state>]
 
     - The replacement strings are templated: `"{}"` will be replaced with the
-	 matched character (see `default` below for the main use-case of this
+	 matched character (see `set` and `default` below for the main use-cases of this
 	 feature.)
+
+  - An array of `set` rules, which apply a replacement to any matching character.
+
+    - Type: array[array[tr-set, t-string, opt<state>]]
 
   - An array of `map` rules, which replace a character in their first set with
   the corresponding character in their second set (with optional transition).
 
     - Type: array[array[tr-set, tr-set, opt<state>]]
 
-  - An array of `match` rules, which perform a transition if the character is
-  in their first set (equivalent to a `map` rule with the first and second sets
-  equal and a non-optional transition).
+  - An array of `match` rules, which echo their input and perform a transition
+  if the character is in their first set (equivalent to a `map` rule with the
+  first and second sets equal and a non-optional transition).
 
     - Type: array[array[tr-set, state]]
 
-  - A `default` rule, which is a character rule that matches any character
-  (this is why the templates exist for character rules).
+  - A `default` rule, which is a character rule that matches any character.
 
     - Type: array[t-string, opt<state>]
 
-  - A `return` rule, which specifies a transition if none of the above types of
-  rules appled.
+  - [Note: If no rule matched and there was no `default` rule, the character is simply
+  copied to the output as-is. -- End note]
+
+  - A `return` rule, which specifies a transition if the implicit copy behavior
+  was used.
 
     - Type: state
 
@@ -474,18 +566,22 @@ ordering in the datafile. If a character does not match any rule, it will be
 written to the output tape unchanged and the state will not be changed.
 (Equivalently, this could be stated as "the default `default` rule is
 `["{}"]`".). The start state is named `S`, and must be present for an FSM to be
-recognized. If present, `reversed` shall be interpreted as a bitfield, for
+recognized.
+
+If present, `reversed` shall be interpreted as a bitfield, for
 which the lowest-order bit (`&1`) reverses the input tape, and the
 next-lowest-order bit (`&2`) reverses the output tape. [Note that `reversed` is
-therefore not a valid state name, though this is not specifically checked.]
+therefore not a valid state name, though this is not specifically checked.] If
+the value of `reversed` is larger than `3`, any higher-order bits will be
+ignored and [WordGen/Cpp only] a warning issued at load time.
 
-A "character set", in the context of map and match rules, is a specification of
-a set of characters to match, in a format much like that accepted by the `tr`
-UNIX program, however, a character is a Unicode character, not a byte. Any
-failure to implement the `tr` syntax otherwise than pertaining to Unicode is a
-bug.
+A "character set", in the context of map, match, and set rules, is a
+specification of a set of characters to match, in a format much like that
+accepted by the `tr` UNIX program, however, a character is a Unicode code
+point, not a byte. Any failure to implement the `tr` syntax otherwise than
+pertaining to Unicode is a bug.
 
-For an example of all of the above, the following FSMs from `english.yml` will
+For an example, the following FSMs from `english.yml` will
 replace any @ in its input with either "a" or "an" depending on whether the
 following letter is a vowel or a consonant, and then uppercase the first letter
 of the input:
@@ -510,6 +606,17 @@ of the input:
         return: E
       # States are required to be mappings, not null, but they can be empty
       E: {}
+```
+
+`set` rules may be used to replace a large number of similar character rules,
+such as in this example also from the `english.yml` datafile, which for any
+digit writes that digit followed by `" ~"`, and then returns to the start state.
+This would otherwise have required eight separate repetitive character rules.
+
+```yaml
+"~V01":
+  set:
+    - ["01234567", "{} ~", S]
 ```
 
 [Note that the following FSM will reverse its input:
@@ -537,7 +644,8 @@ neither is specified, the defaults are:
     - WordGen/Cpp: d=24. e=576
 
 If only `-d` is specified, `e = d^2`. If only `-e` is specified, [WordGen/Cpp
-only] `d = e`.
+only] `d = e`. WordGen/Cpp has higher defaults because it is faster and uses
+less memory in the first place.
 
 Abstractly:
 
