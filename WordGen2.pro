@@ -72,7 +72,8 @@ DISTFILES += \
     recursive.yml \
     sajemtan.yml \
     wordgen.py \
-    .clang_tidy
+    .clang_tidy \
+    spec.md
 
 helptext_inc.target = ../WordGen2/helptext.inc
 helptext_inc.commands = ../xd/xd -dhelp_text ../WordGen2/helptext > ./helptext.inc

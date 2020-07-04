@@ -59,6 +59,7 @@ VAL-STRING SYNTAX
 	strings, wherein a node name is enclosed in {}. To illustrate, a
 	simple node is excerpted from CFGs.yml below.
 
+```
 binPalindrome:
   - val: ""
     freq: .1
@@ -68,6 +69,7 @@ binPalindrome:
     freq: .15
   - val: "0{binPalindrome}0"
   - val: "1{binPalindrome}1"
+```
 
    This node produces binary palindromes, that is, sequences of 0 and
 	1 that read the same forwards or backwards. The first three
@@ -83,11 +85,13 @@ binPalindrome:
    Noderefs are not limited to this simple case, as the following
 	example shows.
 
+```
 Dyck:
   - val: "{Dyck:.8 1 1.2}{Dyck:.8 1 1.2}"
   - val: "[{Dyck:1 .8 1.1}]"
   - val: ""
     freq: .1
+```
 
    The noderef "{Dyck:.8 1 1.2}" contains an annotation called an
 	"flist", short for "frequency list", which overrides the
@@ -112,6 +116,7 @@ Dyck:
 
    The full syntax of a noderef is (in datafile format):
 
+```
 NodeRef:
   - val: "\{{text}{args}{NRSuf}\}"
 args:
@@ -129,6 +134,7 @@ ilist:
   - val: "{number}:{float}"
   - val: "{number} {ilist}"
   - val: "{number}:{float} {ilist}"
+```
 
    Nodes "text", "number", and "float" not included for brevity.
 
@@ -149,9 +155,8 @@ TEMPLATE SYNTAX
    List args:
 
    a	All declared numeric arguments (not varargs)
+	...	All varargs.
 	A	All numeric arguments (including varargs)
-
-   ...	All varargs.
 
    Scalar args:
 
@@ -168,6 +173,7 @@ TEMPLATE SYNTAX
    p	The '|' character (may be used for escaping)
 	lt	The '<' character
 	gt	The '>' character
+	b  The '\' character
 
    The other form of argref is a functional style. A function is a
 	name followed by '(' followed by an arbitrary number of
@@ -204,3 +210,6 @@ TEMPLATE SYNTAX
 		interpreted as lists and then concatenated together. This
 		function is used in the definitions of many other functions.
 
+   Additionally, there is a 'pseudo-function', raw, which is not a
+	function but rather a means of escaping a string. It can be used
+	like `<raw(some|text\)>` to produce the literal text "some|text\".
