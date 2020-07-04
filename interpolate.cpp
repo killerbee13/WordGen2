@@ -702,6 +702,7 @@ fparse(const datafile& domain, const std::string& s) {
 			}
 		}
 	} catch (wordgen_error& e) {
+		// co_yield std::move(e);
 		// Apparently you can't co_yield from a handler.
 		r.emplace(std::move(e));
 	}

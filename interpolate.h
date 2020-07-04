@@ -169,7 +169,7 @@ struct node {
 	std::vector<std::variant<double, bytecodes>> freqs;
 	std::vector<bytecodes> vals;
 	std::vector<Alternative> other_channels;
-	unsigned declared_argc;
+	unsigned short declared_argc;
 	bool variadic;
 	std::string name;
 };

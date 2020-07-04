@@ -18,6 +18,8 @@ enum class ec : unsigned {
 	no_feature,
 	// section 1: system errors
 	// section 2: YAML errors
+	y_internal = 200,
+	too_many_tnode_args,
 
 	// section 3: noderef syntax errors
 	n_internal = 300,
@@ -71,6 +73,9 @@ const std::map<ec, std::string> err_strs{
 	 {ec::unknown, "Unknown error."},
 	 {ec::internal, "Internal error."},
 	 {ec::no_feature, "Feature not implemented yet."},
+
+	 // E200
+	 {ec::too_many_tnode_args, "Too many arguments specified for a node."},
 
 	 // E300
 	 {ec::n_internal, "Internal error in parser."},

@@ -90,23 +90,23 @@ std::string translate(std::string_view set1, std::string set2,
 		           input.begin(), input.end(),
 		           [&](char c) { return map[kblib::to_unsigned(c)]; })
 		    .cpp_str();
+	} else { // unicode to unicode
+		auto uset1 = utf8_string(set1.data(), set1.size());
+		auto uset2 = utf8_string(set2.data(), set2.size());
+		auto limit =
+		    static_cast<std::size_t>(*std::max_element(set1.begin(), set1.end()));
+
+		auto map = kblib::buildiota<std::vector<char32_t>>(limit, U'\0');
+		kblib::for_each(
+		    uset1.begin(), uset1.end(), uset2.begin(),
+		    [&](char32_t f, char32_t t) { map[kblib::to_unsigned(f)] = t; });
+
+		auto uinput = utf8_string(input.data(), input.size());
+		return kblib::build_dy<utf8_string>(
+		           uinput.begin(), uinput.end(),
+		           [&](char32_t c) { return map[kblib::to_unsigned(c)]; })
+		    .cpp_str();
 	}
-	// unicode to unicode
-	auto uset1 = utf8_string(set1.data(), set1.size());
-	auto uset2 = utf8_string(set2.data(), set2.size());
-	auto limit =
-	    static_cast<std::size_t>(*std::max_element(set1.begin(), set1.end()));
-
-	auto map = kblib::buildiota<std::vector<char32_t>>(limit, U'\0');
-	kblib::for_each(
-	    uset1.begin(), uset1.end(), uset2.begin(),
-	    [&](char32_t f, char32_t t) { map[kblib::to_unsigned(f)] = t; });
-
-	auto uinput = utf8_string(input.data(), input.size());
-	return kblib::build_dy<utf8_string>(
-	           uinput.begin(), uinput.end(),
-	           [&](char32_t c) { return map[kblib::to_unsigned(c)]; })
-	    .cpp_str();
 }
 
 // Algorithm adapted from python-tr make_char_list.

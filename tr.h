@@ -26,8 +26,14 @@ inline std::string narrow(std::u32string_view str) {
 }
 
 inline bool match(std::string_view whitelist, std::string_view input) {
-	return widen(input).find_first_not_of(expand_set(widen(whitelist))) !=
+	// if every character in the input is present in the whitelist
+	return widen(input).find_first_not_of(expand_set(widen(whitelist))) ==
 	       std::u32string::npos;
+}
+
+inline bool find(std::u32string_view set, char32_t c) {
+	auto p = std::find(set.begin(), set.end(), c);
+	return p != set.end();
 }
 
 #if 0

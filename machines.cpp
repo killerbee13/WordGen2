@@ -101,7 +101,7 @@ auto utf8_end(std::string_view input)
 
 word_data_t state_machine::operator()(Word w, channelID ch) const {
 	std::string& input = w.data[ch];
-	log_debug("transform: fsm");
+	log_info("transform: fsm");
 	std::u32string ustr;
 	utf8::utf8to32(input.begin(), input.end(), std::back_inserter(ustr));
 	if (dir & r_in) {
@@ -113,8 +113,10 @@ word_data_t state_machine::operator()(Word w, channelID ch) const {
 	// smaller allocations
 	output.reserve(ustr.size());
 	for (auto c : ustr) {
+		log_info("In state ", kblib::quoted(s->name));
 		auto&& [out, dest] = s->step(c);
 		output += out;
+		log_debug("Mapped ", kblib::quoted(toStr(c)), " to ", kblib::quoted(out));
 		if (!dest) {
 			log_err(+c);
 			std::terminate();
@@ -125,6 +127,7 @@ word_data_t state_machine::operator()(Word w, channelID ch) const {
 	if (dir & r_out) {
 		output = unicode_reverse(output);
 	}
+	input = output;
 	return std::move(w.data);
 }
 
@@ -136,33 +139,41 @@ std::pair<std::string, const state*> state::step(char32_t c) const {
 		return {defaultPlaceholder(act.format, c_asStr), dest(act.dest)};
 	};
 	if (auto [it, f] = kblib::get_check(cmap, c); f) {
+		log_debug("character rule");
 		return act(it->second);
 	}
 	if (!set.empty()) {
 		for (const auto& r : set) {
-			if (tr::match(r.matches, c_asStr)) {
+			if (tr::find({r.matches.data(), r.matches.size()}, c)) {
+				// if (auto p = std::find(r.matches.begin(), r.matches.end(), c);
+				//    p != r.matches.end()) {
+				log_debug("set rule");
 				return act(r.action);
 			}
 		}
 	}
 	if (!map.empty()) {
 		for (const auto& m : map) {
-			if (auto p = std::find(m.in_set.begin(), m.in_set.end(), c);
-			    p != m.in_set.end()) {
-				return {toStr(*p), dest(m.dest)};
+			if (auto p = kblib::find_in(m.in_set.begin(), m.in_set.end(), c);
+			    p != m.in_set.size()) {
+				log_debug("map rule");
+				return {toStr(*(m.out_set.begin() + p)), dest(m.dest)};
 			}
 		}
 	}
 	if (!match.empty()) {
 		for (const auto& m : match) {
 			if (std::count(m.matches.begin(), m.matches.end(), c)) {
+				log_debug("match rule");
 				return {toStr(c), dest(m.dest)};
 			}
 		}
 	}
 	if (def) {
+		log_debug("Default rule (user)");
 		return act(*def);
 	}
+	log_debug("Default rule (identity)");
 	return {toStr(c), dest(ret)};
 }
 

@@ -26,7 +26,7 @@ class state {
 	};
 	vmap<char32_t, action_t, 16> cmap;
 	struct set_action_t {
-		std::string matches;
+		small_vector<char32_t, 64> matches;
 		action_t action;
 	};
 	std::vector<set_action_t> set;
@@ -44,6 +44,9 @@ class state {
 	std::optional<action_t> def;
 	const state* ret;
 	std::string end;
+
+ public:
+	std::string_view name;
 
 	friend std::optional<state> toState(const YAML::Node&);
 	friend bool set_dests(std::map<std::string, state>& states, std::string name,

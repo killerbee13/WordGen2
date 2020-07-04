@@ -107,7 +107,7 @@ class token_iterator {
 			const static std::vector<match_action> textmode {
 				{srell::regex{u8R"__(^((?:[^<>\\]|<<|>>|\\.)+))__", flag},
 				 [](token_iterator* t, srell::smatch matches) {
-					 t->curr = {op::text, matches.str(1)};
+					 t->curr = {op::text, unescape(matches.str(1))};
 				 }},
 				    {srell::regex{u8R"__(^<>)__", flag},
 					  [](token_iterator* t, srell::smatch) {
@@ -153,12 +153,12 @@ class token_iterator {
 						  t->curr = {op::push_func, matches.str(1)};
 					  }},
 #if 0
-			{srell::regex{u8R"__(^<(?=[^>]+>))__", flag},
-			 [](token_iterator* t, srell::smatch) {
-				t->state = 1;
-				//don't actually return the < token
-				t->curr = {op::null, {}};
-			}},
+				   {srell::regex{u8R"__(^<(?=[^>]+>))__", flag},
+					 [](token_iterator* t, srell::smatch) {
+						t->state = 1;
+						//don't actually return the < token
+						t->curr = {op::null, {}};
+					}},
 #endif
 				    {srell::regex{u8R"__(^<[^>]*>)__", flag},
 					  [](token_iterator* t, srell::smatch) {
@@ -182,49 +182,49 @@ class token_iterator {
 			    {srell::regex{u8R"__(^\))__", flag},
 			     [](token_iterator* t, srell::smatch) { t->error(ec::extra_rp); }},
 #if 0
-			{srell::regex{u8R"__(^\|)__", flag},
-			 [](token_iterator* t, srell::smatch) {
-				t->error(ec::extra_p);
-			}},
-			{srell::regex{u8R"__(^\()__", flag},
-			 [](token_iterator* t, srell::smatch) {
-				t->error(ec::blank_fname);
-			}},
-			{srell::regex{u8R"__(^raw\(([^)]*)\))__", flag},
-			 [](token_iterator* t, srell::smatch matches) {
-				t->curr = {op::text, matches.str(1)};
-			}},
-			{srell::regex{u8R"__(^([-\w\d+*/^?=.]+)\()__", flag},
-			 [](token_iterator* t, srell::smatch matches) {
-				t->curr = {op::push_func, matches.str(1)};
-				++(t->parenDepth);
-			}},
-			{srell::regex{u8R"__(^\#[\w\d]+\()__", flag},
-			 [](token_iterator* t, srell::smatch) {
-				t->error(ec::call_arg);
-			}},
-			{srell::regex{u8R"__(^[^>(|]*\()__", flag},
-			 [](token_iterator* t, srell::smatch) {
-				t->error(ec::invalid_fname);
-			}},
-			{srell::regex{u8R"__(^(\.\.\.))__", flag},
-			 [](token_iterator* t, srell::smatch matches) {
-				t->curr = {op::ellipsis, matches.str(1)};
-			}},
-			{srell::regex{u8R"__(^>$)__", flag},
-			 [](token_iterator* t, srell::smatch) {
-				 //end of stream, correctly formed
-				t->state = 0;
-				t->parenDepth = -1;
-				t->curr = {op::text, ""s};
-			}},
-			{srell::regex{u8R"__(^>((?:[^<>\\]|<<|>>|\\.)+))__", flag},
-			 [](token_iterator* t, srell::smatch matches) {
-				t->state = 0;
-				t->parenDepth = -1;
-				//don't actually return the > token
-				t->curr = {op::text, strip_escapes(matches.str(1))};
-			}},
+			   {srell::regex{u8R"__(^\|)__", flag},
+			    [](token_iterator* t, srell::smatch) {
+			      t->error(ec::extra_p);
+			   }},
+			   {srell::regex{u8R"__(^\()__", flag},
+			    [](token_iterator* t, srell::smatch) {
+			      t->error(ec::blank_fname);
+			   }},
+			   {srell::regex{u8R"__(^raw\(([^)]*)\))__", flag},
+			    [](token_iterator* t, srell::smatch matches) {
+			      t->curr = {op::text, matches.str(1)};
+			   }},
+			   {srell::regex{u8R"__(^([-\w\d+*/^?=.]+)\()__", flag},
+			    [](token_iterator* t, srell::smatch matches) {
+			      t->curr = {op::push_func, matches.str(1)};
+			      ++(t->parenDepth);
+			   }},
+			   {srell::regex{u8R"__(^\#[\w\d]+\()__", flag},
+			    [](token_iterator* t, srell::smatch) {
+			      t->error(ec::call_arg);
+			   }},
+			   {srell::regex{u8R"__(^[^>(|]*\()__", flag},
+			    [](token_iterator* t, srell::smatch) {
+			      t->error(ec::invalid_fname);
+			   }},
+			   {srell::regex{u8R"__(^(\.\.\.))__", flag},
+			    [](token_iterator* t, srell::smatch matches) {
+			      t->curr = {op::ellipsis, matches.str(1)};
+			   }},
+			   {srell::regex{u8R"__(^>$)__", flag},
+			    [](token_iterator* t, srell::smatch) {
+			       //end of stream, correctly formed
+			      t->state = 0;
+			      t->parenDepth = -1;
+			      t->curr = {op::text, ""s};
+			   }},
+			   {srell::regex{u8R"__(^>((?:[^<>\\]|<<|>>|\\.)+))__", flag},
+			    [](token_iterator* t, srell::smatch matches) {
+			      t->state = 0;
+			      t->parenDepth = -1;
+			      //don't actually return the > token
+			      t->curr = {op::text, strip_escapes(matches.str(1))};
+			   }},
 #endif
 			    {srell::regex{u8R"__(^.+)__", flag},
 			     [](token_iterator* t, srell::smatch) {
@@ -519,16 +519,17 @@ bytecode_machine::reverse_lookup(const transformer& t) const noexcept(false) {
 
 [[nodiscard]] std::string to_string(const op_data& data,
                                     const bytecode_machine& b) {
-	return kblib::visit2(data, [](std::monostate) { return "NULL"s; },
-	                     [](int i) { return std::to_string(i); },
-                        [](const std::string& s) { return kblib::quoted(s); },
-                        [&b](const transformer* t) {
-	                        try {
-		                        return '"' + b.reverse_lookup(*t) + "(\"";
-	                        } catch (std::out_of_range&) {
-		                        return "INVALID"s;
-	                        }
-                        });
+	return kblib::visit2(
+	    data, [](std::monostate) { return "NULL"s; },
+	    [](int i) { return std::to_string(i); },
+       [](const std::string& s) { return kblib::quoted(s); },
+       [&b](const transformer* t) {
+	       try {
+		       return '"' + b.reverse_lookup(*t) + "(\"";
+	       } catch (std::out_of_range&) {
+		       return "INVALID"s;
+	       }
+       });
 }
 
 [[nodiscard]] std::string to_string(const bytecode_op& op,
@@ -552,17 +553,17 @@ bytecode_machine::reverse_lookup(const transformer& t) const noexcept(false) {
 
 [[nodiscard]] std::string serialize(const bytecode_op& op,
                                     const bytecode_machine& b) {
-	auto data =
-	    kblib::visit2(op.data, [](std::monostate) { return "null"s; },
-	                  [](int i) { return std::to_string(i); },
-	                  [](const std::string& s) { return kblib::quoted(s); },
-	                  [&b](const transformer* t) {
-		                  try {
-			                  return b.reverse_lookup(*t);
-		                  } catch (std::out_of_range&) {
-			                  return "INVALID"s;
-		                  }
-	                  });
+	auto data = kblib::visit2(
+	    op.data, [](std::monostate) { return "null"s; },
+	    [](int i) { return std::to_string(i); },
+	    [](const std::string& s) { return kblib::quoted(s); },
+	    [&b](const transformer* t) {
+		    try {
+			    return b.reverse_lookup(*t);
+		    } catch (std::out_of_range&) {
+			    return "INVALID"s;
+		    }
+	    });
 	switch (op.type) {
 	case op::null:
 		return "null	" + data;
