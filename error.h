@@ -17,18 +17,20 @@ enum class ec : unsigned {
 	internal,
 	no_feature,
 	// section 1: system errors
-	// section 2: YAML errors
+	// section 2: YAML Format errors (load time)
 	y_internal = 200,
 	too_many_tnode_args,
+	invalid_stage_type,
+	invalid_normalization_form,
 
-	// section 3: noderef syntax errors
+	// section 3: noderef syntax errors (expansion time)
 	n_internal = 300,
 	unterminated_noderef,
 	extra_rb,
 	lb_in_name,
 	illegal_escape,
 
-	// section 4: template string errors (parse time)
+	// section 4: template string errors (load time)
 	p_internal = 400,
 	bad_format,
 	blank_fname,
@@ -47,7 +49,7 @@ enum class ec : unsigned {
 	invalid_raw = 415,
 	no_function,
 
-	// section 5: template evaluation errors
+	// section 5: template evaluation errors (expansion time)
 	e_internal = 500,
 	bad_arg_type,
 	bad_arg_rank,
@@ -76,6 +78,8 @@ const std::map<ec, std::string> err_strs{
 
 	 // E200
 	 {ec::too_many_tnode_args, "Too many arguments specified for a node."},
+	 {ec::invalid_stage_type, "Invalid replace stage type."},
+	 {ec::invalid_normalization_form, "Invalid normalization form."},
 
 	 // E300
 	 {ec::n_internal, "Internal error in parser."},

@@ -239,13 +239,14 @@ Word chooseFrom(
 
 	if (n.freqs.size() != n.vals.size() ||
 	    n.freqs.size() != n.other_channels.size()) {
-		log_err("valsize: ", std::to_string(n.vals.size()),
-		        "\nfreqsize: ", std::to_string(n.freqs.size()),
+		log_err("Invariant failure: Node's raw and computed data disagree in "
+		        "number of branches.",
+		        "\nnode: ", n.name, "\nvalsize: ", n.vals.size(),
+		        "\nfreqsize: ", n.freqs.size(),
 		        "\nocsize: ", n.other_channels.size());
 		std::terminate();
 	}
 
-	// std::clog<<"node: "<<n.name;
 	auto computed_freqs = [&] {
 		auto raw_freqs = freqs_of(data.bm, n, args, c, n.declared_argc);
 		return kblib::visit2(
@@ -257,9 +258,7 @@ Word chooseFrom(
 	       },
 	       [&](const ilist_t& il) {
 		       decltype(raw_freqs) new_freqs(raw_freqs.size(), 0.0);
-				 // std::clog<<'!';
 				 for (const auto& [idx, f] : il) {
-					 // std::clog<<' '<<idx;
 					 if (f) {
 						 std::clog << ':' << *f;
 						 new_freqs[idx] = *f;
@@ -269,19 +268,7 @@ Word chooseFrom(
 				 }
 				 return new_freqs;
 	       });
-	}();
-   //   std::clog << "node: " << n.name << "\n"
-   //	          << "args: (" << args.size() << ") ";
-   //	for (auto& a : args) {
-   //		std::clog << ' ' << std::quoted(a);
-   //	}
-   //	std::clog << "\nfreqs:";
-   //	for (auto& f : computed_freqs) {
-   //		std::clog << ' ' << f;
-   //	}
-   //	std::clog << '\n';
-
-   // auto selection = kblib::chooseCategorical(computed_freqs, rng);
+   }();
 
    std::discrete_distribution<std::size_t> dist(computed_freqs.begin(),
 	                                             computed_freqs.end());
@@ -289,9 +276,6 @@ Word chooseFrom(
 
 	auto branch =
 	    apply_args_lazy(data.bm, n, args, c, n.declared_argc, selection);
-
-	//	std::clog << "selected branch " << selection
-	//	          << "; val: " << std::quoted(branch.val) << "\n";
 
 	double probability =
 	    computed_freqs[selection] /

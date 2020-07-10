@@ -16,6 +16,7 @@
 #include <pcg_random.hpp>
 static randutils::random_generator<pcg64> randgen;
 
+#include "boost/locale.hpp"
 #include "srell.hpp"
 
 #include "vnum.h"
@@ -192,7 +193,7 @@ int main(int argc, char** argv) {
 		TCLAP::UnlabeledValueArg<string> root("root", "Root node", true, "",
 		                                      "root", cmd);
 		std::vector<std::string> commands_allowed{"gen", "list", "diag", "show",
-			                                       "xform"};
+		                                          "xform"};
 		TCLAP::ValuesConstraint<string> commands(commands_allowed);
 		TCLAP::UnlabeledValueArg<string> command("command", "command", false,
 		                                         "gen", &commands, cmd);
@@ -230,7 +231,7 @@ int main(int argc, char** argv) {
 		TCLAP::ValueArg<string> hfstr("", "hfmt", "format string for the header",
 		                              false, "", "fmt_str", cmd);
 		std::vector<std::string> loglevels_allowed{
-			 "none", "err", "error", "warn", "notice", "info", "debug"};
+		    "none", "err", "error", "warn", "notice", "info", "debug"};
 		TCLAP::ValuesConstraint<string> loglevels(loglevels_allowed);
 		TCLAP::ValueArg<string> loglevel(
 		    "l", "loglevel", "Set the logging level. Defaults to 'notice'.",
@@ -265,6 +266,9 @@ int main(int argc, char** argv) {
 		                             "seed", cmd);
 
 		cmd.parse(argc, argv);
+
+		boost::locale::generator gen;
+		std::locale::global(gen(""));
 
 		if (file.getValue() == "help") {
 			printHelpText();
@@ -382,11 +386,11 @@ int main(int argc, char** argv) {
 					    [&, first = true](std::string out,
 					                      const std::string& ch) mutable {
 						    if (first || HTMLMode.getValue()) {
-								 first = false;
-								 return kblib::concat(out, '{', ch, flags, '}');
-							 } else {
-								 return kblib::concat(out, "\\t{", ch, flags, '}');
-							 }
+							    first = false;
+							    return kblib::concat(out, '{', ch, flags, '}');
+						    } else {
+							    return kblib::concat(out, "\\t{", ch, flags, '}');
+						    }
 					    });
 					if (HTMLMode.getValue()) {
 						out = kblib::concat("<tr>", base_str, "</tr>");
@@ -442,7 +446,7 @@ int main(int argc, char** argv) {
 						                              counters{cdepth, cexps, &e},
 						                              *node, {}, {}),
 						                   keepHistory.getValue(), KHSep.getValue()),
-							 fmt);*/
+						    fmt);*/
 						if (!silent.getValue()) {
 							std::cout << w << '\n';
 						}

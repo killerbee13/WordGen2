@@ -3,6 +3,7 @@
 #include "logger.h"
 #include "machines.h"
 #include "tr.h"
+#include "unicode.h"
 
 #include "srell.hpp"
 #include <iomanip>
@@ -31,7 +32,7 @@ std::pair<int, bool> argsDeclared(std::string_view name) {
 	auto args_spec = name.substr(args_pos);
 
 	return {std::count(args_spec.begin(), args_spec.end(), '|'),
-		     kblib::ends_with(args_spec, "...")};
+	        kblib::ends_with(args_spec, "...")};
 }
 
 struct tmp_node {
@@ -89,13 +90,35 @@ replace_sequence extractTransforms(const YAML::Node& data,
 		if (stage.IsMap()) {
 			if (stage["S"]) {
 				ret.emplace_back(stage.as<fsm::state_machine>());
-			} else if (stage["assign"]) {
-				ret.emplace_back([fmt = stage["assign"].as<std::string>()](
-				                     Word w, channelID ch) {
-					log_info("assign: ", fmt);
-					w.data[ch] = format(w, fmt);
-					return std::move(w.data);
-				});
+			} else if (auto& assign = stage["assign"]) {
+				ret.emplace_back(
+				    [fmt = assign.as<std::string>()](Word w, channelID ch) {
+					    log_info("assign: ", fmt);
+					    w.data[ch] = format(w, fmt);
+					    return std::move(w.data);
+				    });
+			} else if (auto& norm = stage["normalize"]) {
+				auto type = norm.as<std::string>();
+				boost::locale::norm_type n;
+				if (type == "default") {
+					n = boost::locale::norm_default;
+				} else if (type == "nfd" || type == "NFD") {
+					n = boost::locale::norm_nfd;
+				} else if (type == "nfc" || type == "NFC") {
+					n = boost::locale::norm_nfc;
+				} else if (type == "nfkd" || type == "NFKD") {
+					n = boost::locale::norm_nfkd;
+				} else if (type == "nfkc" || type == "NFKC") {
+					n = boost::locale::norm_nfkc;
+				} else {
+					throw wordgen_error(ec::invalid_normalization_form,
+					                    kblib::quoted(type), "", "");
+				}
+				log_debug("normalize: ", type);
+				ret.emplace_back(normalizer{n});
+			} else {
+				// TODO(killerbee13): Improve this error handling
+				throw wordgen_error(ec::invalid_stage_type, "", "", "");
 			}
 		} else if (stage.IsSequence()) {
 			std::vector<std::pair<srell::regex, std::string>> steps;
@@ -115,6 +138,8 @@ replace_sequence extractTransforms(const YAML::Node& data,
 				}
 				return std::move(w.data);
 			});
+		} else {
+			throw wordgen_error(ec::invalid_stage_type, "", "", "");
 		}
 	}
 	return ret;

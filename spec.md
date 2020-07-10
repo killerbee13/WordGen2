@@ -355,19 +355,20 @@ defined by WordGen. The available functions are:
 
   - `get`: [WordGen/Cpp only]
 
-  - `rand`: [WordGen/Cpp only] Given A: return a random real number uniformly distributed in the
-  range [0, A]. Given A, B: return a random real number uniformly distributed
-  in the range [A, B]. [WordGen/Cpp only]
+  - `rand`: [WordGen/Cpp only] Given A: return a random real number uniformly
+  distributed in the range [0, A]. Given A, B: return a random real number
+  uniformly distributed in the range [A, B]. [WordGen/Cpp only]
 
-  - `randnorm`: [WordGen/Cpp only] Given A, S: return a random real number normally distributed
-  about the average A with standard deviation S. [WordGen/Cpp only]
+  - `randnorm`: [WordGen/Cpp only] Given A, S: return a random real number
+  normally distributed about the average A with standard deviation S.
+  [WordGen/Cpp only]
 
   - `randint`: [WordGen/Cpp only] Integer version of `rand`. [WordGen/Cpp only]
 
-  - `randcat`: [WordGen/Cpp only] Given a sequence of weights for buckets, return a number
-  corresponding to the index of the selected bucket in a categorical
-  distribution. This is analogous to how the `freq` values are used.
-  [WordGen/Cpp only]
+  - `randcat`: [WordGen/Cpp only] Given a sequence of weights for buckets,
+  return a number corresponding to the index of the selected bucket in a
+  categorical distribution. This is analogous to how the `freq` values are
+  used. [WordGen/Cpp only]
 
   - `oneof`: Given a number of alternatives, selects and returns one at random.
 
@@ -388,12 +389,12 @@ not actually usable.
   - `[]`: [WordGen/Cpp only] Given an array argument A and an integer N, returns
   the Nth element of A.
 
-  - `_literal`: [WordGen/Cpp only] Inline multi-channel literal text. Synthesizes an
-  implementation-defined token which will be expanded during the node-expansion
-  step. Takes as arguments a series of paies (C, D), and interprets each C as a
-  channel and each D as the contents thereof. Any template-expression or
-  noderef syntax inside of the values of C or D is fully uninterpreted by later
-  stages.
+  - `_literal`: [WordGen/Cpp only] Inline multi-channel literal text.
+  Synthesizes an implementation-defined token which will be expanded during the
+  node-expansion step. Takes as arguments a series of paies (C, D), and
+  interprets each C as a channel and each D as the contents thereof. Any
+  template-expression or noderef syntax inside of the values of C or D is fully
+  uninterpreted by later stages.
 
 ### Arguments
 
@@ -526,8 +527,8 @@ the following:
     - Type: array[t-string, opt<state>]
 
     - The replacement strings are templated: `"{}"` will be replaced with the
-	 matched character (see `set` and `default` below for the main use-cases of this
-	 feature.)
+	 matched character (see `set` and `default` below for the main use-cases of
+	 this feature.)
 
   - An array of `set` rules, which apply a replacement to any matching character.
 
@@ -548,8 +549,8 @@ the following:
 
     - Type: array[t-string, opt<state>]
 
-  - [Note: If no rule matched and there was no `default` rule, the character is simply
-  copied to the output as-is. -- End note]
+  - [Note: If no rule matched and there was no `default` rule, the character is
+  simply copied to the output as-is. -- End note]
 
   - A `return` rule, which specifies a transition if the implicit copy behavior
   was used.
@@ -634,7 +635,7 @@ The algorithm accepts as input: a datafile, containing a specification in YAML
 of the grammar; the root node; the mode of operation (we will assume `gen`
 because it is the most interesting as well as being the default); and a number
 of options, of which the only two that aren't presentation are "-n", which
-specifies how many expansions to do, and "-d, --depth" and "-e, --expansions"
+specifies how many words to generate, and "-d, --depth" and "-e, --expansions"
 [WordGen/Cpp only], which are used to prevent the program from looping
 infinitely and/or producing excessively large output for pathological cases. If
 neither is specified, the defaults are:
@@ -645,120 +646,124 @@ neither is specified, the defaults are:
 
 If only `-d` is specified, `e = d^2`. If only `-e` is specified, [WordGen/Cpp
 only] `d = e`. WordGen/Cpp has higher defaults because it is faster and uses
-less memory in the first place.
+less memory in the first place. The default number of words to generate if `-n`
+is not specified is one.
 
-Abstractly:
+The actual word generation process proceeds as follows:
 
- 1. Increment the expansion count (which begins at 0 and is global). If we have
- exceeded the maximum expansion count, or the maximum depth, then abort with an
- error, returning the literal, unexpanded text of `val` and all other channels
- to the caller.
+   1. Expand the root node.
 
- 2. First, all frequencies of the current node's alternatives are summed, then
- a random (decimal floating point) number between 0 and that maximum is
- generated. Each alternative's frequency is subtracted from that generated
- number in turn until it is <= 0, at which point the alternative has been
- selected. (Or, in other words: concatenate all of the `freq` values as ranges
- on the number line and select a random point within the total range, then
- select the alternative corresponding to the subrange including the selected
- point.)
+      i. Expand the templates in all `freq` values in the node, and then use
+		their values to form a categorical distribution and select a random number
+		from that distribution. That number determines the index of the branch
+		that will be taken. (Or, in other words: concatenate all of the `freq`
+		values as ranges on the number line and select a random point within the
+		total range, then select the alternative corresponding to the subrange
+		including the selected point.)
 
- 3. If `val` is empty, simply return the other channels literally
+      ii. Increment the expansion count (which begins at 0 and is global). If
+		either the maximum expansion count or the maximum depth have been
+		exceeded, log a diagnostic warning and then return the literal, unexpanded
+		text of `val` and all other channels to the caller.
 
- 4. Otherwise, parse `val` into a list of pairs of literal-strings and
- references. For each element:
+      iii. Expand the templates in the `val` of the selected node.
 
-    1. If it has a reference:
+      iv. If `val` is empty, simply return the other channels literally.
+		Otherwise, parse `val` into a list of pairs of literal-strings and
+		references. For each element:
 
-       1. If it has an flist, extract the flist, then create a copy of the
-		 referenced node and overwrite its `freq` values with the extracted flist
-		 [Note: This part of the algorithm is currently being updated to support
-		 other behavior than simply overwriting the `freq` values, but as of now
-		 that is unimplemented]
+         a. If it is a reference:
 
-       2. Recurse on the referenced node, passing an incremented copy of depth
+            1. If it has an flist, extract the flist, then create a copy of the
+				referenced node and overwrite its `freq` values with the extracted
+				flist. [Note: This part of the algorithm is currently being updated
+				to support other behavior than simply overwriting the `freq` values,
+				but as of now that is unimplemented.]
 
-       3. For each channel:
+            2. Recurse on the referenced node, passing an incremented copy of
+				depth.
 
-          1. Append the literal-string in that channel in the current
-			 alternative and the returned value from the recursive call to the
-			 output [Note that the format-string parser parses a string into pairs
-			 of literals and references, which does slightly convolute this
-			 section]
+            3. For each channel in the returned word, append the literal-string
+				in that channel to the same channel of the output.
 
-    2. Otherwise, it is only a literal-string:
+         b. If it is a literal-string:
 
-       1. For each channel: append the literal-string in that channel to the
-		 output
+            1. For each channel: append the literal-string in that channel to
+				the output.
 
- 5. return the output
+      v. return the output to the caller.
 
- 6. [After the root node has been fully expanded:]
+   2. if [WordGen/cpp only: `control.replace` or] `replace` is in the datafile:
 
- 7. if `replace` is in the datafile:
+      i. For each channel in `replace`: [Note that channels `freq` and `path`
+		are reserved for internal use, and cannot be transformed. (Current
+		behavior would allow it but it would be ignored.)]
 
-   i. For each channel in `replace`:
+         a. For each stage in the replacement sequence:
 
-       a. For each stage in the replacement sequence:
+            1. if the stage is an FSM:
 
-          1. if the stage is an FSM:
+               i. start at state S.
 
-             i. start at state S
+               ii. If `stage.reversed & 1`: reverse the input.
 
-             ii. If `stage["reversed"]&1`: reverse the input
+               iii. For each character `c` in the input:
 
-             iii. For each character `c` in the input:
+                  a. If a rule for `c` is in the current state:
 
-                a. If a rule for `c` is in the current state:
+                     1. Append the string in that rule to the output (with any
+							"{}" replaced by `c`).
 
-                   1. Append the string in that rule to the output (with any
-						 "{}" replaced by `c`)
+                     2. If that rule names a state: transition to that state.
 
-                   2. If that rule names a state: transition to that state
+                  b. If a `map` or `match` rule matches:
 
-                b. If a `map` or `match` rule matches:
+                     1. Perform the given mapping. (Note that a `match` rule is
+							exactly equivalent to a `map` rule with identical match and
+							replace strings, but that it must name a transition state.)
 
-                   1. Perform the given mapping (note that a `match` rule is
-						 exactly equivalent to a `map` rule with identical match and
-						 replace strings, but that it must name a transition state)
+                     2. If that rule names a state: transition to that state.
 
-                   2. If that rule names a state: transition to that state
+                  c. If a `default` rule exists:
 
-                c. If a `default` rule exists:
+                     1. Append the string in that rule to the output (with any
+							"{}" replaced by `c`).
 
-                   1. Append the string in that rule to the output (with any
-						 "{}" replaced by `c`)
+                     2. If that rule names a state: transition to that state.
 
-                   2. If that rule names a state: transition to that state
+                  d. Otherwise:
 
-                d. Otherwise:
+                     1. Append `c` to the output.
 
-                   1. Append `c` to the output
+                     2. if `return` is specified: transition to that state.
 
-                   2. if `return` is specified: Transition to that state
+               iv. If an `end` string is specified in the current state after
+					the last character is processed: append that string to the
+					output.
 
-             iv. If an `end` string is specified in the current state after the
-				 last character is processed: append that string to the output
+               v. If `stage.reversed & 2`: Reverse the output.
 
-             v. If `stage["reversed"]&2`: Reverse the output
+            2. If the stage is a list of regexes:
 
-          2. If the stage is a list of regexes:
+               i. For each regex, globally substitute that regex in the input
+					with the provided string.
 
-             i. For each regex, globally substitute that regex in the input
-				 with the provided string
+            3. If the stage is an assignment:
 
-        3. If the stage is an assignment:
+               i. Replace the current value of the input with the result of the
+					assignment expression, as described above.
 
-          i. Replace the current value of the input with the result of the assignment
-			 expression, as described above.
+   3. Otherwise: [Deprecated]
 
- 8. Otherwise: [Deprecated]
+      i. If `replacement` is in the datafile:
 
-    1. If `replacement` is in the datafile:
+         1. Do 2.i.a for channel `val` w.r.t. node `replacement`.
 
-       1. Do 7.i.a for channel `val` w.r.t. node `replacement`
+      i. If `replaceIPA` is in the datafile:
 
-    2. If `replaceIPA` is in the datafile:
+         1. Do 2.i.a for channel `ipa` w.r.t. node `replaceIPA`.
 
-       1. Do 7.i.a for channel `ipa` w.r.t. node `replaceIPA`
+   4. Format the word for printing.
+
+## Format Strings
 

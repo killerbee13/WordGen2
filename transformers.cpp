@@ -696,14 +696,27 @@ using math_type = std::variant<double, std::string>;
 	                                  std::make_move_iterator(args.end())});
 	args.clear();
 
-	// TODO(killerbee): write subscript function
-
-	return wordgen_error(ec::no_feature, "[]", "", "");
+	return kblib::visit(remainder)(
+	    [&](const std::string& str) -> arg_t {
+		    return list.at(pFromStr(unsigned, str));
+	    },
+	    [&](const std::vector<std::string>& idxs) -> arg_t {
+		    std::vector<std::string> retvals;
+			 for (auto idx : idxs) {
+				 retvals.push_back(list.at(pFromStr(unsigned, idx)));
+			 }
+			 return retvals;
+	    },
+	    [&](const node*) -> arg_t {
+		    return wordgen_error(ec::bad_arg_type, "[]", "", "");
+	    },
+	    [](wordgen_error& e) -> arg_t { return std::move(e); });
 }
 
 [[nodiscard]] static arg_t replacer(argslist args) {
 	if (!(args.size() % 2)) {
-		return wordgen_error(ec::unpaired_args, "[]", std::to_string(args.size()),
+		return wordgen_error(ec::unpaired_args, "replace",
+		                     std::to_string(args.size()),
 		                     "Even number of arguments expected.");
 	}
 	auto str = stringize(args.front());
@@ -746,6 +759,7 @@ default_transformers(bytecode_machine* owner, [[maybe_unused]] datafile* df,
 	transformers.emplace("cat", make_transformer(concat));
 	transformers.emplace(".*", make_transformer(repeat));
 	transformers.emplace("flatten", make_transformer(flatten));
+	transformers.emplace("list", make_transformer(flatten));
 
 	transformers.emplace("len", make_transformer(len));
 
@@ -763,6 +777,7 @@ default_transformers(bytecode_machine* owner, [[maybe_unused]] datafile* df,
 
 	transformers.emplace("?", make_transformer(select_));
 	transformers.emplace("which", make_transformer(which));
+	transformers.emplace("[]", make_transformer(subscript));
 
 	transformers.emplace("num", make_transformer(normalizeNum));
 
@@ -988,8 +1003,7 @@ default_transformers(bytecode_machine* owner, [[maybe_unused]] datafile* df,
 	transformers.emplace("makenode", make_transformer([df, owner](argslist args) -> arg_t {
 		
 	}));
-	
-	transformers.emplace("[]", make_transformer(subscript));
+
 	transformers.emplace("_literal", make_transformer(polychannel_literal));
 #endif
 
@@ -1063,8 +1077,6 @@ void set_copy_and_difference(InputIt1 first1, InputIt1 last1, InputIt2 first2,
 	}
 	std::copy(first2, last2, out2);
 }
-
-// TODO(killerbee13): Add Unicode normalization transformers (NFC, NFD)
 
 Word ReplaceStage::operator()(const Word& word) const {
 	Word ret = word;

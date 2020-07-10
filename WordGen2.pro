@@ -8,7 +8,8 @@ TARGET = wordgen
 
 INCLUDEPATH += ./inc /mnt/Vers1/include
 
-LIBS += -L/usr/local/lib -L../libs -lyaml-cpp -lcppcoro -ltinyutf8
+LIBS += -L/usr/local/lib -L../libs -lyaml-cpp -lcppcoro -ltinyutf8 \
+    -lboost_system -lboost_locale
 
 SOURCES += main.cpp \
     tstrings.cpp \
@@ -25,7 +26,7 @@ SOURCES += main.cpp \
 QMAKE_CXXFLAGS += -stdlib=libc++ -std=c++17 -fcoroutines-ts
 QMAKE_CXXFLAGS += -Wall -Wextra -pedantic-errors -Wno-missing-braces
 QMAKE_CXXFLAGS += -Wno-return-std-move-in-c++11 -Wno-undef -Wno-padded
-QMAKE_CXXFLAGS += -Wno-covered-switch-default
+QMAKE_CXXFLAGS += -Wno-covered-switch-default -Wno-deprecated-copy
 QMAKE_CXXFLAGS += -msse3 -march=native
 
 QMAKE_CXXFLAGS_DEBUG += -glldb -fstandalone-debug -D_DEBUG
@@ -56,7 +57,8 @@ HEADERS += \
     parser.h \
     random.h \
     tr.h \
-    vnum.h
+    vnum.h \
+    unicode.h
 
 DISTFILES += \
     helptext \
@@ -77,6 +79,7 @@ DISTFILES += \
 
 helptext_inc.target = ../WordGen2/helptext.inc
 helptext_inc.commands = ../xd/xd -dhelp_text ../WordGen2/helptext > ./helptext.inc
+helptext_inc.depends = ../WordGen2/helptext
 
 QMAKE_EXTRA_TARGETS += helptext_inc
 
