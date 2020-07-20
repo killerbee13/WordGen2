@@ -1,1 +1,1 @@
-../CorasurWordGen/wordgen.py
+../WordGen/wordgen.py
