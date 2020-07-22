@@ -110,48 +110,48 @@ class token_iterator {
 					 t->curr = {op::text, unescape(matches.str(1))};
 				 }},
 				    {srell::regex{u8R"__(^<>)__", flag},
-					  [](token_iterator* t, srell::smatch) {
-						  t->error(ec::early_close);
-					  }},
+				     [](token_iterator* t, srell::smatch) {
+					     t->error(ec::early_close);
+				     }},
 				    {srell::regex{u8R"__(^<(\d+)>)__", flag},
-					  [](token_iterator* t, srell::smatch matches) {
-						  t->curr = {op::argument, matches.str(1)};
-					  }},
+				     [](token_iterator* t, srell::smatch matches) {
+					     t->curr = {op::argument, matches.str(1)};
+				     }},
 				    {srell::regex{u8R"__(^<([\w\d]+)>)__", flag},
-					  [](token_iterator* t, srell::smatch matches) {
-						  t->curr = {op::special_argument, matches.str(1)};
-					  }},
+				     [](token_iterator* t, srell::smatch matches) {
+					     t->curr = {op::special_argument, matches.str(1)};
+				     }},
 				    {srell::regex{u8R"__(^<(\.\.\.)>)__", flag},
-					  [](token_iterator* t, srell::smatch matches) {
-						  t->curr = {op::ellipsis, matches.str(1)};
-					  }},
+				     [](token_iterator* t, srell::smatch matches) {
+					     t->curr = {op::ellipsis, matches.str(1)};
+				     }},
 				    {srell::regex{u8R"__(^<(#[\w\d]+)>)__", flag},
-					  [](token_iterator* t, srell::smatch) {
-						  t->error(ec::overmarked_arg);
-					  }},
+				     [](token_iterator* t, srell::smatch) {
+					     t->error(ec::overmarked_arg);
+				     }},
 				    {srell::regex{u8R"__(^<([^(>]*\\[^>]*)>)__", flag},
-					  [](token_iterator* t, srell::smatch) {
-						  t->error(ec::escape_nostr);
-					  }},
+				     [](token_iterator* t, srell::smatch) {
+					     t->error(ec::escape_nostr);
+				     }},
 				    {srell::regex{u8R"__(^<\()__", flag},
-					  [](token_iterator* t, srell::smatch) {
-						  t->error(ec::blank_fname);
-					  }},
+				     [](token_iterator* t, srell::smatch) {
+					     t->error(ec::blank_fname);
+				     }},
 				    {srell::regex{u8R"__(^<raw\(([^)]*)\)>)__", flag},
-					  [](token_iterator* t, srell::smatch matches) {
-						  t->curr = {op::text, matches.str(1)};
-					  }},
+				     [](token_iterator* t, srell::smatch matches) {
+					     t->curr = {op::text, matches.str(1)};
+				     }},
 				    {srell::regex{u8R"__(^<raw\()__", flag},
-					  [](token_iterator* t, srell::smatch) {
-						  t->error(ec::invalid_raw);
-					  }},
+				     [](token_iterator* t, srell::smatch) {
+					     t->error(ec::invalid_raw);
+				     }},
 				    {srell::regex{u8R"__(^<([-\w\d+*/^?=.]+)\()__", flag},
-					  [](token_iterator* t, srell::smatch matches) {
-						  t->state = 1;
-						  t->parenDepth = 1;
-						  // don't actually return the < token
-						  t->curr = {op::push_func, matches.str(1)};
-					  }},
+				     [](token_iterator* t, srell::smatch matches) {
+					     t->state = 1;
+					     t->parenDepth = 1;
+					     // don't actually return the < token
+					     t->curr = {op::push_func, matches.str(1)};
+				     }},
 #if 0
 				   {srell::regex{u8R"__(^<(?=[^>]+>))__", flag},
 					 [](token_iterator* t, srell::smatch) {
@@ -161,20 +161,20 @@ class token_iterator {
 					}},
 #endif
 				    {srell::regex{u8R"__(^<[^>]*>)__", flag},
-					  [](token_iterator* t, srell::smatch) {
-						  t->error(ec::bad_format);
-					  }},
+				     [](token_iterator* t, srell::smatch) {
+					     t->error(ec::bad_format);
+				     }},
 				    {srell::regex{u8R"__(^<[^>]*)__", flag},
-					  [](token_iterator* t, srell::smatch) {
-						  t->error(ec::extra_ab);
-					  }},
+				     [](token_iterator* t, srell::smatch) {
+					     t->error(ec::extra_ab);
+				     }},
 
 				    {srell::regex{u8R"__(^.+)__", flag},
-					  [](token_iterator* t, srell::smatch) {
-						  t->error(ec::bad_format);
-					  }},
+				     [](token_iterator* t, srell::smatch) {
+					     t->error(ec::bad_format);
+				     }},
 				    {srell::regex{u8R"__(^$)__", flag},
-					  [](token_iterator* t, srell::smatch) { t->extract_next(); }},
+				     [](token_iterator* t, srell::smatch) { t->extract_next(); }},
 			};
 			const static std::vector<match_action> escmode0 = {{
 			    {srell::regex{u8R"__(^$)__", flag},
@@ -228,7 +228,7 @@ class token_iterator {
 #endif
 			    {srell::regex{u8R"__(^.+)__", flag},
 			     [](token_iterator* t, srell::smatch) {
-			        t->error(ec::bad_format);
+				     t->error(ec::bad_format);
 			     }},
 			}};
 			const static std::vector<match_action> escmode1 = {{
@@ -236,44 +236,44 @@ class token_iterator {
 			     [](token_iterator* t, srell::smatch) { t->error(ec::eos); }},
 			    {srell::regex{u8R"__(^\()__", flag},
 			     [](token_iterator* t, srell::smatch) {
-			        t->error(ec::blank_fname);
+				     t->error(ec::blank_fname);
 			     }},
 			    {srell::regex{u8R"__(^raw\(([^)]*)\)\|?)__", flag},
 			     [](token_iterator* t, srell::smatch matches) {
-			        t->curr = {op::text, matches.str(1)};
+				     t->curr = {op::text, matches.str(1)};
 			     }},
 			    {srell::regex{u8R"__(^raw\()__", flag},
 			     [](token_iterator* t, srell::smatch) {
-			        t->error(ec::invalid_raw);
+				     t->error(ec::invalid_raw);
 			     }},
 			    {srell::regex{u8R"__(^([-\w\d+*/^?=.]+)\()__", flag},
 			     [](token_iterator* t, srell::smatch matches) {
-			        t->curr = {op::push_func, matches.str(1)};
-			        ++(t->parenDepth);
+				     t->curr = {op::push_func, matches.str(1)};
+				     ++(t->parenDepth);
 			     }},
 			    {srell::regex{u8R"__(^\#[\w\d]+\()__", flag},
 			     [](token_iterator* t, srell::smatch) { t->error(ec::call_arg); }},
 			    {srell::regex{u8R"__(^\#(\d+)\|?)__", flag},
 			     [](token_iterator* t, srell::smatch matches) {
-			        t->curr = {op::argument, matches.str(1)};
+				     t->curr = {op::argument, matches.str(1)};
 			     }},
 			    {srell::regex{u8R"__(^\#([\w\d]+)\|?)__", flag},
 			     [](token_iterator* t, srell::smatch matches) {
-			        t->curr = {op::special_argument, matches.str(1)};
+				     t->curr = {op::special_argument, matches.str(1)};
 			     }},
 			    {srell::regex{u8R"__(^\#([\w\d#]+))__", flag},
 			     [](token_iterator* t, srell::smatch) { t->error(ec::extra_h); }},
 			    {srell::regex{u8R"__(^\#[^()|<>])__", flag},
 			     [](token_iterator* t, srell::smatch) {
-			        t->error(ec::early_close);
+				     t->error(ec::early_close);
 			     }},
 			    {srell::regex{u8R"__(\\\()__", flag},
 			     [](token_iterator* t, srell::smatch) {
-			        t->curr = {op::text, "("};
+				     t->curr = {op::text, "("};
 			     }},
 			    {srell::regex{u8R"__(^[^>(|]*\()__", flag},
 			     [](token_iterator* t, srell::smatch) {
-			        t->error(ec::invalid_fname);
+				     t->error(ec::invalid_fname);
 			     }},
 			    {srell::regex{u8R"__(^(\))\|>)__", flag},
 			     [](token_iterator* t, srell::smatch) { t->error(ec::extra_p); }},
@@ -281,21 +281,21 @@ class token_iterator {
 			     [](token_iterator* t, srell::smatch) { t->error(ec::extra_c); }},
 			    {srell::regex{u8R"__(^(\))>)__", flag},
 			     [](token_iterator* t, srell::smatch matches) {
-			        if (t->parenDepth != 1) {
-			           t->error(ec::extra_lp);
-			        }
-			        t->curr = {op::call_func, matches.str(1)};
-			        t->parenDepth = -1;
-			        t->state = 0;
+				     if (t->parenDepth != 1) {
+					     t->error(ec::extra_lp);
+				     }
+				     t->curr = {op::call_func, matches.str(1)};
+				     t->parenDepth = -1;
+				     t->state = 0;
 			     }},
 			    {srell::regex{u8R"__(^(\))\|?)__", flag},
 			     [](token_iterator* t, srell::smatch matches) {
-			        t->curr = {op::call_func, matches.str(1)};
-			        --(t->parenDepth);
+				     t->curr = {op::call_func, matches.str(1)};
+				     --(t->parenDepth);
 			     }},
 			    {srell::regex{u8R"__(^(\.\.\.)\|?)__", flag},
 			     [](token_iterator* t, srell::smatch matches) {
-			        t->curr = {op::ellipsis, matches.str(1)};
+				     t->curr = {op::ellipsis, matches.str(1)};
 			     }},
 			    {srell::regex{u8R"__(^<)__", flag},
 			     [](token_iterator* t, srell::smatch) { t->error(ec::extra_ab); }},
@@ -303,17 +303,17 @@ class token_iterator {
 			     [](token_iterator* t, srell::smatch) { t->error(ec::extra_lp); }},
 			    {srell::regex{u8R"__(^\|)__", flag},
 			     [](token_iterator* t, srell::smatch) {
-			        // don't actually return the | token
-			        t->curr = {op::text, ""};
+				     // don't actually return the | token
+				     t->curr = {op::text, ""};
 			     }},
 			    {srell::regex{u8R"__(^((?:[^|()<>\\]|\\.)*)\|?)__", flag},
 			     [](token_iterator* t, srell::smatch matches) {
-			        t->curr = {op::text, matches.str(1)};
+				     t->curr = {op::text, matches.str(1)};
 			     }},
 
 			    {srell::regex{u8R"__(^.+)__", flag},
 			     [](token_iterator* t, srell::smatch) {
-			        t->error(ec::bad_format);
+				     t->error(ec::bad_format);
 			     }},
 			}};
 			const static auto apply = [&](const std::vector<match_action>& cases) {
@@ -423,7 +423,7 @@ bytecode_machine::eval(const bytecodes& in,
 	auto sa = [&](std::string_view a) { return special_argument(a); };
 
 	ArgsType args{origin_tag{min_argument()},
-		           kblib::signed_cast<unsigned>(-min_argument()) + p_args.size()};
+	              kblib::signed_cast<unsigned>(-min_argument()) + p_args.size()};
 	std::copy(p_args.begin(), p_args.end(), args.begin() - min_argument());
 	args[sa("d")] = std::to_string(c.depth);
 	args[sa("D")] = std::to_string(c.depthLimit);
@@ -522,14 +522,14 @@ bytecode_machine::reverse_lookup(const transformer& t) const noexcept(false) {
 	return kblib::visit2(
 	    data, [](std::monostate) { return "NULL"s; },
 	    [](int i) { return std::to_string(i); },
-       [](const std::string& s) { return kblib::quoted(s); },
-       [&b](const transformer* t) {
-	       try {
-		       return '"' + b.reverse_lookup(*t) + "(\"";
-	       } catch (std::out_of_range&) {
-		       return "INVALID"s;
-	       }
-       });
+	    [](const std::string& s) { return kblib::quoted(s); },
+	    [&b](const transformer* t) {
+		    try {
+			    return '"' + b.reverse_lookup(*t) + "(\"";
+		    } catch (std::out_of_range&) {
+			    return "INVALID"s;
+		    }
+	    });
 }
 
 [[nodiscard]] std::string to_string(const bytecode_op& op,
@@ -542,13 +542,13 @@ bytecode_machine::reverse_lookup(const transformer& t) const noexcept(false) {
 }
 
 /*enum class op : unsigned char {
-	null=0,				//monostate
-	text,					//string
-	push_func,			//transformer*
-	call_func,			//monostate
-	argument,			//int
-	special_argument,	//int
-	ellipsis,			//string
+   null=0,				//monostate
+   text,					//string
+   push_func,			//transformer*
+   call_func,			//monostate
+   argument,			//int
+   special_argument,	//int
+   ellipsis,			//string
 };*/
 
 [[nodiscard]] std::string serialize(const bytecode_op& op,

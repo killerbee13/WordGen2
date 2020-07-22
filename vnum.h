@@ -7,5 +7,6 @@
 #define COMMIT XSTR_(N_COMMIT)
 
 extern const char* vnum;
+extern const char* commit;
 
 #endif // VNUM_H

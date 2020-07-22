@@ -6,7 +6,7 @@ CONFIG -= qt
 DESTDIR = bin
 TARGET = wordgen
 
-INCLUDEPATH += ./inc /mnt/Vers1/include
+INCLUDEPATH += /mnt/Vers1/include
 
 LIBS += -L/usr/local/lib -L../libs -lyaml-cpp -lcppcoro -ltinyutf8 \
     -lboost_system -lboost_locale
