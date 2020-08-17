@@ -1,0 +1,35 @@
+
+""	_
+
+string
+"string"	_
+
+{name}
+""	"name"	[]	_	""
+
+text{node}
+"text"	"name"	[]	_	""
+
+{name}text
+""	"name"	[]	_	""
+"text"	_
+
+{name}{name2}
+""	"name"	[]	_	""
+""	"name2"	[]	_	""
+
+{or|>|<}
+""	"or"	[">", "<"]	_	""
+
+{stext:1 0 10}
+""	"stext"	[]	[1, 0, 10]	""
+
+{char|0!0 1}
+""	"char"	["0"]	[0, 1]	""
+
+|{param}{params}
+"|"	"param"	_	[]	""
+""	"params"	_	[]	""
+
+{!0 1 2}
+""	""	[]	[(0), (1), (2)]	""

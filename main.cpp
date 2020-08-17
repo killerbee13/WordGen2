@@ -71,11 +71,12 @@ bool test_file(std::istream& tfile, const bytecode_machine& BM) {
 		std::getline(tfile, cTestCase);
 		cout << kblib::quoted(cTestCase) << '\n';
 		try {
-			auto tokens = BM.to_bytes(cTestCase);
+			auto tokens = BM.to_bytes_test(cTestCase);
 			for (auto& tok : tokens) {
 				std::getline(tfile, cToken);
-				log_debug(kblib::concat('\t', cToken));
-				if (auto got = serialize(tok, BM); cToken.empty()) {
+				log_debug("Expect:\t", cToken);
+				log_debug("Get:\t", tok);
+				if (auto got = tok; cToken.empty()) {
 					cerr << "Test case failed: (mode 1)"
 					     << "\nCase: " << cTestCase << "\nParsed:   " << got
 					     << "\nExpected: end of tokens\n";
@@ -506,6 +507,10 @@ int main(int argc, char** argv) {
 					for (auto& t : tests) {
 						try {
 							std::ifstream tfile(t);
+							if (!tfile) {
+								cerr << "Could not open file " << std::quoted(t)
+								     << '\n';
+							}
 							tfile.exceptions(std::ios_base::badbit);
 							if (!test_file(tfile, BM)) {
 								cout << "Test failure, stopping.\n";

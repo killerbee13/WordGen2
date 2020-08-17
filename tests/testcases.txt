@@ -1,0 +1,398 @@
+{NounStem:1 1.5 0 0}{Noun/Inf}{Noun/Case}
+func(	.
+text	"{NounStem:1 1.5 0 0}{Noun/Inf}{Noun/Case}"
+call)	null
+
+
+func(	.
+call)	null
+
+<0>
+func(	.
+arg 	0
+call)	null
+
+<...>
+func(	.
+dots	"..."
+call)	null
+
+<<
+func(	.
+text	"<"
+call)	null
+
+<<>>
+func(	.
+text	"<>"
+call)	null
+
+>>
+func(	.
+text	">"
+call)	null
+
+>><<
+func(	.
+text	"><"
+call)	null
+
+\<
+func(	.
+text	"<"
+call)	null
+
+\<\>
+func(	.
+text	"<>"
+call)	null
+
+\>
+func(	.
+text	">"
+call)	null
+
+\>\<
+func(	.
+text	"><"
+call)	null
+
+{NounStem:1 1.5 0 0}{Noun/Inf!<1>}{Noun/Case!<0>}
+func(	.
+text	"{NounStem:1 1.5 0 0}{Noun/Inf!"
+arg 	1
+text	"}{Noun/Case!"
+arg 	0
+text	"}"
+call)	null
+
+{Pronoun/3|<1>}{Noun/Case!<0>}
+func(	.
+text	"{Pronoun/3|"
+arg 	1
+text	"}{Noun/Case!"
+arg 	0
+text	"}"
+call)	null
+
+<+(#0|4)>
+func(	.
+func(	+
+arg 	0
+text	"4"
+call)	null
+call)	null
+
+{Pronoun!<+(#0|4)>}
+func(	.
+text	"{Pronoun!"
+func(	+
+arg 	0
+text	"4"
+call)	null
+text	"}"
+call)	null
+
+{Verb/Agreements/<?(#0|Agent|Patient)>!0 1}
+func(	.
+text	"{Verb/Agreements/"
+func(	?
+arg 	0
+text	"Agent"
+text	"Patient"
+call)	null
+text	"!0 1}"
+call)	null
+
+<=(#0|0|0|/(*(#d|4)|^(#d|2)))>
+func(	.
+func(	=
+arg 	0
+text	"0"
+text	"0"
+func(	/
+func(	*
+sparg	"d"
+text	"4"
+call)	null
+func(	^
+sparg	"d"
+text	"2"
+call)	null
+call)	null
+call)	null
+call)	null
+
+{Noun/p|d}
+func(	.
+text	"{Noun/p|d}"
+call)	null
+
+<1>{repeat|<+(#0|-1)>|<1>}
+func(	.
+arg 	1
+text	"{repeat|"
+func(	+
+arg 	0
+text	"-1"
+call)	null
+text	"|"
+arg 	1
+text	"}"
+call)	null
+
+<.*(.({|#0|})|#1)>
+func(	.
+func(	.*
+func(	.
+text	"{"
+arg 	0
+text	"}"
+call)	null
+arg 	1
+call)	null
+call)	null
+
+{or|<...>}
+func(	.
+text	"{or|"
+dots	"..."
+text	"}"
+call)	null
+
+<len(...)>
+func(	.
+func(	len
+dots	"..."
+call)	null
+call)	null
+
+<.(\()>
+func(	.
+func(	.
+text	"("
+call)	null
+call)	null
+
+<.(a\()>
+func(	.
+func(	.
+text	"a("
+call)	null
+call)	null
+
+<.(\#)>
+func(	.
+func(	.
+text	"#"
+call)	null
+call)	null
+
+<.(\...)>
+func(	.
+func(	.
+text	"..."
+call)	null
+call)	null
+
+fdaf7<<05>>A<78>2-<90>4=zLh<=(#342|=(...)|3q\<53\>,Zg*GZbS|.(#3|...||W"AE)|9paJ\<4\>g|?(...|#7|Y,PVU=Mmw|#40|MD|math(#99|...)|len(#4|...|#9)|9|#01|#24)|OwN_@3g=s,c*U-6g1\<0\>eWiQH0P^*\<5\>vz)>m_C8UCB<6>t{$ETbQs<calc(|T5kP*'Sv|.(...))>|9UjhI'6S&l3vvoF6|HYES7AX53JFfEoNfIq.o?e&lya:.72 6.26}yMG?7+iy{tcw+b?"Od&QJ-vuP!1923}
+func(	.
+text	"fdaf7<05>A"
+arg 	78
+text	"2-"
+arg 	90
+text	"4=zLh"
+func(	=
+arg 	342
+func(	=
+dots	"..."
+call)	null
+text	"3q<53>,Zg*GZbS"
+func(	.
+arg 	3
+dots	"..."
+text	""
+text	"W\"AE"
+call)	null
+text	"9paJ<4>g"
+func(	?
+dots	"..."
+arg 	7
+text	"Y,PVU=Mmw"
+arg 	40
+text	"MD"
+func(	math
+arg 	99
+dots	"..."
+call)	null
+func(	len
+arg 	4
+dots	"..."
+arg 	9
+call)	null
+text	"9"
+arg 	1
+arg 	24
+call)	null
+text	"OwN_@3g=s,c*U-6g1<0>eWiQH0P^*<5>vz"
+call)	null
+text	"m_C8UCB"
+arg 	6
+text	"t{$ETbQs"
+func(	calc
+text	""
+text	"T5kP*'Sv"
+func(	.
+dots	"..."
+call)	null
+call)	null
+text	"|9UjhI'6S&l3vvoF6|HYES7AX53JFfEoNfIq.o?e&lya:.72 6.26}yMG?7+iy{tcw+b?\"Od&QJ-vuP!1923}"
+call)	null
+
+<raw(some|text)>
+func(	.
+text	"some|text"
+call)	null
+
+<raw(some|text\)>
+func(	.
+text	"some|text\\"
+call)	null
+
+<raw(some|text(<>\)>
+func(	.
+text	"some|text(<>\\"
+call)	null
+
+<.(raw(some|text(<>)|\))>
+func(	.
+func(	.
+text	"some|text(<>"
+text	")"
+call)	null
+call)	null
+
+<+(+(+()))>
+func(	.
+func(	+
+func(	+
+func(	+
+call)	null
+call)	null
+call)	null
+call)	null
+
+>
+E401
+
+<)>
+E401
+
+<|>
+E401
+
+<|()>
+E401
+
+<.() text
+E401
+
+<()>
+E402
+
+<(>
+E402
+
+<.(())>
+E402
+
+<.()()>
+E403
+
+<.(#0())>
+E404
+
+<.(
+E405
+
+<.()
+E405
+
+<.())>
+E406
+
+<.(>
+E407
+
+<.(.()>
+E407
+
+<.(.(.())>
+E407
+
+<.()|>
+E408
+
+<
+E409
+
+<.(##)>
+E410
+
+<.() text>
+E411
+
+<.()#>
+E411
+
+<.().>
+E411
+
+<.()raw>
+E411
+
+<>
+E412
+
+<\()>
+E413
+
+<\\()>
+E413
+
+<.(#\0)>
+E412 (should be E413)
+
+<#0>
+E414
+
+<raw(
+E415
+
+<raw()
+E415
+
+<raw(>
+E415
+
+<raw()raw>
+E415
+
+<+(raw(>)
+E405
+
+<+(raw(>)>
+E407
+
+<+(raw(>))
+E405
+
+<+(raw(>))>
+func(	.
+func(	+
+text	">"
+call)	null
+call)	null
+
+<foo()>
+E416

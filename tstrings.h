@@ -4,6 +4,7 @@
 #define KBLIB_DEF_MACROS 1
 #include "kblib/kblib.h"
 
+#include "cppcoro/generator.hpp"
 #include <map>
 #include <memory>
 #include <numeric>
@@ -21,21 +22,55 @@
 
 // move to grammar file header
 // translate old-style doubled-character escapes into backslash escapes
-// inline std::string compat_filter(std::string_view in);
-// remove backslash-escape sequences
-[[nodiscard]] inline std::string unescape(std::string_view in) {
-	bool escape = false;
+inline std::string compat_filter(std::string_view in) {
 	std::string ret;
-	for (auto& c : in) {
-		if (!escape) {
-			if (c == '\\') {
-				escape = true;
+	bool esc = false;
+	for (auto [c, i] : kblib::enumerate(in)) {
+		if (esc) {
+			if (c == in[i - 1]) {
+				ret.push_back('\\');
+				ret.push_back(c);
 			} else {
+				ret.push_back(in[i - 1]);
 				ret.push_back(c);
 			}
+		}
+		if (kblib::contains("<>{}", c)) {
+			esc = true;
 		} else {
 			ret.push_back(c);
 		}
+	}
+	return ret;
+}
+// remove backslash-escape sequences
+[[nodiscard]] inline std::string unescape(std::string_view in) {
+	bool b_esc = false;
+	bool d_esc = false;
+	std::string ret;
+	char prev{};
+	for (auto& c : in) {
+		if (d_esc) {
+			if (c == prev) {
+				ret.push_back(c);
+			} else {
+				ret.push_back(prev);
+				ret.push_back(c);
+			}
+			d_esc = false;
+		} else if (b_esc) {
+			ret.push_back(c);
+			b_esc = false;
+		} else {
+			if (c == '\\') {
+				b_esc = true;
+			} else if (c == '<' or c == '>') {
+				d_esc = true;
+			} else {
+				ret.push_back(c);
+			}
+		}
+		prev = c;
 	}
 	return ret;
 }
@@ -174,6 +209,8 @@ class bytecode_machine {
 	}
 
 	[[nodiscard]] bytecodes to_bytes(const std::string&) const;
+	[[nodiscard]] cppcoro::generator<std::string>
+	to_bytes_test(const std::string&) const;
 	[[nodiscard]] std::string eval(const bytecodes&,
 	                               const std::vector<std::string>&,
 	                               const counters&, int argc) const;

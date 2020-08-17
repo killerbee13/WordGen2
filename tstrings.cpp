@@ -28,6 +28,61 @@ struct token {
 
 namespace {
 
+// move to grammar file header
+// translate old-style doubled-character escapes into backslash escapes
+[[nodiscard, maybe_unused]] std::string compat_filter(std::string_view in) {
+	std::string ret;
+	bool esc = false;
+	for (auto [c, i] : kblib::enumerate(in)) {
+		if (esc) {
+			if (c == in[i - 1]) {
+				ret.push_back('\\');
+				ret.push_back(c);
+			} else {
+				ret.push_back(in[i - 1]);
+				ret.push_back(c);
+			}
+		}
+		if (kblib::contains("<>{}", c)) {
+			esc = true;
+		} else {
+			ret.push_back(c);
+		}
+	}
+	return ret;
+}
+// remove backslash-escape sequences
+[[nodiscard]] std::string unescape(std::string_view in) {
+	bool b_esc = false;
+	bool d_esc = false;
+	std::string ret;
+	char prev{};
+	for (auto& c : in) {
+		if (d_esc) {
+			if (c == prev) {
+				ret.push_back(c);
+			} else {
+				ret.push_back(prev);
+				ret.push_back(c);
+			}
+			d_esc = false;
+		} else if (b_esc) {
+			ret.push_back(c);
+			b_esc = false;
+		} else {
+			if (c == '\\') {
+				b_esc = true;
+			} else if (c == '<' or c == '>') {
+				d_esc = true;
+			} else {
+				ret.push_back(c);
+			}
+		}
+		prev = c;
+	}
+	return ret;
+}
+
 [[nodiscard, maybe_unused]] std::string strip_escapes(std::string in) {
 	srell::regex double_lb("<<");
 	in = srell::regex_replace(in, double_lb, "<");
@@ -153,12 +208,12 @@ class token_iterator {
 					     t->curr = {op::push_func, matches.str(1)};
 				     }},
 #if 0
-				   {srell::regex{u8R"__(^<(?=[^>]+>))__", flag},
-					 [](token_iterator* t, srell::smatch) {
-						t->state = 1;
-						//don't actually return the < token
-						t->curr = {op::null, {}};
-					}},
+				    {srell::regex{u8R"__(^<(?=[^>]+>))__", flag},
+				     [](token_iterator* t, srell::smatch) {
+					     t->state = 1;
+					     // don't actually return the < token
+					     t->curr = {op::null, {}};
+				     }},
 #endif
 				    {srell::regex{u8R"__(^<[^>]*>)__", flag},
 				     [](token_iterator* t, srell::smatch) {
@@ -414,6 +469,26 @@ bytecode_machine::to_bytes(const std::string& in) const {
 	               [this](auto a) { return token_to_bytecode(a, *this); });
 	ret.push_back({op::call_func, {}});
 	return ret;
+}
+
+[[nodiscard]] cppcoro::generator<std::string>
+bytecode_machine::to_bytes_test(const std::string& in) const {
+	co_yield serialize({op::push_func, transformers.at(".").get()}, *this);
+	auto tokens = tokenize(in);
+	std::string err;
+	try {
+		for (auto& tok : tokens) {
+			co_yield serialize(token_to_bytecode(tok, *this), *this);
+		}
+	} catch (wordgen_error& e) {
+		err.push_back('E');
+		err += std::to_string(kblib::etoi(e.code()));
+	}
+	if (!err.empty()) {
+		co_yield err;
+		co_return;
+	}
+	co_yield serialize({op::call_func, {}}, *this);
 }
 
 [[nodiscard]] std::string
