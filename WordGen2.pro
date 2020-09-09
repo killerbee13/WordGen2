@@ -8,7 +8,7 @@ TARGET = wordgen
 
 INCLUDEPATH += /mnt/Vers1/include
 
-LIBS += -L/usr/local/lib -L../libs -lyaml-cpp -lcppcoro -ltinyutf8 \
+LIBS += -L/usr/local/lib -L/mnt/Vers1/libs -lyaml-cpp -lcppcoro -ltinyutf8 \
     -lboost_system -lboost_locale
 
 SOURCES += main.cpp \

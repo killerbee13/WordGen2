@@ -409,7 +409,7 @@ int main(int argc, char** argv) {
 			};
 			string fmt = gen_format(fstr.getValue(), false);
 			string hfmt = gen_format(hfstr.getValue(), true);
-			cout << "Using format " << kblib::quoted(fmt) << '\n';
+			// cout << "Using format " << kblib::quoted(fmt) << '\n';
 			if (command.getValue() == "gen"s) {
 				RandomGenerator rng(seed_data);
 				datafile Data{YAML::LoadFile(file.getValue()), rng};
