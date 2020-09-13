@@ -21,7 +21,8 @@ SOURCES += main.cpp \
     logger.cpp \
     machines.cpp \
     parser.cpp \
-    tr.cpp
+    tr.cpp \
+    expressions.cpp
 
 QMAKE_CXXFLAGS += -stdlib=libc++ -std=c++17 -fcoroutines-ts
 QMAKE_CXXFLAGS += -Wall -Wextra -pedantic-errors -Wno-missing-braces
@@ -58,7 +59,8 @@ HEADERS += \
     random.h \
     tr.h \
     vnum.h \
-    unicode.h
+    unicode.h \
+    expressions.h
 
 DISTFILES += \
     helptext \
