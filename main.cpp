@@ -71,8 +71,7 @@ bool test_file(std::istream& tfile, const bytecode_machine& BM) {
 		std::getline(tfile, cTestCase);
 		cout << kblib::quoted(cTestCase) << '\n';
 		try {
-			auto tokens = BM.to_bytes_test(cTestCase);
-			for (auto& tok : tokens) {
+			for (auto tok : BM.to_bytes_test(cTestCase)) {
 				std::getline(tfile, cToken);
 				log_debug("Expect:\t", cToken);
 				log_debug("Get:\t", tok);

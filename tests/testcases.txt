@@ -14,7 +14,7 @@ call)	null
 
 <...>
 func(	.
-dots	"..."
+dots	null
 call)	null
 
 <<

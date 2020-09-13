@@ -134,6 +134,8 @@ class token_iterator {
 	friend bool operator==(const token_iterator& a,
 	                       const token_iterator& b) noexcept;
 
+	~token_iterator() {}
+
  private:
 	[[noreturn]] void error(ec err, const char* epos) {
 		parse_error(err, data, epos);
@@ -434,14 +436,10 @@ class tokenize {
 	};
 	switch (in.type) {
 	case op::text:
-	case op::ellipsis:
 		return {in.type, std::string(in.o_val)};
 		break;
 	case op::push_func:
 		return {in.type, at(b, in.o_val)};
-		break;
-	case op::call_func:
-		return {in.type, {}};
 		break;
 	case op::argument:
 		// Would use from_chars here but <charconv> doesn't work
@@ -453,8 +451,10 @@ class tokenize {
 	case op::special_argument:
 		return {in.type, in.o_val};
 		break;
+	case op::call_func:
+	case op::ellipsis:
 	case op::null:
-		return {op::null, {}};
+		return {in.type, {}};
 	}
 }
 
@@ -472,13 +472,13 @@ bytecode_machine::to_bytes(const std::string& in) const {
 }
 
 [[nodiscard]] cppcoro::generator<std::string>
-bytecode_machine::to_bytes_test(const std::string& in) const {
+bytecode_machine::to_bytes_test(std::string_view in) const {
 	co_yield serialize({op::push_func, transformers.at(".").get()}, *this);
-	auto tokens = tokenize(in);
 	std::string err;
 	try {
-		for (auto& tok : tokens) {
-			co_yield serialize(token_to_bytecode(tok, *this), *this);
+		for (auto& tok : tokenize(in)) {
+			auto bc = token_to_bytecode(tok, *this);
+			co_yield serialize(bc, *this);
 		}
 	} catch (wordgen_error& e) {
 		err.push_back('E');
@@ -633,6 +633,8 @@ bytecode_machine::reverse_lookup(const transformer& t) const noexcept(false) {
 	    [](int i) { return std::to_string(i); },
 	    [](const std::string& s) { return kblib::quoted(s); },
 	    [&b](const transformer* t) {
+		    if (!t)
+			    return "NULLPTR"s;
 		    try {
 			    return b.reverse_lookup(*t);
 		    } catch (std::out_of_range&) {

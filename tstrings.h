@@ -20,6 +20,8 @@
 #include "floating_array.h"
 #include "random.h"
 
+// TODO(killerbee): Switch to lazy evaluation
+
 // move to grammar file header
 // translate old-style doubled-character escapes into backslash escapes
 inline std::string compat_filter(std::string_view in) {
@@ -210,7 +212,7 @@ class bytecode_machine {
 
 	[[nodiscard]] bytecodes to_bytes(const std::string&) const;
 	[[nodiscard]] cppcoro::generator<std::string>
-	to_bytes_test(const std::string&) const;
+	    to_bytes_test(std::string_view) const;
 	[[nodiscard]] std::string eval(const bytecodes&,
 	                               const std::vector<std::string>&,
 	                               const counters&, int argc) const;
