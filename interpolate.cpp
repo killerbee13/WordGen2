@@ -22,7 +22,7 @@ datafile::parse_nodename(std::string_view name) {
 	auto args_spec = name.substr(split);
 
 	return Ret{primary_part, std::count(args_spec.begin(), args_spec.end(), '|'),
-		        kblib::ends_with(name, "..."sv)};
+	           kblib::ends_with(name, "..."sv)};
 }
 
 node* datafile::find_node(std::string_view name) {
@@ -154,15 +154,15 @@ std::string format(const word_data_t& data, std::string_view fmt,
 				        std::string out,
 				        const std::pair<channelID, std::string>& ch) mutable {
 					    if (ch.first == "val"_ch || ch.first == "path"_ch) {
-							 return out;
-						 } else {
-							 if (htmlMode) {
-								 out += "</tr><tr>";
-							 } else {
-								 out += "\t";
-							 }
-							 return out += mod_string(ch.second, mods);
-						 }
+						    return out;
+					    } else {
+						    if (htmlMode) {
+							    out += "</tr><tr>";
+						    } else {
+							    out += "\t";
+						    }
+						    return out += mod_string(ch.second, mods);
+					    }
 				    });
 			} else if (*spec == "path") {
 				if (path != nullptr) {
@@ -184,14 +184,14 @@ small_vector<double, 16> freqs_of(const bytecode_machine& bm, const node& n,
 	return kblib::build<small_vector<double, 16>>(
 	    n.freqs.begin(), n.freqs.end(), [&](auto v) {
 		    return kblib::visit2(
-			     v,
-			     // Negative frequencies are set to zero
-			     [](double f) { return std::max(f, 0.); },
-			     [&](const bytecodes& v) {
-				     return std::max(
-					      kblib::lexical_cast<double>(bm.eval(v, args, c, argc)),
-					      0.);
-			     });
+		        v,
+		        // Negative frequencies are set to zero
+		        [](double f) { return std::max(f, 0.); },
+		        [&](const bytecodes& v) {
+			        return std::max(
+			            kblib::lexical_cast<double>(bm.eval(v, args, c, argc)),
+			            0.);
+		        });
 	    });
 }
 
@@ -208,21 +208,21 @@ fixed_branch apply_args_lazy(const bytecode_machine& bm, const node& n,
 	const auto& valsel = n.vals[selection];
 	const auto& ocsel = n.other_channels[selection];
 	return fixed_branch{
-		 bm.eval(valsel, args, c, argc),
-		 kblib::visit2(
-		     n.freqs[selection], [](double f) { return std::max(f, 0.); },
-		     [&](const bytecodes& v) {
-			     return std::max(
-				      kblib::lexical_cast<double>(bm.eval(v, args, c, argc)), 0.);
-		     }),
-		 [&] {
-			 auto x = kblib::build<small_vector<
-			     std::pair<channelID, std::string>,
-			     4>>(ocsel.begin(), ocsel.end(), [&](const auto& alt) {
-				 return std::pair{alt.first, bm.eval(alt.second, args, c, argc)};
-			 });
-			 return vmap<channelID, std::string>{x.begin(), x.end()};
-		 }()};
+	    bm.eval(valsel, args, c, argc),
+	    kblib::visit2(
+	        n.freqs[selection], [](double f) { return std::max(f, 0.); },
+	        [&](const bytecodes& v) {
+		        return std::max(
+		            kblib::lexical_cast<double>(bm.eval(v, args, c, argc)), 0.);
+	        }),
+	    [&] {
+		    auto x = kblib::build<small_vector<
+		        std::pair<channelID, std::string>,
+		        4>>(ocsel.begin(), ocsel.end(), [&](const auto& alt) {
+			    return std::pair{alt.first, bm.eval(alt.second, args, c, argc)};
+		    });
+		    return vmap<channelID, std::string>{x.begin(), x.end()};
+	    }()};
 }
 
 Word chooseFrom(
@@ -252,25 +252,25 @@ Word chooseFrom(
 		return kblib::visit2(
 		    freq_override, [&](std::monostate) { return raw_freqs; },
 		    [&](const flist_t& fl) {
-		       std::copy_n(fl.begin(), std::min(fl.size(), raw_freqs.size()),
-		                   raw_freqs.begin());
-		       return raw_freqs;
-	       },
-	       [&](const ilist_t& il) {
-		       decltype(raw_freqs) new_freqs(raw_freqs.size(), 0.0);
-				 for (const auto& [idx, f] : il) {
-					 if (f) {
-						 std::clog << ':' << *f;
-						 new_freqs[idx] = *f;
-					 } else {
-						 new_freqs[idx] = raw_freqs[idx];
-					 }
-				 }
-				 return new_freqs;
-	       });
-   }();
+			    std::copy_n(fl.begin(), std::min(fl.size(), raw_freqs.size()),
+			                raw_freqs.begin());
+			    return raw_freqs;
+		    },
+		    [&](const ilist_t& il) {
+			    decltype(raw_freqs) new_freqs(raw_freqs.size(), 0.0);
+			    for (const auto& [idx, f] : il) {
+				    if (f) {
+					    // std::clog << ':' << *f;
+					    new_freqs[idx] = *f;
+				    } else {
+					    new_freqs[idx] = raw_freqs[idx];
+				    }
+			    }
+			    return new_freqs;
+		    });
+	}();
 
-   std::discrete_distribution<std::size_t> dist(computed_freqs.begin(),
+	std::discrete_distribution<std::size_t> dist(computed_freqs.begin(),
 	                                             computed_freqs.end());
 	auto selection = dist(rng);
 
@@ -308,27 +308,27 @@ Word chooseFrom(
 		    e,
 		    [&](const std::string& s) {
 			    ret.val() += s;
-				 include_ocs();
+			    include_ocs();
 		    },
 		    [&](const noderef& nr) {
 			    if (!nr.source) {
-					 assert(false);
-				 }
-				 const auto* onode =
-				     (*nr.source)->find_node(nr.name, nr.args.size());
-				 if (!onode) {
-					 log_err("Node not found: ", kblib::quoted(nr.name), " (with ",
-					         std::to_string(nr.args.size()), " arguments).");
-					 std::abort();
-					 throw wordgen_error(ec::internal, "", "\n", branch.val);
-				 }
-				 auto tmp = chooseFrom(**nr.source, rng, incr(c), *onode, nr.args,
-				                       nr.freq_override);
-				 for (auto&& [ch, val] : tmp.data) {
-					 ret.data[ch] += std::move(val);
-				 }
-				 ret.freq *= tmp.freq;
-				 ret.path.children.push_back(tmp.path);
+				    assert(false);
+			    }
+			    const auto* onode =
+			        (*nr.source)->find_node(nr.name, nr.args.size());
+			    if (!onode) {
+				    log_err("Node not found: ", kblib::quoted(nr.name), " (with ",
+				            std::to_string(nr.args.size()), " arguments).");
+				    std::abort();
+				    throw wordgen_error(ec::internal, "", "\n", branch.val);
+			    }
+			    auto tmp = chooseFrom(**nr.source, rng, incr(c), *onode, nr.args,
+			                          nr.freq_override);
+			    for (auto&& [ch, val] : tmp.data) {
+				    ret.data[ch] += std::move(val);
+			    }
+			    ret.freq *= tmp.freq;
+			    ret.path.children.push_back(tmp.path);
 		    },
 		    [&](wordgen_error& e) { throw std::move(e); });
 	}
@@ -426,27 +426,27 @@ enumerate(const datafile& data, counters c, const node& n,
 		return kblib::visit2(
 		    freq_override, [&](std::monostate) { return raw_freqs; },
 		    [&](const flist_t& fl) {
-		       std::copy_n(fl.begin(), std::min(fl.size(), raw_freqs.size()),
-		                   raw_freqs.begin());
-		       return raw_freqs;
-	       },
-	       [&](const ilist_t& il) {
-		       decltype(raw_freqs) new_freqs(raw_freqs.size(), 0.0);
-				 // std::clog<<'!';
-				 for (const auto& [idx, f] : il) {
-					 // std::clog<<' '<<idx;
-					 if (f) {
-						 std::clog << ':' << *f;
-						 new_freqs[idx] = *f;
-					 } else {
-						 new_freqs[idx] = raw_freqs[idx];
-					 }
-				 }
-				 return new_freqs;
-	       });
-   }();
+			    std::copy_n(fl.begin(), std::min(fl.size(), raw_freqs.size()),
+			                raw_freqs.begin());
+			    return raw_freqs;
+		    },
+		    [&](const ilist_t& il) {
+			    decltype(raw_freqs) new_freqs(raw_freqs.size(), 0.0);
+			    // std::clog<<'!';
+			    for (const auto& [idx, f] : il) {
+				    // std::clog<<' '<<idx;
+				    if (f) {
+					    std::clog << ':' << *f;
+					    new_freqs[idx] = *f;
+				    } else {
+					    new_freqs[idx] = raw_freqs[idx];
+				    }
+			    }
+			    return new_freqs;
+		    });
+	}();
 
-   log_info("Searching node ", kblib::quoted(n.name));
+	log_info("Searching node ", kblib::quoted(n.name));
 
 	for (auto selection : kblib::range(computed_freqs.size())) {
 		if (!include_zeros && computed_freqs[selection] == 0) {
@@ -651,27 +651,27 @@ cppcoro::generator<parse_result> refParseRE(std::string refstr);
     std::variant<std::string, noderef, wordgen_error>>
 fparse(const datafile& domain, const std::string& s) {
 	/*
-		format:
-			string(escape('{}', '\\', '{', '{', '}', '}'))
-			"{" name ["|" args] [(":" flist) | ("!" ilist)] "}"
-		name:
-			string(escape('{}|:!', '\\'))
-		args:
-			simple-string ["|" args]
-		simple-string:
-			string(escape('{}|:!', '\\'))
-		flist:
-			[f-pre] [fsep] double (fsep double)*
-		f-pre:
-			[fsep] ("+" | "*" | "=")
-		fsep:
-			ignore(re('[^0-9.]*[^0-9.+*=]'))
-		ilist:
-			[isep] iref (isep iref)*
-		iref:
-			int [":" double]
-		isep:
-			ignore(re('[^0-9.:]+'))
+	   format:
+	      string(escape('{}', '\\', '{', '{', '}', '}'))
+	      "{" name ["|" args] [(":" flist) | ("!" ilist)] "}"
+	   name:
+	      string(escape('{}|:!', '\\'))
+	   args:
+	      simple-string ["|" args]
+	   simple-string:
+	      string(escape('{}|:!', '\\'))
+	   flist:
+	      [f-pre] [fsep] double (fsep double)*
+	   f-pre:
+	      [fsep] ("+" | "*" | "=")
+	   fsep:
+	      ignore(re('[^0-9.]*[^0-9.+*=]'))
+	   ilist:
+	      [isep] iref (isep iref)*
+	   iref:
+	      int [":" double]
+	   isep:
+	      ignore(re('[^0-9.:]+'))
 	*/
 	// std::clog<<kblib::quoted(s)<<'\n';
 	std::optional<wordgen_error> r;
@@ -682,7 +682,7 @@ fparse(const datafile& domain, const std::string& s) {
 			}
 			if (val.name) {
 				co_yield noderef{domain.lookup_domain(val.domain), *val.name,
-					              val.args, val.freq_override};
+				                 val.args, val.freq_override};
 			}
 		}
 	} catch (wordgen_error& e) {
@@ -699,8 +699,8 @@ flist_t scan_flist(const std::string& input) {
 	log_debug("flist: ", input);
 
 	const static thread_local srell::u8regex fsep{
-		 u8R"__([^\d.+-]+([-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?))__",
-		 srell::regex_constants::dotall};
+	    u8R"__([^\d.+-]+([-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?))__",
+	    srell::regex_constants::dotall};
 	flist_t ret;
 
 	for (srell::u8sregex_iterator it{input.begin(), input.end(), fsep}, end{};
@@ -733,8 +733,8 @@ ilist_t scan_ilist(const std::string& input) {
 	log_debug("ilist: ", input);
 
 	const static thread_local srell::u8regex isep{
-		 u8R"__([^\d.:+=-]+(\d+)(?::([-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?))?)__",
-		 srell::regex_constants::dotall};
+	    u8R"__([^\d.:+=-]+(\d+)(?::([-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?))?)__",
+	    srell::regex_constants::dotall};
 	ilist_t ret;
 	for (srell::u8sregex_iterator it{input.begin(), input.end(), isep}, end{};
 	     it != end; ++it) {
@@ -1048,33 +1048,33 @@ cppcoro::generator<parse_result> refParseSM(std::string refstr) {
 // bug: includes | in arguments after expansion
 cppcoro::generator<parse_result> refParseRE(std::string refstr) {
 	const static thread_local srell::u8regex ref{
-		 u8R"__((?=.)((?:[^{}]|\\[{}]|\{\{|\}\})*)(?:\{([^%{}|:!]%)?((?:[^{}|:!]|\\[{}|:!])*)((?:\|(?:[^{}|:!]|\\[{}|:!])*)*)((:[^{}|\d.+*=]*(?:\+|\*|=)?[^{}|\d.-]*[\d.-]+(?:[^{}|\d.-]+[\d.-]+)*[^{}|\d.-]*)|(![^{}|\d.:+=-]*\d+(?::[\d.-]+)?(?:[^{}|\d.:+=-]+\d+(?::[\d.-]+))*[^{}|\d.:+=-]*))?(\}))?)__",
-		 srell::regex_constants::dotall};
+	    u8R"__((?=.)((?:[^{}]|\\[{}]|\{\{|\}\})*)(?:\{([^%{}|:!]%)?((?:[^{}|:!]|\\[{}|:!])*)((?:\|(?:[^{}|:!]|\\[{}|:!])*)*)((:[^{}|\d.+*=]*(?:\+|\*|=)?[^{}|\d.-]*[\d.-]+(?:[^{}|\d.-]+[\d.-]+)*[^{}|\d.-]*)|(![^{}|\d.:+=-]*\d+(?::[\d.-]+)?(?:[^{}|\d.:+=-]+\d+(?::[\d.-]+))*[^{}|\d.:+=-]*))?(\}))?)__",
+	    srell::regex_constants::dotall};
 	const static thread_local srell::u8regex arg{
-		 u8R"__((?<=\|)(?:[^{}|:!]|\\[{}|:!])*)__",
-		 srell::regex_constants::dotall};
+	    u8R"__((?<=\|)(?:[^{}|:!]|\\[{}|:!])*)__",
+	    srell::regex_constants::dotall};
 
 	for (srell::u8sregex_iterator it{refstr.begin(), refstr.end(), ref}, end{};
 	     it != end; ++it) {
 		auto&& match = *it;
 		co_yield parse_result{
-			 match[1],
-			 match[8].length() ? std::optional<std::string>{match[3]}
-			                   : std::nullopt,
-			 [&]() -> std::variant<std::monostate, flist_t, ilist_t> {
-				 if (match[6].length()) {
-					 return scan_flist(match[6].str().substr(1));
-				 } else if (match[7].length()) {
-					 return scan_ilist(match[7].str().substr(1));
-				 } else {
-					 return std::monostate{};
-				 }
+		    match[1],
+		    match[8].length() ? std::optional<std::string>{match[3]}
+		                      : std::nullopt,
+		    [&]() -> std::variant<std::monostate, flist_t, ilist_t> {
+			    if (match[6].length()) {
+				    return scan_flist(match[6].str().substr(1));
+			    } else if (match[7].length()) {
+				    return scan_ilist(match[7].str().substr(1));
+			    } else {
+				    return std::monostate{};
+			    }
 		    }(),
 		    kblib::build_copy<std::vector<std::string>>(
-			     srell::u8sregex_token_iterator{match[4].first, match[4].second,
-			                                    arg},
-			     srell::u8sregex_token_iterator{}),
-			 match[2]};
+		        srell::u8sregex_token_iterator{match[4].first, match[4].second,
+		                                       arg},
+		        srell::u8sregex_token_iterator{}),
+		    match[2]};
 	}
 }
 
