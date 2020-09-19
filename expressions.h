@@ -4,12 +4,19 @@
 #include "tstrings.h"
 #include <gsl/span>
 
+struct eval_context {
+	argslist args;
+};
+
 struct Expr {
-	std::vector<kblib::poly_obj<Expr, 64, int>> arguments;
+	std::vector<kblib::poly_obj<Expr, 64>> children;
 
-	arg_t operator()(const bytecode_machine& bm) { return eval(bm); }
+	virtual arg_t operator()(const bytecode_machine& bm,
+	                         eval_context c) const final {
+		return eval(bm, c);
+	}
 
-	virtual arg_t eval(const bytecode_machine& bm) const = 0;
+	virtual arg_t eval(const bytecode_machine& bm, eval_context c) const;
 
 	Expr() noexcept = default;
 	Expr(const Expr& e) = default;
@@ -19,31 +26,36 @@ struct Expr {
 	virtual ~Expr() = default;
 };
 
-using ExprList = decltype(Expr::arguments);
+using ExprList = decltype(Expr::children);
 using Expr_t = ExprList::value_type;
 
-struct EvalExpr : Expr {
-	arg_t eval(const bytecode_machine& bm) const override;
-};
-
-static_assert(std::is_copy_constructible_v<EvalExpr>);
+static_assert(std::is_copy_constructible_v<Expr>);
 
 struct literal_expr : Expr {
 	std::string text;
 	literal_expr(std::string s) : text(std::move(s)) {}
-	arg_t eval(const bytecode_machine&) const override { return text; }
+
+	arg_t eval(const bytecode_machine&, eval_context) const override {
+		return text;
+	}
 };
 
 struct arg_expr : Expr {
 	int arg;
 	arg_expr(int a) noexcept : arg(a) {}
-	arg_t eval(const bytecode_machine& bm) const override;
+
+	arg_t eval(const bytecode_machine&, eval_context c) const override {
+		return c.args.at(kblib::to_unsigned(arg));
+	}
 };
 
 struct sarg_expr : Expr {
 	std::string arg;
 	sarg_expr(std::string a) noexcept : arg(std::move(a)) {}
-	arg_t eval(const bytecode_machine&) const override;
+
+	arg_t eval(const bytecode_machine& bm, eval_context c) const override {
+		return c.args.at(kblib::to_unsigned(bm.special_argument(arg)));
+	}
 };
 
 namespace helpers {
@@ -53,7 +65,8 @@ namespace helpers {
 template <typename T>
 using _l_h = std::is_convertible<decltype(std::declval<T>()(
                                      std::declval<ExprList>(),
-                                     std::declval<const bytecode_machine&>())),
+                                     std::declval<const bytecode_machine&>(),
+                                     std::declval<eval_context>())),
                                  arg_t>;
 
 template <typename T, typename = std::void_t<>>
@@ -76,10 +89,11 @@ template <typename Callable,
 class eager_transformer final : public Expr {
  public:
 	eager_transformer(Callable _c) : c(std::move(_c)) {}
-	[[nodiscard]] arg_t eval(const bytecode_machine& bm) const override {
-		return c(kblib::build<ExprList>(
-		    arguments.begin(), arguments.end(),
-		    [&bm](auto&& a) -> decltype(auto) { return a(bm); }));
+	[[nodiscard]] arg_t eval(const bytecode_machine& bm,
+	                         eval_context context) const override {
+		return c(kblib::build<argslist>(
+		    children.begin(), children.end(),
+		    [&](const Expr_t& a) -> decltype(auto) { return a(bm, context); }));
 	}
 
  private:
@@ -92,8 +106,9 @@ template <typename Callable,
 class lazy_transformer final : public Expr {
  public:
 	lazy_transformer(Callable _c) : c(std::move(_c)) {}
-	[[nodiscard]] arg_t eval(const bytecode_machine& bm) const override {
-		return c(arguments, bm);
+	[[nodiscard]] arg_t eval(const bytecode_machine& bm,
+	                         eval_context context) const override {
+		return c(children, bm, context);
 	}
 
  private:
@@ -143,7 +158,7 @@ Expr_t parse_expr(gsl::span<bytecode_op> in, index_type& consumed) {
 					++skip;
 					break;
 				} else {
-					e->arguments.push_back(parse_expr(in.subspan(skip), skip));
+					e->children.push_back(parse_expr(in.subspan(skip), skip));
 				}
 			}
 
@@ -158,12 +173,12 @@ Expr_t parse_expr(gsl::span<bytecode_op> in, index_type& consumed) {
 
 Expr_t parse_tokens(gsl::span<bytecode_op> in) {
 
-	Expr_t e = Expr_t::make<EvalExpr>();
+	Expr_t e(std::in_place);
 
 	index_type begin = 0;
 
 	while (begin != in.extent) {
-		e->arguments.push_back(parse_expr(in.subspan(begin), begin));
+		e->children.push_back(parse_expr(in.subspan(begin), begin));
 	}
 	return e;
 }
