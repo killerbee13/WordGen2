@@ -64,24 +64,24 @@ HEADERS += \
 
 DISTFILES += \
     helptext \
-    syllables.yml \
-    CFGs.yml \
-    cmap.yml \
-    cpppre.yml \
-    english.yml \
-    ffb.yml \
-    jokes.yml \
+    datafiles/syllables.yml \
+    datafiles/CFGs.yml \
+    datafiles/cmap.yml \
+    datafiles/cpppre.yml \
+    datafiles/english.yml \
+    datafiles/ffb.yml \
+    datafiles/jokes.yml \
     english_compact.yml \
-    numbers.yml \
-    recursive.yml \
-    sajemtan.yml \
+    datafiles/numbers.yml \
+    datafiles/recursive.yml \
+    datafiles/sajemtan.yml \
+    datafiles/jafren.yml \
     wordgen.py \
     .clang_tidy \
     spec.md \
     tests/nodetests.txt \
     tests/regexes.txt \
-    tests/testcases.txt \
-    jafren.yml
+    tests/testcases.txt
 
 helptext_inc.target = ../WordGen2/helptext.inc
 helptext_inc.commands = ../xd/xd -dhelp_text ../WordGen2/helptext ./helptext.inc

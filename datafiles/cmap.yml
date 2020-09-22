@@ -1,0 +1,222 @@
+file:
+  - val: "{preamble}{cmaps}"
+
+cmaps:
+  - val: "{cmap}"
+  - val: "{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
+
+cmap:
+  - val: "{sep}{str}{sep}{clist}"
+
+clist:
+  - val: "{clist/100:0}"
+    freq: 100
+  - val: "1{clist/100:1 0}{clist/64}{clist/32}{clist/4}"
+    freq: 100
+  - val: "2{clist/56}{clist/128}{clist/64}{clist/8}"
+    freq: 56
+
+clist/10:
+  - val: "0{space}"
+  - val: "1{space}{clist/1}"
+  - val: "2{space}{clist/2}"
+  - val: "3{space}{clist/2}{clist/1}"
+  - val: "4{space}{clist/4}"
+  - val: "5{space}{clist/4}{clist/1}"
+  - val: "6{space}{clist/4}{clist/2}"
+  - val: "7{space}{clist/4}{clist/2}{clist/1}"
+  - val: "8{space}{clist/8}"
+  - val: "9{space}{clist/8}{clist/1}"
+clist/100:
+  - val: "0{clist/10}"
+  - val: "{clist/10:0}"
+  - val: "1{clist/10}{clist/8}{clist/2}"
+  - val: "2{clist/10}{clist/16}{clist/4}"
+  - val: "3{clist/10}{clist/16}{clist/8}{clist/4}{clist/2}"
+  - val: "4{clist/10}{clist/32}{clist/8}"
+  - val: "5{clist/10}{clist/32}{clist/16}{clist/2}"
+  - val: "6{clist/10}{clist/32}{clist/16}{clist/8}{clist/4}"
+  - val: "7{clist/10}{clist/64}{clist/4}{clist/2}"
+  - val: "8{clist/10}{clist/64}{clist/16}"
+  - val: "9{clist/10}{clist/64}{clist/16}{clist/8}{clist/2}"
+clist/56:
+  - val: "0{clist/10}"
+  - val: "1{clist/10}{clist/8}{clist/2}"
+  - val: "2{clist/10}{clist/16}{clist/4}"
+  - val: "3{clist/10}{clist/16}{clist/8}{clist/4}{clist/2}"
+  - val: "4{clist/10}{clist/32}{clist/8}"
+  - val: "5{clist/10:1 1 1 1 1 1 1 0 0 0}{clist/32}{clist/16}{clist/2}"
+
+preamble:
+  - val: "{char:1 0}"
+  - val: "{char:1 0}{char:1 0}"
+  - val: "{char:1 0}{char:1 0}{char:1 0}{char:1 0}"
+  - val: "{char:1 0}{preamble}"
+
+str:
+  - val: "{char:0}"
+  - val: "{char:0}{char:0}"
+  - val: "{char:0}{char:0}{char:0}{char:0}"
+  - val: "{char:0}{str}"
+
+color:
+  - val: "{hex}{csep}{hex}{csep}{hex}{csep}{hex}{csep}{hex}{csep}{hex}"
+
+clist/256:
+  - val: "{clist/64}{clist/64}{clist/64}{clist/64}"
+clist/128:
+  - val: "{clist/32}{clist/32}{clist/32}{clist/32}"
+clist/64:
+  - val: "{clist/16}{clist/16}{clist/16}{clist/16}"
+clist/32:
+  - val: "{clist/8}{clist/8}{clist/8}{clist/8}"
+clist/16:
+  - val: "{clist/4}{clist/4}{clist/4}{clist/4}"
+clist/8:
+  - val: "{clist/2}{clist/2}{clist/2}{clist/2}"
+clist/4:
+  - val: "{clist/1}{clist/1}{clist/1}{clist/1}"
+clist/2:
+  - val: "{clist/1}{clist/1}"
+clist/1:
+  - val: "{color}{space:1 1}"
+
+csep:
+  - val: ""
+    freq: 10
+  - val: "{csepchar}{csep}"
+csepchar:
+  - val: " "
+  - val: "\n"
+  - val: "\t"
+  - val: ","
+  - val: ";"
+  - val: "#"
+
+sep:
+  - val: ":"
+hex:
+  - val: "0"
+  - val: "1"
+  - val: "2"
+  - val: "3"
+  - val: "4"
+  - val: "5"
+  - val: "6"
+  - val: "7"
+  - val: "8"
+  - val: "9"
+  - val: "a"
+  - val: "b"
+  - val: "c"
+  - val: "d"
+  - val: "e"
+  - val: "f"
+  - val: "A"
+  - val: "B"
+  - val: "C"
+  - val: "D"
+  - val: "E"
+  - val: "F"
+space:
+  - val: "{space}{space}"
+  # nothing
+  - freq: 0
+  - val: " "
+  - val: "\n"
+  - val: "\t"
+  - val: ","
+  - val: "#"
+  - val: ";"
+# NOT ":"
+char:
+  - val: "{sep}{sep}"
+  - val: "\\\\{sep}"
+  - val: "{hex}"
+    freq: 22
+  - val: "{space:0 0}"
+    freq: 6
+  - val: g
+  - val: h
+  - val: i
+  - val: j
+  - val: k
+  - val: l
+  - val: m
+  - val: n
+  - val: o
+  - val: p
+  - val: q
+  - val: r
+  - val: s
+  - val: t
+  - val: u
+  - val: v
+  - val: w
+  - val: x
+  - val: y
+  - val: z
+  - val: G
+  - val: H
+  - val: I
+  - val: J
+  - val: K
+  - val: L
+  - val: M
+  - val: N
+  - val: O
+  - val: P
+  - val: Q
+  - val: R
+  - val: S
+  - val: T
+  - val: U
+  - val: V
+  - val: W
+  - val: X
+  - val: Y
+  - val: Z
+  - val: "\""
+  - val: "'"
+  - val: "~"
+  - val: "!"
+  - val: "@"
+  - val: "$"
+  - val: "%"
+  - val: "^"
+  - val: "&"
+  - val: "*"
+  - val: "("
+  - val: ")"
+  - val: "_"
+  - val: "+"
+  - val: "`"
+  - val: "-"
+  - val: "="
+  # See: Python format-string documentation
+  - val: '\{'
+  - val: '\}'
+  - val: "|"
+  - val: "["
+  - val: "]"
+  - val: '\\'
+  - val: '\<'
+  - val: '\>'
+  - val: "?"
+  - val: "."
+  - val: "/"
+  

@@ -1,0 +1,302 @@
+channels:
+  val: "Gloss"
+  
+  abc: "ABC notation"
+  notes: "My notation"
+
+replace:
+  notes:
+    - - m: '(\[?\b[A-K]\]?)\+\+\+'
+        r: '\1\1\1\1'
+      - m: '(\[?\b[A-K]\]?)\+\+'
+        r: '\1\1\1'
+      - m: '(\[?\b[A-K]\]?)\+'
+        r: '\1\1'
+  abc:
+    - - m: "\\[([CDEGAcdega]'?)\\]"
+        r: '\1'
+
+
+
+Sentence:
+  - val: "{DeclarativeSentence}"
+  - val: "{QuestionYN}"
+  - val: "{QuestionWh}"
+  - val: "{ImperativeSentence}"
+  - val: "{ComparativeSentence}"
+
+DeclarativeSentence:
+  - val: "{Evidential}{ }{VerbAndArgs}{.}"
+
+QuestionYN:
+  - val: "{?}{ }{??}{ }{VerbAndArgs}{.}"
+
+QuestionWh:
+  - val: "{?}{ }{=}{ }{InterrogativePronoun}{ }{VerbAndArgs}{.}"
+
+ImperativeSentence:
+  - val: "{IMP}{ }{Intensity}{ }{VerbAndArgs}{.}"
+
+ComparativeSentence:
+  - val: "{Evidential}{ }{Noun}{ }{Predicate}{.}"
+
+
+
+Evidential:
+  - val: "Internal{Chord|||||1}"
+  - val: "Direct{Chord||||0|}"
+  - val: "Assertive{Chord|||0||}{-}{Chord||||0|}"
+  - val: "Visual{Chord|0||||}"
+  - val: "Tactile{Chord|0||0||}"
+  - val: "Deduced{Chord|2||1||}"
+  - val: "Assumed{Chord|2||0||}"
+  - val: "Consequential{ChordL|2|||||2}"
+  - val: "Common{Chord|0||||0}"
+  - val: "Reportive{Chord||1||1|}"
+  - val: "Quotative{Chord|1|||1|}"
+  - val: "Hearsay{Chord||||1|0}"
+  - val: "Consensus{Chord||1|||1}"
+  - val: "Lore{Chord||0||0|}"
+
+Intensity:
+  - val: ""
+
+TenseAndAspect:
+  - val: ""
+  - val: "Gnomic{Chord|||1||0}"
+  - val: "Future{Chord|||1||}"
+  - val: "Past{Chord|||||0}"
+  - val: "Progressive{Chord|1||||}"
+  - val: "Continuous{ChordL|0|||||2}"
+  - val: "Habitual{Chord||0|||}"
+  - val: "Retrospective{Chord|1||||1}"
+
+Case:
+  - val: "Vocative{ChordL|||||0|2}"
+  - val: "Semblative"
+  - val: "Dissemblative"
+  - val: "Instrumental"
+  - val: "Comitative"
+  - val: "Benefactive"
+  - val: "Aversive{Chord|||0||}{-}{Chord|0||||}"
+  - val: "Causal{Chord|||||0}"
+  - val: "Essive{Chord|||1||}"
+  - val: "Locative{Chord||1|||}"
+  - val: "Adessive"
+  - val: "Inessive"
+  - val: "Intrative"
+  - val: "Ablative"
+  - val: "Allative"
+  - val: "Elative"
+  - val: "Illative"
+  - val: "Perlative"
+  - val: "Temporal{Chord|2||||0}"
+
+
+
+PersonalPronoun:
+  - val: "me{Chord|0||1||}"
+  - val: "you{Chord||0|1||}"
+  - val: "they{Chord||1|0||}"
+InterrogativePronoun:
+  - val: "what{Chord|1||1||}{-}{Chord||||0|}"
+  - val: "which{Chord||1||1|}{-}{Chord||||0|}"
+  - val: "where{Chord|1||1||}{-}{Chord||1|||}"
+  - val: "when{Chord|1||1||}{-}{Chord||0|||}"
+  - val: "why{Chord||1||1|}{-}{Chord|1||||}"
+  - val: "how{Chord|1|||0|}{-}{Chord|1||||}"
+
+
+
+VerbAndArgs:
+  - val: "{VerbIntransitive}{Noun}"
+  - val: "{VerbTransitive}{Noun}{Noun}"
+  - val: "{VerbDitransitive}{Noun}{Noun}{Noun}"
+
+ModalVerb:
+  - val: "can{ChordL||0|||0|2}"
+  - val: "must{Chord||0|||0}{-}{Chord||0|||}"
+
+VerbIntransitive:
+  - val: ""
+VerbTransitive:
+  - val: "be{ChordL||0||||2}"
+  - val: "have{ChordL|||0|1||2}"
+  - val: ""
+VerbDitransitive:
+  - val: ""
+
+
+
+ComparativeAdj:
+  - val: "more{Chord|1|0|||}"
+  - val: "less{Chord||0|||1}"
+Adjective:
+  - val: "bad{ChordL|||0|||2}"
+
+
+
+Noun:
+  - val: "{RootNoun}"
+  - val: ""
+
+RootNoun:
+  - val: ""
+
+
+
+Prefix:
+  - val: "dis-{Chord|1||||0}"
+
+
+
+?:
+  - val: "?{Chord|2||||}"
+??:
+  - val: "?{Chord||1|||}"
+=:
+  - val: "={Chord||||0|}"
+IMP:
+  - val: "IMP{ChordL||1||||2}"
+REL:
+  - val: "REL{Chord|1||||}"
+
+no:
+  - val: "no{Chord|||0||}"
+yes:
+  - val: "yes"
+
+Conjunction:
+  - val: "and{Chord|1|||0|}"
+  - val: "but{Chord|||1|0|}"
+
+
+
+.:
+  - val: "."
+    abc: " z2 ||"
+    notes: " z2"
+' ':
+  - val: " "
+    abc: " z/4 "
+    notes: " z/4 "
+"-":
+  - notes: "-"
+
+Word:
+  - val: "{ChordL}"
+  - val: "{ChordL}{-}{Word}"
+    freq: .5
+
+
+
+
+
+
+Chord:
+  - val: "{Chord1}"
+    freq: 11
+  - val: "{Chord2}"
+    freq: 48
+  - val: "{Chord3}"
+    freq: 104
+  - val: "{Chord4}"
+    freq: 112
+  - val: "{Chord5}"
+    freq: 0
+Chord|||||:
+  - val: "{[}{NC!<=(#0||3|#0)>:1}{ND!<=(#1||2|#1)>:1}{NE!<=(#2||2|#2)>:1}{NG!<=(#3||2|#3)>:1}{NA!<=(#4||2|#4)>:1}{]}"
+ChordL:
+  - val: "{Chord}"
+    freq: 1
+  - val: "{Chord}{L|1}"
+    freq: .5
+  - val: "{Chord}{L|2}"
+    freq: .3333333
+  - val: "{Chord}{L|3}"
+    freq: .25
+ChordL||||||:
+  - val: "{Chord|<0>|<1>|<2>|<3>|<4>}{L|<+(#5|-1)>}"
+
+L|:
+  # chord with L=1 gets no marking
+  - freq:  "<eq(#0|0|0|1)>"
+  - abc:   "<+(#0|1)>"
+    notes: "<.*(+|#0)>"
+    freq:  "<gt(#0|0|1|0)>"
+"[":
+  - abc: "["
+"]":
+  - abc: "]"
+
+NC:
+  - abc:   "C"
+    notes: "A"
+  - abc:   "c"
+    notes: "F"
+  - abc:   "c'"
+    notes: "K"
+  - freq: 0
+ND:
+  - abc:   "D"
+    notes: "B"
+  - abc:   "d"
+    notes: "G"
+  - freq: 0
+NE:
+  - abc:   "E"
+    notes: "C"
+  - abc:   "e"
+    notes: "H"
+  - freq: 0
+NG:
+  - abc:   "G"
+    notes: "D"
+  - abc:   "g"
+    notes: "I"
+  - freq: 0
+NA:
+  - abc:   "A"
+    notes: "E"
+  - abc:   "a"
+    notes: "J"
+  - freq: 0
+
+Chord0: # 1
+  - val: ""
+Chord1: # 4
+  - val: "{NC}"
+  - val: "{ND}"
+  - val: "{NE}"
+  - val: "{NG}"
+  - val: "{NA}"
+Chord2: # 10
+  - val: "{[}{NC}{ND}{]}"
+  - val: "{[}{NC}{NE}{]}"
+  - val: "{[}{NC}{NG}{]}"
+  - val: "{[}{NC}{NA}{]}"
+  - val: "{[}{ND}{NE}{]}"
+  - val: "{[}{ND}{NG}{]}"
+  - val: "{[}{ND}{NA}{]}"
+  - val: "{[}{NE}{NG}{]}"
+  - val: "{[}{NE}{NA}{]}"
+  - val: "{[}{NG}{NA}{]}"
+Chord3: # 10
+  - val: "{[}{NC}{ND}{NE}{]}"
+  - val: "{[}{NC}{ND}{NG}{]}"
+  - val: "{[}{NC}{ND}{NA}{]}"
+  - val: "{[}{NC}{NE}{NG}{]}"
+  - val: "{[}{NC}{NE}{NA}{]}"
+  - val: "{[}{NC}{NG}{NA}{]}"
+  - val: "{[}{ND}{NE}{NG}{]}"
+  - val: "{[}{ND}{NE}{NA}{]}"
+  - val: "{[}{ND}{NG}{NA}{]}"
+  - val: "{[}{NE}{NG}{NA}{]}"
+Chord4: # 4
+  - val: "{[}{NC}{ND}{NE}{NG}{]}"
+  - val: "{[}{NC}{ND}{NE}{NA}{]}"
+  - val: "{[}{NC}{ND}{NG}{NA}{]}"
+  - val: "{[}{NC}{NE}{NG}{NA}{]}"
+  - val: "{[}{ND}{NE}{NG}{NA}{]}"
+Chord5: # 1
+  - val: "{[}{NC}{ND}{NE}{NG}{NA}{]}"
