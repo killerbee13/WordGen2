@@ -186,8 +186,8 @@ ilist|:
   - val: "{number}{sep}{ilist|<0>}"
   - val: "{number}:{float}{sep}{ilist|<0>}"
 ArgRef:
-  - val: "\\<{number}\\>"
-  - val: "\\<{fun}({param}{params})\\>"
+  - val: "<lt>{number}<gt>"
+  - val: "<lt>{fun}({param}{params})<gt>"
 fun:
   - val: "{or|len|+|-|*|/|?|which|num|gt|lt|=|eq|.|.*|math|calc}"
 param:
@@ -220,7 +220,7 @@ char|:
     freq: 10
   - val: "{or|/|.|,|@|$|%|^|&|*|?|\\|-|_|=|+|;|'|\ue003}"
     freq: 18
-  - val: "{or|\\>|\\<}"
+  - val: "{or|<gt>|<lt>}"
     freq: "<eq(#0|1|0|2)>"
 sep:
   - val: " "

@@ -52,7 +52,7 @@ annotated EBNF (or some other standard form) so as to express what I call
 There are two "special" channels: `val` and `freq`; and one internal-use
 channel: `path`. `val` is the channel that specifies the grammar (its type is a
 format-string), while `freq` is the channel that assigns weights to each
-alternative (its type is a decimal floating-point value). `path` is generated
+alternative (its type is a floating-point value). `path` is generated
 automatically by the program as it traverses the nodes and represents the
 "parse tree" that corresponds to the generated word (its type is a type of tree
 for which I do not have a name). [Note: Currently, `path` does not contain all
@@ -84,11 +84,13 @@ channel-names to sequences of "replacement stages", which are either
   2. a finite state transducer, the nature of which are described in a
   following paragraph.
 
+This document assumes that the reader is familiar with
+regular expressions, and does not explain them other than to specify the
+variant implemented, although external links to specifications are provided.
+
 [WordGen/Cpp only, WIP] Either or both of `channels` and `replace` may be
 nested within a node named `control`, with slightly different semantics for
-`replace` in that case. This document assumes that the reader is familiar with
-regular expressions, and does not explain them other than to specify the
-variant implemented.
+`replace` in that case.
 
 [Note: [WordGen/Py only] There is currently a work-in-progress feature to allow
 literal nodes, which contain only a single "alternative" directly, and which do
@@ -187,7 +189,10 @@ be escaped in literal text via either doubling (**`{{`**) or backslash-escaping
 
 - **`{`**`name`**`|`**`args`**`!`**`ilist`**`}`**
 
-`name` is, simply, the name of the node being referenced. `flist` and `ilist`
+`name` is, simply, the name of the node being referenced. `args` are the arguments
+to pass to the node, if it is a template node. (These are described in the next section.)
+
+`flist` and `ilist`
 are collectively referred to as frequency-overrides, and work in different
 ways. `flist`s are simpler, being simply a sequence of non-negative
 floating-point numbers separated by spaces. Each number replaces the `freq` of
@@ -223,6 +228,9 @@ If the three nodes given above are all defined, then the following list gives
 the overload resolutions for various numbers of arguments: - 0: Failure. - 1:
 `node|` - 2: `node||...` - 3: `node|||` - 4+: `node||...`
 
+Arguments are provided to a template node in a `|`-separated list following the node's
+name, as in `{Verb|I}` or `{Noun|0|0}`.
+
 Template expressions in template-strings must be explicitly escaped into, using
 angle brackets (**`<>`**). The allowed syntaxes for template expressions are:
 
@@ -255,6 +263,11 @@ this list. However, semantically it is a member of the `A` family. The
 
 [WordGen/Cpp only] Raw strings are documented below, they function identically
 as arguments inside a function expression as they do at the top level.
+
+Templating may be used in instances such as `{Det/s<0>}`, which
+concatenates the argument to the node name, or `{Noun/q|<0>}`, which forwards
+its argument to `Noun/q`, or even in the `freq` channel to dynamically set the
+frequency, like in `freq: "<len(...)>"`, among others.
 
 ### Functions
 

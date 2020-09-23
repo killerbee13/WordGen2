@@ -73,23 +73,23 @@ TenseAndAspect:
 
 Case:
   - val: "Vocative{ChordL|||||0|2}"
-  - val: "Semblative"
-  - val: "Dissemblative"
-  - val: "Instrumental"
-  - val: "Comitative"
-  - val: "Benefactive"
+  - val: "Semblative{Chord|||||}"
+  - val: "Dissemblative{Chord|||||}"
+  - val: "Instrumental{Chord|||||}"
+  - val: "Comitative{Chord|||||}"
+  - val: "Benefactive{Chord|||||}"
   - val: "Aversive{Chord|||0||}{-}{Chord|0||||}"
   - val: "Causal{Chord|||||0}"
   - val: "Essive{Chord|||1||}"
   - val: "Locative{Chord||1|||}"
-  - val: "Adessive"
-  - val: "Inessive"
-  - val: "Intrative"
-  - val: "Ablative"
-  - val: "Allative"
-  - val: "Elative"
-  - val: "Illative"
-  - val: "Perlative"
+  - val: "Adessive{Chord|||||}"
+  - val: "Inessive{Chord|||||}"
+  - val: "Intrative{Chord|||||}"
+  - val: "Ablative{Chord|||||}"
+  - val: "Allative{Chord|||||}"
+  - val: "Elative{Chord|||||}"
+  - val: "Illative{Chord|||||}"
+  - val: "Perlative{Chord|||||}"
   - val: "Temporal{Chord|2||||0}"
 
 
@@ -126,6 +126,8 @@ VerbTransitive:
 VerbDitransitive:
   - val: ""
 
+Predicate:
+  - val: ""
 
 
 ComparativeAdj:

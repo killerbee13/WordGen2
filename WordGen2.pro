@@ -78,10 +78,10 @@ DISTFILES += \
     datafiles/jafren.yml \
     wordgen.py \
     .clang_tidy \
-    spec.md \
     tests/nodetests.txt \
     tests/regexes.txt \
-    tests/testcases.txt
+    tests/testcases.txt \
+    doc/spec.md
 
 helptext_inc.target = ../WordGen2/helptext.inc
 helptext_inc.commands = ../xd/xd -dhelp_text ../WordGen2/helptext ./helptext.inc
