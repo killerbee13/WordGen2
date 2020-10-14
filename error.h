@@ -77,6 +77,7 @@ const std::map<ec, std::string> err_strs{
     {ec::no_feature, "Feature not implemented yet."},
 
     // E200
+    {ec::y_internal, "Unknown load-time error."},
     {ec::too_many_tnode_args, "Too many arguments specified for a node."},
     {ec::invalid_stage_type, "Invalid replace stage type."},
     {ec::invalid_normalization_form, "Invalid normalization form."},

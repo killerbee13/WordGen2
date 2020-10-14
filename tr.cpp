@@ -10,8 +10,8 @@ std::string filter(std::string whitelist, std::string_view input) {
 	}
 	// ascii only
 	if (std::none_of(whitelist.begin(), whitelist.end(), [](char c) {
-	       return static_cast<bool>(kblib::to_unsigned(c) & 128u);
-       })) {
+		    return static_cast<bool>(kblib::to_unsigned(c) & 128u);
+	    })) {
 		std::array<bool, 256> mask{};
 		for (char c : whitelist) {
 			mask[kblib::to_unsigned(c)] = true;
@@ -26,35 +26,35 @@ std::string filter(std::string whitelist, std::string_view input) {
 			}
 			return out;
 		}();
-	}
-	// unicode
+	} else { // unicode
 
-	std::vector<char32_t> uwhitelist;
-	utf8::utf8to32(whitelist.begin(), whitelist.end(),
-	               std::back_inserter(uwhitelist));
-	std::sort(uwhitelist.begin(), uwhitelist.end());
-	// work around std::vector<bool>
-	std::vector<signed char> mask(uwhitelist.back());
+		std::vector<char32_t> uwhitelist;
+		utf8::utf8to32(whitelist.begin(), whitelist.end(),
+		               std::back_inserter(uwhitelist));
+		std::sort(uwhitelist.begin(), uwhitelist.end());
+		// work around std::vector<bool>
+		std::vector<signed char> mask(uwhitelist.back());
 
-	for (char32_t c : uwhitelist) {
-		mask[kblib::to_unsigned(c)] = 1;
-	}
-
-	return [&] {
-		std::string out;
-		for (char32_t c : input) {
-			if (c < mask.size() && mask[c]) {
-				out.push_back(c);
-			}
+		for (char32_t c : uwhitelist) {
+			mask[kblib::to_unsigned(c)] = 1;
 		}
-		return out;
-	}();
+
+		return [&] {
+			std::string out;
+			for (char32_t c : input) {
+				if (c < mask.size() && mask[c]) {
+					out.push_back(c);
+				}
+			}
+			return out;
+		}();
+	}
 }
 
 namespace {
 
-   template <typename To, typename str>
-   std::array<To, 256> ascii_buildmap(std::string_view set1, const str& set2) {
+	template <typename To, typename str>
+	std::array<To, 256> ascii_buildmap(std::string_view set1, const str& set2) {
 		// by default, each character maps to itself
 		auto map = kblib::buildiota<std::array<To, 256>>('\0');
 		// fill in mappings

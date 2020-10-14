@@ -130,7 +130,7 @@ template <typename Callable, typename... Ts>
 using index_type = gsl::span<bytecode_op>::index_type;
 
 auto do_lookup(std::string_view) -> Expr_t (*)();
-
+#if 0
 Expr_t parse_expr(gsl::span<bytecode_op> in, index_type& consumed) {
 	assert(!in.empty());
 	++consumed;
@@ -182,5 +182,6 @@ Expr_t parse_tokens(gsl::span<bytecode_op> in) {
 	}
 	return e;
 }
+#endif
 
 #endif // EXPRESSIONS_H
