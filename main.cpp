@@ -375,6 +375,7 @@ int main(int argc, char** argv) {
 				} else if (format.empty()) {
 					std::string flags;
 					if (HTMLMode.getValue()) {
+						out = "<tr>";
 						if (header) {
 							flags = "!H";
 						} else {
@@ -382,7 +383,7 @@ int main(int argc, char** argv) {
 						}
 					}
 					auto base_str = std::accumulate(
-					    printChannels.begin(), printChannels.end(), std::string{},
+					    printChannels.begin(), printChannels.end(), out,
 					    [&, first = true](std::string out,
 					                      const std::string& ch) mutable {
 						    if (first || HTMLMode.getValue()) {
@@ -393,7 +394,7 @@ int main(int argc, char** argv) {
 						    }
 					    });
 					if (HTMLMode.getValue()) {
-						out = kblib::concat("<tr>", base_str, "</tr>");
+						base_str += "</tr>";
 					}
 					return base_str;
 				} else {
