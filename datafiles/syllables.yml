@@ -908,10 +908,11 @@ test:
   - val: "{Onset}{HiSVowel}{..}{LoSVowel}"
 
 subtest:
-  - val: "{testA}{testB}{testA}"
+  - val: "ton=ro"
+    ipa: "ton;ʀo"
 
 quicktest:
-  - val: "{Onset}{HiSVowel}{..}{LoSVowel}"
+  - val: "{subtest}{Noun/Inf/Gender/D}"
 
 testA:
   - val: "A"

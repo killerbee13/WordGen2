@@ -6,12 +6,34 @@ channels:
 
 replace:
   notes:
+        # Convert []+ to reduplication?
     - - m: '(\[?\b[A-K]\]?)\+\+\+'
         r: '\1\1\1\1'
       - m: '(\[?\b[A-K]\]?)\+\+'
         r: '\1\1\1'
       - m: '(\[?\b[A-K]\]?)\+'
         r: '\1\1'
+        # Alphabetization:
+    - - m: '([BCDEFGHIJK]+)A'
+        r: 'A\1'
+      - m: '([CDEFGHIJK]+)B'
+        r: 'B\1'
+      - m: '([DEFGHIJK]+)C'
+        r: 'C\1'
+      - m: '([EFGHIJK]+)D'
+        r: 'D\1'
+      - m: '([FGHIJK]+)E'
+        r: 'E\1'
+      - m: '([GHIJK]+)F'
+        r: 'F\1'
+      - m: '([HIJK]+)G'
+        r: 'G\1'
+      - m: '([IJK]+)H'
+        r: 'H\1'
+      - m: '([JK]+)I'
+        r: 'I\1'
+      - m: 'KJ'
+        r: 'JK'
   abc:
     - - m: "\\[([CDEGAcdega]'?)\\]"
         r: '\1'

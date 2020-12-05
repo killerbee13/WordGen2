@@ -114,3 +114,17 @@ freqtest:
   - val: "6"
   - val: "7"
     freq: -2
+
+
+Lexember:
+  - val: "Firen"
+    freq: 9
+  - val: "Jafren"
+    freq: 8
+  - val: "Xanz"
+    freq: 10
+  - val: "DVSK"
+    freq: 10
+
+
+    
