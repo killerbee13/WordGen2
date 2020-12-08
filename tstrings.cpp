@@ -516,7 +516,10 @@ bytecode_machine::eval(const bytecodes& in,
 
 	args[sa("lt")] = "<";
 	args[sa("gt")] = ">";
+	args[sa("p")] = "|";
 	args[sa("b")] = "\\";
+	args[sa("lb")] = "\\{";
+	args[sa("rb")] = "\\}";
 
 	struct frame {
 		const transformer* call = nullptr;

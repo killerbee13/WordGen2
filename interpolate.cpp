@@ -369,7 +369,7 @@ static cppcoro::generator<Word> enumerate_helper(const datafile& data,
 				throw wordgen_error(ec::internal, "", "\n", branch.val);
 			}
 			log_info("Building on[B]: ", kblib::quoted(so_far.val()));
-			log_notice("Recursing at position ", pos);
+			log_info("Recursing at position ", pos);
 			for (auto word : enumerate(**nr.source, incr(c), *onode, nr.args,
 			                           nr.freq_override, include_zeros)) {
 				Word ret = so_far;
@@ -379,7 +379,7 @@ static cppcoro::generator<Word> enumerate_helper(const datafile& data,
 				ret.freq *= word.freq;
 				ret.path.children.push_back(word.path);
 				log_info("Building on[C]: ", kblib::quoted(ret.val()));
-				log_notice("Recursing at position ", pos);
+				log_info("Recursing at position ", pos);
 				for (auto word : enumerate_helper(data, c, include_zeros, ret, node,
 				                                  branch, pos + 1)) {
 					log_info("Yielding word: ", kblib::quoted(word.val()));
@@ -436,7 +436,7 @@ enumerate(const datafile& data, counters c, const node& n,
 			    for (const auto& [idx, f] : il) {
 				    // std::clog<<' '<<idx;
 				    if (f) {
-					    std::clog << ':' << *f;
+					    // std::clog << ':' << *f;
 					    new_freqs[idx] = *f;
 				    } else {
 					    new_freqs[idx] = raw_freqs[idx];

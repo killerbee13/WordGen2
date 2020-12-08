@@ -1,25 +1,27 @@
-#include <algorithm>
-#include <chrono>
-#include <iostream>
-#include <string>
-#include <string_view>
+#include "vnum.h"
 
 #include "error.h"
 #include "fda.h"
 #include "interpolate.h"
-#include "kblib/kblib.h"
 #include "logger.h"
-#include <tclap/CmdLine.h>
-#include <yaml-cpp/yaml.h>
+
+#include <kblib/kblib.h>
+#include <kblib/memory.h>
 
 #include "randutils.hpp"
 #include <pcg_random.hpp>
+#include <tclap/CmdLine.h>
+#include <yaml-cpp/yaml.h>
 static randutils::random_generator<pcg64> randgen;
 
 #include "boost/locale.hpp"
 #include "srell.hpp"
 
-#include "vnum.h"
+#include <algorithm>
+#include <chrono>
+#include <iostream>
+#include <string>
+#include <string_view>
 
 using std::cerr;
 using std::cin;
@@ -413,8 +415,25 @@ int main(int argc, char** argv) {
 			if (command.getValue() == "gen"s) {
 				RandomGenerator rng(seed_data);
 				datafile Data{YAML::LoadFile(file.getValue()), rng};
-				auto* node = Data.find_node(root.getValue());
-				if (!node) {
+				std::unique_ptr<node> cmdroot;
+				auto rootnode = [&] {
+					if (root.getValue().find('{') != std::string::npos) {
+
+						cmdroot.reset(new node{});
+						auto& tmp = *cmdroot;
+						tmp.name = "cmdline:" + root.getValue();
+						tmp.declared_argc = 0;
+						tmp.variadic = false;
+						tmp.vals.emplace_back(Data.bm.to_bytes(root.getValue()));
+						tmp.freqs.emplace_back();
+						tmp.other_channels.emplace_back();
+
+						return cmdroot.get();
+					} else {
+						return Data.find_node(root.getValue());
+					}
+				}();
+				if (!rootnode) {
 					cerr << "Could not find node named "
 					     << kblib::quoted(root.getValue()) << '\n';
 					cerr << "List of all nodes:\n";
@@ -437,11 +456,11 @@ int main(int argc, char** argv) {
 				for (int n = 0; n != num.getValue(); ++n) {
 					try {
 						int e{};
-						auto w =
-						    format(Data.generate(
-						               rng, counters{cdepth, cexps, &e}, *node, {},
-						               {}, keepHistory.getValue(), KHSep.getValue()),
-						           fmt);
+						auto w = format(
+						    Data.generate(rng, counters{cdepth, cexps, &e}, *rootnode,
+						                  {}, {}, keepHistory.getValue(),
+						                  KHSep.getValue()),
+						    fmt);
 						/*auto w = format(
 						    Data.transform(chooseFrom(Data, rng,
 						                              counters{cdepth, cexps, &e},

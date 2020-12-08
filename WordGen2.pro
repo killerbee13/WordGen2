@@ -81,7 +81,8 @@ DISTFILES += \
     tests/nodetests.txt \
     tests/regexes.txt \
     tests/testcases.txt \
-    doc/spec.md
+    doc/spec.md \
+    datafiles/xanz.yml
 
 helptext_inc.target = ../WordGen2/helptext.inc
 helptext_inc.commands = ../xd/xd -dhelp_text ../WordGen2/helptext ./helptext.inc
