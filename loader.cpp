@@ -176,10 +176,10 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng)
 		}
 		if (auto&& format = control["format"]) {
 			if (format.as<std::string>() == "dollar" ||
-			    kblib::toLower(format.as<std::string>()) == "ecmascript") {
+			    kblib::tolower(format.as<std::string>()) == "ecmascript") {
 				rformat = r::dollar;
 			} else if (format.as<std::string>() == "backslash" ||
-			           kblib::toLower(format.as<std::string>()) == "python") {
+			           kblib::tolower(format.as<std::string>()) == "python") {
 				rformat = r::backslash;
 			} else {
 				log_err("control.format must be one of"
@@ -313,8 +313,8 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng)
 			auto& freq = tmp.freqs.emplace_back(1.0);
 			auto& ocs = tmp.other_channels.emplace_back();
 			for (auto&& c_v : b) {
-				auto&& channel = c_v.first.as<std::string>();
-				auto&& data = c_v.second;
+				decltype(auto) channel = c_v.first.as<std::string>();
+				auto& data = c_v.second;
 
 				if (channel == "val") {
 					val = bm.to_bytes(data.as<std::string>());

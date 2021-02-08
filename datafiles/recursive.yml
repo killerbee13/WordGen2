@@ -118,7 +118,7 @@ freqtest:
 
 Lexember:
   - val: "Firen"
-    freq: 9
+    freq: 8
   - val: "Jafren"
     freq: 8
   - val: "Xanz"

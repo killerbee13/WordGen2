@@ -419,7 +419,7 @@ int main(int argc, char** argv) {
 				auto rootnode = [&] {
 					if (root.getValue().find('{') != std::string::npos) {
 
-						cmdroot.reset(new node{});
+						cmdroot = std::make_unique<node>();
 						auto& tmp = *cmdroot;
 						tmp.name = "cmdline:" + root.getValue();
 						tmp.declared_argc = 0;
