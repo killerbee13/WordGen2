@@ -280,7 +280,8 @@ replace:
     
 
 test:
-  - val: "{base|ţna|θna}{.}{base|nön|nøn}{.}{base|fê|feh}{.}{base|dec xen|det\u0361s xen}"
+  #- val: "{base|ţna|θna}{.}{base|nön|nøn}{.}{base|fê|feh}{.}{base|dec xen|det\u0361s xen}"
+  - val: "{base|xyt xanöndâ|xyt xænøndɑ} {base|xyt xanöndâ}"
 
 #--- Separator ---#
 .:  [{val: ";", org: ";", ipa: ";"}]
@@ -288,6 +289,10 @@ test:
 base||:
   - val: "<0>"
     ipa: "<1>"
+    org: "<replace(#0|l|sl|ê|eh|â|ah|ü|ul|û|uh|ö|ol|ë|el|ţ|th|š|sh|ž|zh|r|zl)>"
+base|:
+  - val: "<0>"
+    ipa: "<replace(#0|a|æ|ë|œ|ö|ø|ü|ʊ|û|ʌ|â|ɑ|ê|ɛ|ţ|θ|š|\u0283|ž|\u0292|l|\u0292|r|\u062e|g|\u0261|c|t\u0361s)>"
     org: "<replace(#0|l|sl|ê|eh|â|ah|ü|ul|û|uh|ö|ol|ë|el|ţ|th|š|sh|ž|zh|r|zl)>"
 
 #--- Words ---#

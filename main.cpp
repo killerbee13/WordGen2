@@ -4,6 +4,7 @@
 #include "fda.h"
 #include "interpolate.h"
 #include "logger.h"
+#include "tests.h"
 
 #include <kblib/kblib.h>
 #include <kblib/memory.h>
@@ -15,7 +16,7 @@
 static randutils::random_generator<pcg64> randgen;
 
 #include "boost/locale.hpp"
-#include "srell.hpp"
+#include "srell/srell.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -65,107 +66,6 @@ using namespace std::string_literals;
  * fromBNF: BNFGrammar -> grammar
  *
  */
-
-bool test_file(std::istream& tfile, const bytecode_machine& BM) {
-	std::string cTestCase;
-	std::string cToken;
-	while (tfile) {
-		std::getline(tfile, cTestCase);
-		cout << kblib::quoted(cTestCase) << '\n';
-		try {
-			for (auto tok : BM.to_bytes_test(cTestCase)) {
-				std::getline(tfile, cToken);
-				log_debug("Expect:\t", cToken);
-				log_debug("Get:\t", tok);
-				if (auto got = tok; cToken.empty()) {
-					cerr << "Test case failed: (mode 1)"
-					     << "\nCase: " << cTestCase << "\nParsed:   " << got
-					     << "\nExpected: end of tokens\n";
-					return false;
-				} else if (cToken[0] == 'E') {
-					auto code = std::stoul(cToken.substr(1));
-					cerr << "Test case failed: (mode 2)"
-					     << "\nCase: " << cTestCase << "\nParsed:   " << got
-					     << "\nExpected: " << format_err(static_cast<ec>(code))
-					     << "\n";
-					return false;
-				} else if (cToken != got) {
-					cerr << "Test case failed: (mode 3)"
-					     << "\nCase: " << cTestCase << "\nParsed:   " << got
-					     << "\nExpected: " << cToken << "\n";
-					return false;
-				}
-				// success
-			}
-			std::getline(tfile, cToken);
-			if (!cToken.empty()) {
-				cerr << "Test case failed: (mode 4)"
-				     << "\nCase: " << cTestCase << "\nParsed:   end of tokens"
-				     << "\nExpected: " << cToken << "\n";
-				return false;
-			}
-			cout << "Passed.\n";
-		} catch (const wordgen_error& e) {
-			std::getline(tfile, cToken);
-			log_debug(kblib::concat('\t', cToken));
-			if (cToken.empty()) {
-				cerr << "Test case failed: (mode 5)"
-				     << "\nCase: " << cTestCase
-				     << "\nError:    " << format_err(e.code())
-				     << "\nExpected: end of tokens\n";
-				cerr << "Extra information:\n"
-				     << *e.l2 << '\n'
-				     << *e.l3 << '\n'
-				     << *e.l4 << '\n';
-				return false;
-			}
-			if (cToken[0] != 'E') {
-				cerr << "Test case failed: (mode 6)"
-				     << "\nCase: " << cTestCase
-				     << "\nError:    " << format_err(e.code())
-				     << "\nExpected: " << cToken << "\n";
-				cerr << "Extra information:\n"
-				     << *e.l2 << '\n'
-				     << *e.l3 << '\n'
-				     << *e.l4 << '\n';
-				return false;
-			} else {
-				auto code = std::stoul(cToken.substr(1));
-				if (code != kblib::etoi(e.code())) {
-					cerr << "Test case failed: (mode 7)"
-					     << "\nCase: " << cTestCase
-					     << "\nError:    " << format_err(e.code())
-					     << "\nExpected: " << format_err(static_cast<ec>(code))
-					     << "\n";
-					cerr << "Extra information:\n" << e.what() << '\n';
-					return false;
-				}
-				// success
-				std::getline(tfile, cToken);
-				if (!cToken.empty()) {
-					std::cerr << "Malformed test file.\n" << cToken << '\n';
-					return false;
-				}
-			}
-			cout << "Passed - got expected error.\n";
-		}
-	}
-	return true;
-}
-
-void testRE(std::istream& tfile) {
-	std::string line;
-	const auto flag = srell::regex_constants::dotall;
-	while (tfile) {
-		std::getline(tfile, line);
-		try {
-			srell::regex{line, flag};
-		} catch (srell::regex_error& e) {
-			cerr << "Regex error: " << e.code() << '\n'
-			     << "Re: " << kblib::quoted(line) << '\n';
-		}
-	}
-}
 
 void printHelpText() {
 #include "helptext.inc"
@@ -249,11 +149,16 @@ int main(int argc, char** argv) {
 		TCLAP::SwitchArg testREs(
 		    "", "retest", "diag: Apply tranformations from CHANNELS to input",
 		    cmd);
-		TCLAP::SwitchArg EbnfExport("", "bnf",
-		                            "diag: Export to EBNF (val only). NYI", cmd);
+		TCLAP::ValueArg<string> check_REs(
+		    "", "checktokens",
+		    "diag: Check the regexes used for tokenization for correctness",
+		    false, "", "filename", cmd);
 		TCLAP::MultiArg<string> testParser(
 		    "", "tstr", "diag: Test template parser with file(s)", false,
 		    "filename", cmd);
+
+		TCLAP::SwitchArg EbnfExport("", "bnf",
+		                            "diag: Export to EBNF (val only). NYI", cmd);
 		TCLAP::SwitchArg dumpfmt("", "dumpfmt",
 		                         "diag: Show the effective format string.", cmd);
 
@@ -263,7 +168,7 @@ int main(int argc, char** argv) {
 		    "Print intermediate tranformations (may be hard to read)", cmd);
 		TCLAP::ValueArg<string> KHSep("", "KHSep",
 		                              "Separator between transformation stages",
-		                              false, u8" → ", "string", cmd);
+		                              false, " → ", "string", cmd);
 		TCLAP::ValueArg<string> seed("r", "seed", "Random seed", false, "",
 		                             "seed", cmd);
 
@@ -277,7 +182,7 @@ int main(int argc, char** argv) {
 			return EXIT_SUCCESS;
 		}
 
-		bool noheader = quiet || silent;
+		bool noheader = quiet or silent;
 
 		std::vector<std::string> printChannels;
 		if (!noVal.getValue()) {
@@ -331,8 +236,8 @@ int main(int argc, char** argv) {
 			}
 		}());
 
-		int cdepth = -1, cexps = -1;
-		if (depth.getValue() != -1 && expansions.getValue() != -1) {
+		int cdepth = 24, cexps = 576;
+		if (depth.getValue() != -1 and expansions.getValue() != -1) {
 			cdepth = depth.getValue();
 			cexps = expansions.getValue();
 		} else if (depth.getValue() != -1) {
@@ -340,9 +245,6 @@ int main(int argc, char** argv) {
 			cexps = cdepth * cdepth;
 		} else if (expansions.getValue() != -1) {
 			cdepth = cexps = expansions.getValue();
-		} else {
-			cdepth = 24;
-			cexps = 576;
 		}
 
 		constexpr const std::array<char const* const, 5> files = {
@@ -388,7 +290,7 @@ int main(int argc, char** argv) {
 					    printChannels.begin(), printChannels.end(), out,
 					    [&, first = true](std::string out,
 					                      const std::string& ch) mutable {
-						    if (first || HTMLMode.getValue()) {
+						    if (first or HTMLMode.getValue()) {
 							    first = false;
 							    return kblib::concat(out, '{', ch, flags, '}');
 						    } else {
@@ -546,11 +448,15 @@ int main(int argc, char** argv) {
 					std::ifstream re_file(file.getValue());
 					std::string regex;
 					while (re_file >> kblib::get_line(regex)) {
-						srell::u8regex re(regex);
+						srell::regex re(regex);
 					}
 				} else if (dumpfmt.getValue()) {
 					cout << std::quoted(hfmt) << '\n';
 					cout << std::quoted(fmt) << '\n';
+				} else if (auto& filename = check_REs.getValue();
+				           not filename.empty()) {
+					std::ifstream file(filename);
+					check_tokenizer(file);
 				} else {
 					cout << "d: " << cdepth << " e: " << cexps
 					     << " n: " << num.getValue() << '\n';

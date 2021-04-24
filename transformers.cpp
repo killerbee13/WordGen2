@@ -6,7 +6,7 @@
 #include "interpolate.h"
 #include "logger.h"
 
-#include "srell.hpp"
+#include "srell/srell.hpp"
 
 #include <functional>
 #include <random>

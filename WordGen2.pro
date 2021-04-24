@@ -22,25 +22,8 @@ SOURCES += main.cpp \
     machines.cpp \
     parser.cpp \
     tr.cpp \
-    expressions.cpp
-
-QMAKE_CXXFLAGS += -stdlib=libc++ -std=c++17 -fcoroutines-ts
-QMAKE_CXXFLAGS += -Wall -Wextra -pedantic-errors -Wno-missing-braces
-QMAKE_CXXFLAGS += -Wno-return-std-move-in-c++11 -Wno-undef -Wno-padded
-QMAKE_CXXFLAGS += -Wno-covered-switch-default -Wno-deprecated-copy
-QMAKE_CXXFLAGS += -msse3 -march=native
-
-QMAKE_CXXFLAGS_DEBUG += -glldb -fstandalone-debug -D_DEBUG
-#QMAKE_CXXFLAGS_DEBUG += -g -D_DEBUG
-QMAKE_CXXFLAGS_DEBUG += -fsanitize=address,undefined -fno-omit-frame-pointer
-
-QMAKE_CXXFLAGS_RELEASE += -flto
-
-QMAKE_LFLAGS += -stdlib=libc++ -lc++ -lc++abi -fuse-ld=lld
-QMAKE_LFLAGS_DEBUG += -fsanitize=address,undefined
-QMAKE_LFLAGS -= -ccc-gcc-name g++
-
-QMAKE_LFLAGS_RELEASE += -flto
+    expressions.cpp \
+    tests.cpp
 
 HEADERS += \
     tstrings.h \
@@ -60,7 +43,8 @@ HEADERS += \
     tr.h \
     vnum.h \
     unicode.h \
-    expressions.h
+    expressions.h \
+    tests.h
 
 DISTFILES += \
     helptext \
@@ -82,7 +66,27 @@ DISTFILES += \
     tests/regexes.txt \
     tests/testcases.txt \
     doc/spec.md \
-    datafiles/xanz.yml
+    datafiles/xanz.yml \
+    tests/regex_checks.tsv
+
+QMAKE_CXXFLAGS += -stdlib=libc++
+QMAKE_CXXFLAGS +=	-std=c++2a -fcoroutines-ts
+QMAKE_CXXFLAGS += -Wall -Wextra -Wpointer-to-int-cast -pedantic-errors
+QMAKE_CXXFLAGS += -Wno-return-std-move-in-c++11 -Wno-undef -Wno-padded
+QMAKE_CXXFLAGS += -Wno-covered-switch-default -Wno-missing-braces
+QMAKE_CXXFLAGS += -msse3 -march=native
+
+QMAKE_CXXFLAGS_DEBUG += -glldb -fstandalone-debug -D_DEBUG
+#QMAKE_CXXFLAGS_DEBUG += -g -D_DEBUG
+QMAKE_CXXFLAGS_DEBUG += -fsanitize=address,undefined -fno-omit-frame-pointer
+
+QMAKE_CXXFLAGS_RELEASE += -flto
+
+QMAKE_LFLAGS += -stdlib=libc++ -lc++ -lc++abi -fuse-ld=lld
+QMAKE_LFLAGS_DEBUG += -fsanitize=address,undefined
+QMAKE_LFLAGS -= -ccc-gcc-name g++
+
+QMAKE_LFLAGS_RELEASE += -flto
 
 helptext_inc.target = ../WordGen2/helptext.inc
 helptext_inc.commands = ../xd/xd -dhelp_text ../WordGen2/helptext ./helptext.inc

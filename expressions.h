@@ -2,7 +2,9 @@
 #define EXPRESSIONS_H
 
 #include "tstrings.h"
+
 #include <gsl/span>
+#include <kblib/poly_obj.h>
 
 struct eval_context {
 	argslist args;

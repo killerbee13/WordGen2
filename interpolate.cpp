@@ -7,7 +7,7 @@
 #include <stdexcept>
 
 #include "cppcoro/generator.hpp"
-#include "srell.hpp"
+#include "srell/srell.hpp"
 
 using namespace std::literals;
 
@@ -698,12 +698,12 @@ fparse(const datafile& domain, const std::string& s) {
 flist_t scan_flist(const std::string& input) {
 	log_debug("flist: ", input);
 
-	const static thread_local srell::u8regex fsep{
-	    u8R"__([^\d.+-]+([-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?))__",
+	const static thread_local srell::regex fsep{
+	    R"__([^\d.+-]+([-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?))__",
 	    srell::regex_constants::dotall};
 	flist_t ret;
 
-	for (srell::u8sregex_iterator it{input.begin(), input.end(), fsep}, end{};
+	for (srell::sregex_iterator it{input.begin(), input.end(), fsep}, end{};
 	     it != end; ++it) {
 		ret.push_back(std::stod((*it)[1]));
 	}
@@ -712,7 +712,7 @@ flist_t scan_flist(const std::string& input) {
 	std::size_t pos = 0;
 	while (pos < input.size()) {
 		auto oldpos = pos;
-		srell::u8smatch m;
+		srell::smatch m;
 		if (srell::regex_search(input.begin()+pos, input.end(), m, fsep)) {
 			pos += m[0].length();
 			// pos = m[0].second - input.begin();
@@ -732,11 +732,11 @@ flist_t scan_flist(const std::string& input) {
 ilist_t scan_ilist(const std::string& input) {
 	log_debug("ilist: ", input);
 
-	const static thread_local srell::u8regex isep{
-	    u8R"__([^\d.:+=-]+(\d+)(?::([-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?))?)__",
+	const static thread_local srell::regex isep{
+	    R"__([^\d.:+=-]+(\d+)(?::([-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?))?)__",
 	    srell::regex_constants::dotall};
 	ilist_t ret;
-	for (srell::u8sregex_iterator it{input.begin(), input.end(), isep}, end{};
+	for (srell::sregex_iterator it{input.begin(), input.end(), isep}, end{};
 	     it != end; ++it) {
 		ret.emplace_back(std::stoi((*it)[1]), [&]() -> std::optional<double> {
 			if ((*it)[2].length() > 0) {
@@ -751,7 +751,7 @@ ilist_t scan_ilist(const std::string& input) {
 	std::size_t pos = 0;
 	while (pos < input.size()) {
 		auto opos = pos;
-		srell::u8smatch m;
+		srell::smatch m;
 		if (srell::regex_search(input.begin()+pos, input.end(), m, isep)) {
 			pos = m[0].second - input.begin();
 		}
@@ -1047,14 +1047,13 @@ cppcoro::generator<parse_result> refParseSM(std::string refstr) {
 // TODO(killerbee): error handling
 // bug: includes | in arguments after expansion
 cppcoro::generator<parse_result> refParseRE(std::string refstr) {
-	const static thread_local srell::u8regex ref{
-	    u8R"__((?=.)((?:[^{}]|\\[{}]|\{\{|\}\})*)(?:\{([^%{}|:!]%)?((?:[^{}|:!]|\\[{}|:!])*)((?:\|(?:[^{}|:!]|\\[{}|:!])*)*)((:[^{}|\d.+*=]*(?:\+|\*|=)?[^{}|\d.-]*[\d.-]+(?:[^{}|\d.-]+[\d.-]+)*[^{}|\d.-]*)|(![^{}|\d.:+=-]*\d+(?::[\d.-]+)?(?:[^{}|\d.:+=-]+\d+(?::[\d.-]+))*[^{}|\d.:+=-]*))?(\}))?)__",
+	const static thread_local srell::regex ref{
+	    R"__((?=.)((?:[^{}]|\\[{}]|\{\{|\}\})*)(?:\{([^%{}|:!]%)?((?:[^{}|:!]|\\[{}|:!])*)((?:\|(?:[^{}|:!]|\\[{}|:!])*)*)((:[^{}|\d.+*=]*(?:\+|\*|=)?[^{}|\d.-]*[\d.-]+(?:[^{}|\d.-]+[\d.-]+)*[^{}|\d.-]*)|(![^{}|\d.:+=-]*\d+(?::[\d.-]+)?(?:[^{}|\d.:+=-]+\d+(?::[\d.-]+))*[^{}|\d.:+=-]*))?(\}))?)__",
 	    srell::regex_constants::dotall};
-	const static thread_local srell::u8regex arg{
-	    u8R"__((?<=\|)(?:[^{}|:!]|\\[{}|:!])*)__",
-	    srell::regex_constants::dotall};
+	const static thread_local srell::regex arg{
+	    R"__((?<=\|)(?:[^{}|:!]|\\[{}|:!])*)__", srell::regex_constants::dotall};
 
-	for (srell::u8sregex_iterator it{refstr.begin(), refstr.end(), ref}, end{};
+	for (srell::sregex_iterator it{refstr.begin(), refstr.end(), ref}, end{};
 	     it != end; ++it) {
 		auto&& match = *it;
 		co_yield parse_result{
@@ -1071,9 +1070,9 @@ cppcoro::generator<parse_result> refParseRE(std::string refstr) {
 			    }
 		    }(),
 		    kblib::build_copy<std::vector<std::string>>(
-		        srell::u8sregex_token_iterator{match[4].first, match[4].second,
-		                                       arg},
-		        srell::u8sregex_token_iterator{}),
+		        srell::sregex_token_iterator{match[4].first, match[4].second,
+		                                     arg},
+		        srell::sregex_token_iterator{}),
 		    match[2]};
 	}
 }

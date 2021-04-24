@@ -18,56 +18,56 @@ namespace wg_containers {
 class falldown_array & helpers.
 
 Purpose: falldown_array implements the particular overloading
-	strategy used for template-node-names in WordGen/cpp2. In
-	that system, a node has a declared number of arguments, and
-	can also be variadic, which means it will accept any number
-	of extra arguments. Overload resolution proceeds as follows:
-	- Given a reference to node N with K arguments:
-	- If a node N_K exists (which has exactly K arguments,
-	  variadically or not), select that node.
-	- Otherwise:
-	  - If not NV_Shadow_V: Search for any node N_vJ, where J is the
-		 largest positive number less than K where a variadic node
-		 is found. Return N_vJ if it exists.
-	  - If NV_Shadow_V: Search for any node N_J, where J is the
-		 largest positive number less than K where a node is found,
-		 even if it is not variadic.
-		 - If N_J is variadic, the search is successful, and N_J is
-			returned.
-		 - Else, the search is unsuccessful.
-	- On failure, either null is returned or an exception is
-	  thrown, depending on the interface used.
+   strategy used for template-node-names in WordGen/cpp2. In
+   that system, a node has a declared number of arguments, and
+   can also be variadic, which means it will accept any number
+   of extra arguments. Overload resolution proceeds as follows:
+   - Given a reference to node N with K arguments:
+   - If a node N_K exists (which has exactly K arguments,
+     variadically or not), select that node.
+   - Otherwise:
+     - If not NV_Shadow_V: Search for any node N_vJ, where J is the
+       largest positive number less than K where a variadic node
+       is found. Return N_vJ if it exists.
+     - If NV_Shadow_V: Search for any node N_J, where J is the
+       largest positive number less than K where a node is found,
+       even if it is not variadic.
+       - If N_J is variadic, the search is successful, and N_J is
+         returned.
+       - Else, the search is unsuccessful.
+   - On failure, either null is returned or an exception is
+     thrown, depending on the interface used.
 
-	Insertion requires an index and a boolean. Lookup uses only
-	the index. This assymmetry, as well as the lookup strategy,
-	which can find a non-exact match, mean that this container is
-	not strictly a sequence or associative container.
+   Insertion requires an index and a boolean. Lookup uses only
+   the index. This assymmetry, as well as the lookup strategy,
+   which can find a non-exact match, mean that this container is
+   not strictly a sequence or associative container.
 
 Note: falldown_array satisfies ReversibleContainer and
-	AllocatorAwareContainer, but not SequenceContainer or
-	AssociativeContainer. If the DenyIteration policy is set,
-	falldown_array does not satisfy Container at all, but most
-	of the interface still works, and there (should) be marginal
-	gains in efficiency.
+   AllocatorAwareContainer, but not SequenceContainer or
+   AssociativeContainer. If the DenyIteration policy is set,
+   falldown_array does not satisfy Container at all, but most
+   of the interface still works, and there (should) be marginal
+   gains in efficiency.
 
 Policy rationale: There are two policies that can be specified
-	orthogonally; both default to false.
-	DenyIteration: disables the iterator part of the interface, and
-		removes all unnecessary bookkeeping data. In theory, this
-		improves performance, but I have not tested for that.
-	NV_Shadow_V: stands for "nonvariadic shadows variadic". If set,
-		the container implements the mathematically simpler lookup
-		strategy of always checking the closest element to the
-		requested index in the downward direction, and it will fail
-		to look up if that node is non-variadic, ignoring anything
-		further down. This means that there is less bookkeeping to
-		do on insertion, and should speed it up slightly. Again,
-		this performance claim is untested.
+   orthogonally; both default to false.
+   DenyIteration: disables the iterator part of the interface, and
+      removes all unnecessary bookkeeping data. In theory, this
+      improves performance, but I have not tested for that.
+   NV_Shadow_V: stands for "nonvariadic shadows variadic". If set,
+      the container implements the mathematically simpler lookup
+      strategy of always checking the closest element to the
+      requested index in the downward direction, and it will fail
+      to look up if that node is non-variadic, ignoring anything
+      further down. This means that there is less bookkeeping to
+      do on insertion, and should speed it up slightly. Again,
+      this performance claim is untested.
 
 Complexity:
-	Insertion: Worst-case linear in size of container.
-	Lookup: Constant.
-	Iteration: Increment and decrement are constant time.
+   Insertion: Worst-case linear in size of container.
+   Lookup: Constant.
+   Iteration: Increment and decrement are constant time.
 
 */
 
@@ -152,9 +152,10 @@ class f_iterator {
 
 	f_iterator& operator--() {
 		--_p;
-		_p -= kblib::visit2(*_p, [](tombstone_t t) { return t.dist; },
-		                    [](const live_type&) { return 0; },
-		                    [](backref_t d) { return d.dist_nvar; });
+		_p -= kblib::visit2(
+		    *_p, [](tombstone_t t) { return t.dist; },
+		    [](const live_type&) { return 0; },
+		    [](backref_t d) { return d.dist_nvar; });
 		return *this;
 	}
 	const f_iterator operator--(int) {
@@ -506,22 +507,23 @@ class falldown_array {
 		              Funs<void (*)(tombstone_t), void (*)(live_type),
 		                   void (*)(backref_t)>,
 		              element_type>);
-		return kblib::visit2(*pos,
-		                     [&](tombstone_t) -> typename BC::iterator {
-			                     if constexpr (nothrow) {
-											return pos;
-										} else {
-											throw std::out_of_range("");
-										}
-		                     },
-		                     [&](live_type&) { return pos; },
-	                        [&](backref_t d) { return pos - d.dist_var; });
-   }
+		return kblib::visit2(
+		    *pos,
+		    [&](tombstone_t) -> typename BC::iterator {
+			    if constexpr (nothrow) {
+				    return pos;
+			    } else {
+				    throw std::out_of_range("");
+			    }
+		    },
+		    [&](live_type&) { return pos; },
+		    [&](backref_t d) { return pos - d.dist_var; });
+	}
 
-   // Starting from the previous live value, adjusts all back- and
-   // forward-references until it reaches the start position.
-   void propagate_ref_end(index_type start) noexcept {
-	   const auto start_pos = backing.begin() + start;
+	// Starting from the previous live value, adjusts all back- and
+	// forward-references until it reaches the start position.
+	void propagate_ref_end(index_type start) noexcept {
+		const auto start_pos = backing.begin() + start;
 		const auto end = backing.end();
 		auto [count, variadic] = scan_backward_for_last_var(start + 1);
 		auto dist_nvar = scan_backward_for_last_entry(start + 1);
@@ -535,21 +537,21 @@ class falldown_array {
 			++count;
 			++dist_nvar;
 		}
-   }
-   // Repairs the structure of the falldown_array after a middle-insert. This
-   // entails scanning forward to set backreferences, and backward to set next
-   // indices.
-   void propagate_ref_mid(index_type start) noexcept {
+	}
+	// Repairs the structure of the falldown_array after a middle-insert. This
+	// entails scanning forward to set backreferences, and backward to set next
+	// indices.
+	void propagate_ref_mid(index_type start) noexcept {
 		const typename BC::iterator pos = backing.begin() + start;
 
-		assert(start < backing.size());
+		assert(start >= 0 and kblib::to_unsigned(start) < backing.size());
 		assert(std::holds_alternative<live_type>(*pos));
 		auto& reference = std::get<live_type>(*pos);
 
 		propagate_ref_end(start);
 		if constexpr (AllowIteration) {
 			reference.next = scan_forward_for_next_entry(start + 1) - start;
-			if (reference.next + start == backing.size()) {
+			if (reference.next + start == kblib::to_signed(backing.size())) {
 				reference.next = npos;
 			}
 			auto last = scan_backward_for_last_entry(start - 1);
@@ -651,35 +653,36 @@ class falldown_array {
 				for (const auto& el : backing) {
 					std::cerr << idx++ << " b: -" << counter << " n: " << toNext
 					          << " v: " << var << " | ";
-					kblib::visit2(el,
-					              [&](tombstone_t) {
-						              std::cerr << "X\n";
-										  assert(!var);
-					              },
-					              [&](const live_type& e) {
-						              std::cerr << '[' << e.val << ','
-										            << (e.variadic ? 'T' : 'F');
-										  if constexpr (AllowIteration) {
-											  std::cerr << ',' << e.next;
-										  }
-										  std::cerr << "]\n";
-										  if constexpr (DoShadow) {
-											  var = e.variadic;
-											  counter = 0;
-										  } else {
-											  if (e.variadic) {
-												  var = true;
-												  counter = 0;
-											  }
-										  }
-										  assert(toNext == 0);
-										  toNext = e.next;
-					              },
-					              [&](backref_t b) {
-						              std::cerr << "b -" << b.dist_var << '\n';
-										  assert(b.dist_var == counter);
-										  assert(var);
-					              });
+					kblib::visit2(
+					    el,
+					    [&](tombstone_t) {
+						    std::cerr << "X\n";
+						    assert(!var);
+					    },
+					    [&](const live_type& e) {
+						    std::cerr << '[' << e.val << ','
+						              << (e.variadic ? 'T' : 'F');
+						    if constexpr (AllowIteration) {
+							    std::cerr << ',' << e.next;
+						    }
+						    std::cerr << "]\n";
+						    if constexpr (DoShadow) {
+							    var = e.variadic;
+							    counter = 0;
+						    } else {
+							    if (e.variadic) {
+								    var = true;
+								    counter = 0;
+							    }
+						    }
+						    assert(toNext == 0);
+						    toNext = e.next;
+					    },
+					    [&](backref_t b) {
+						    std::cerr << "b -" << b.dist_var << '\n';
+						    assert(b.dist_var == counter);
+						    assert(var);
+					    });
 					--toNext;
 					++counter;
 				}

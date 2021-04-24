@@ -156,14 +156,14 @@ call)	null
 {or|<...>}
 func(	.
 text	"{or|"
-dots	"..."
+dots	null
 text	"}"
 call)	null
 
 <len(...)>
 func(	.
 func(	len
-dots	"..."
+dots	null
 call)	null
 call)	null
 
@@ -205,29 +205,29 @@ text	"4=zLh"
 func(	=
 arg 	342
 func(	=
-dots	"..."
+dots	null
 call)	null
 text	"3q<53>,Zg*GZbS"
 func(	.
 arg 	3
-dots	"..."
+dots	null
 text	""
 text	"W\"AE"
 call)	null
 text	"9paJ<4>g"
 func(	?
-dots	"..."
+dots	null
 arg 	7
 text	"Y,PVU=Mmw"
 arg 	40
 text	"MD"
 func(	math
 arg 	99
-dots	"..."
+dots	null
 call)	null
 func(	len
 arg 	4
-dots	"..."
+dots	null
 arg 	9
 call)	null
 text	"9"
@@ -243,7 +243,7 @@ func(	calc
 text	""
 text	"T5kP*'Sv"
 func(	.
-dots	"..."
+dots	null
 call)	null
 call)	null
 text	"|9UjhI'6S&l3vvoF6|HYES7AX53JFfEoNfIq.o?e&lya:.72 6.26}yMG?7+iy{tcw+b?\"Od&QJ-vuP!1923}"

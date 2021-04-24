@@ -5,7 +5,7 @@
 #include "tr.h"
 #include "unicode.h"
 
-#include "srell.hpp"
+#include "srell/srell.hpp"
 #include <iomanip>
 
 channelID l_ch(std::string_view name) {
