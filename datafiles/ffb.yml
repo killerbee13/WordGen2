@@ -1,3 +1,4 @@
+---
 replace:
   val:
     - - m: '%U(.*?)%'
@@ -21,20 +22,20 @@ replace:
   ipa:
     - assign: "{val}"
     # - S:
-        # "%": ["", Expect]
-      # Expect:
-        # "U": ["", iu]
-        # "u": ["", u]
-        # "i": ["", i]
-        # "a": ["", a]
-      # iu:
-        # "%": ["iu", S]
-      # u:
-        # "%": ["u", S]
-      # i:
-        # "%": ["i", S]
-      # a:
-        # "%": ["a", S]\
+    #     "%": ["", Expect]
+    #   Expect:
+    #     "U": ["", iu]
+    #     "u": ["", u]
+    #     "i": ["", i]
+    #     "a": ["", a]
+    #   iu:
+    #     "%": ["iu", S]
+    #   u:
+    #     "%": ["u", S]
+    #   i:
+    #     "%": ["i", S]
+    #   a:
+    #     "%": ["a", S]
     - - m: '%U(.*?)%'
         r: '\1iu'
       - m: '%u(.*?)%'
@@ -86,10 +87,10 @@ Compound:
 
 Syllable:
   - val: "{Consonant}{Vowel}"
-  #only at beginning of word
+  # only at beginning of word
   - val: "{Vowel}"
     freq: 0
-  #only at end of word
+  # only at end of word
   - val: "{Consonant}{Vowel}{Consonant}"
     freq: 0
 
@@ -411,16 +412,20 @@ Imp:
 
 Sentence:
   - val: "{Tense/Aspect}{Verb/1}{| }{gloss|A[}{Noun/S:50}{gloss|]}"
-  - val: "{Tense/Aspect}{Verb/2}{| }{gloss|A[}{Noun/S:50}{gloss|]}{| }{gloss|P[}{Noun/O:50}{gloss|]}"
-  - val: "{Tense/Aspect}{Verb/13}{| }{gloss|A[}{Noun/S:50}{gloss|]}{| }{gloss|R[}{Noun/R!1}{gloss|]}"
-  - val: "{Tense/Aspect}{Verb/3}{| }{gloss|A[}{Noun/S:50}{gloss|]}{| }{gloss|P[}{Noun/O:50}{gloss|]}{| }{gloss|R[}{Noun/R:50}{gloss|]}"
+  - val: "{Tense/Aspect}{Verb/2}{| }{gloss|A[}{Noun/S:50}{gloss|]}\
+{| }{gloss|P[}{Noun/O:50}{gloss|]}"
+  - val: "{Tense/Aspect}{Verb/13}{| }{gloss|A[}{Noun/S:50}{gloss|]}\
+{| }{gloss|R[}{Noun/R!1}{gloss|]}"
+  - val: "{Tense/Aspect}{Verb/3}{| }{gloss|A[}{Noun/S:50}{gloss|]}\
+{| }{gloss|P[}{Noun/O:50}{gloss|]}{| }{gloss|R[}{Noun/R:50}{gloss|]}"
   - val: "{Imp}{Verb/1}"
     freq: .2
   - val: "{Imp}{Verb/2}{| }{gloss|P[}{Noun/O:50}{gloss|]}"
     freq: .2
   - val: "{Imp}{Verb/13}{| }{gloss|R[}{Noun/R:50}{gloss|]}"
     freq: .1
-  - val: "{Imp}{Verb/3}{| }{gloss|P[}{Noun/O:50}{gloss|]}{| }{gloss|R[}{Noun/R:50}{gloss|]}"
+  - val: "{Imp}{Verb/3}{| }{gloss|P[}{Noun/O:50}{gloss|]}{| }{gloss|R[}\
+{Noun/R:50}{gloss|]}"
     freq: .1
   - val: "{Noun|4}"
     freq: .3

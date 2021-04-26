@@ -1,3 +1,4 @@
+---
 file:
   - val: "{preamble}{cmaps}"
 
@@ -13,11 +14,16 @@ cmaps:
   - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
   - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
   - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
-  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
-  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
-  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
-  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
-  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}\
+{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}\
+{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}\
+{cmap}{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}\
+{cmap}{cmap}{cmap}{cmap}"
+  - val: "{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}{cmap}\
+{cmap}{cmap}{cmap}{cmap}{cmap}"
 
 cmap:
   - val: "{sep}{str}{sep}{clist}"
@@ -145,7 +151,7 @@ space:
 # NOT ":"
 char:
   - val: "{sep}{sep}"
-  - val: "\\\\{sep}"
+  - val: "{char!76}{sep}"
   - val: "{hex}"
     freq: 22
   - val: "{space:0 0}"
@@ -208,8 +214,8 @@ char:
   - val: "-"
   - val: "="
   # See: Python format-string documentation
-  - val: '\{'
-  - val: '\}'
+  - val: '{{'
+  - val: '}}'
   - val: "|"
   - val: "["
   - val: "]"
@@ -219,4 +225,3 @@ char:
   - val: "?"
   - val: "."
   - val: "/"
-  

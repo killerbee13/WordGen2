@@ -1,4 +1,5 @@
-#--- Metadata --#
+---
+# --- Metadata --- #
 
 channels:
   val: "Word"
@@ -8,10 +9,10 @@ channels:
   freq: "Frequency"
   acc: "Pitches"
 
-#--- Transformation Phase ---#
+# --- Transformation Phase --- #
 replace:
-  # The purpose of "stages" is debugging. -K will record the result of each stage.
-  # A stage is an outer list.
+  # The purpose of "stages" is debugging. -K will record the result of each
+  # stage. A stage is an outer list.
   val:
     - - m: ';;+'
         r: ';'
@@ -21,7 +22,7 @@ replace:
         r: 'ů;'
       - m: '%'
         r: ''
-      # Arbitrarily, ~ is for duplication
+    # Arbitrarily, ~ is for duplication
     - - m: '(.)~'
         r: '\1=\1'
       # moods
@@ -42,7 +43,7 @@ replace:
       - m: '`4'
         r: '=esk'
     # Phonetic rules apply orthographically within roots
-      # (Spelling of roots is phonetic)
+    #   (Spelling of roots is phonetic)
     - - {m: 't=č', r: '=č'}
       - {m: 'd=j', r: '=j'}
       # Homorganic nasals
@@ -50,7 +51,8 @@ replace:
       - {m: 'n=b', r: 'm=b'}
       - {m: 'm=t', r: 'n=t'}
       - {m: 'm=d', r: 'n=d'}
-      # a fricative's voicing is back-propagated to an immediately preceding stop
+      # a fricative's voicing is back-propagated to an immediately preceding
+      # stop
       - {m: 'b=f', r: 'p=f'}
       - {m: 'b=s', r: 'p=s'}
       - {m: 'p=v', r: 'b=v'}
@@ -72,7 +74,7 @@ replace:
       - m: '([aeiouůṙ])([pbkgtdszfvnml])=([aeiouůṙ])'
         r: '\1=\2\3'
     # Vowel harmony
-    - S: # Start state
+    - S:  # Start state
         I: ["i", F]
         U: ["u", B]
         E: ["e", F]
@@ -81,20 +83,20 @@ replace:
         W: ["ao", B]
         R: ["ůṙ", F]
         Ṙ: ["oṙ", B]
-        i: [i,F]
-        
-        u: [u,B]
-        
-        e: [e,F]
-        o: [o,B]
-        ů: [ů,SS]
-        Ü: [u,B]
-        Ï: [i,F]
-        Ö: [o,B]
-        Ë: [e,F]
-        Ě: [e,F]
-        Ř: ["aṙ",F]
-        Ǒ: [o,B]
+        i: [i, F]
+
+        u: [u, B]
+
+        e: [e, F]
+        o: [o, B]
+        ů: [ů, SS]
+        Ü: [u, B]
+        Ï: [i, F]
+        Ö: [o, B]
+        Ë: [e, F]
+        Ě: [e, F]
+        Ř: ["aṙ", F]
+        Ǒ: [o, B]
       SS:
         ṙ: [ṙ, F]
         return: S
@@ -107,17 +109,17 @@ replace:
         W: ["ai"]
         R: ["ůṙ"]
         Ṙ: ["ůṙ"]
-        u: [u,B]
-        
-        o: [o,B]
-        Ü: [u,B]
-        Ï: [u,B]
-        Ö: [o,B]
-        Ë: [o,B]
+        u: [u, B]
+
+        o: [o, B]
+        Ü: [u, B]
+        Ï: [u, B]
+        Ö: [o, B]
+        Ë: [o, B]
         Ě: [e]
         Ř: ["aṙ"]
         Ǒ: [i]
-        ' ': [' ',S]
+        ' ': [' ', S]
       B:
         I: ["u"]
         U: ["u"]
@@ -127,21 +129,21 @@ replace:
         W: ["ao"]
         R: ["oṙ"]
         Ṙ: ["oṙ"]
-        i: [i,F]
-        
-        e: [e,F]
+        i: [i, F]
+
+        e: [e, F]
         ů: [ů, BS]
-        Ü: [i,F]
-        Ï: [i,F]
-        Ö: [e,F]
-        Ë: [e,F]
+        Ü: [i, F]
+        Ï: [i, F]
+        Ö: [e, F]
+        Ë: [e, F]
         Ě: [u]
         Ř: ["oṙ"]
         Ǒ: [o]
-        ' ': [' ',S]
+        ' ': [' ', S]
       BS:
         ṙ: [ṙ, F]
-        ' ': [' ',S]
+        ' ': [' ', S]
         return: B
     # remove doubled vowels
     - - {m: 'a=a', r: 'e=a'}
@@ -152,25 +154,25 @@ replace:
       - {m: 'u=u', r: 'u=ů'}
     # De-diphthongization (apply diaeresis)
     # - - m: "([aeiouů]\u0308?);([aeiouů])"
-        # r: "\\1;\\2\u0308"
+    #     r: "\\1;\\2\u0308"
     # - - m: "([aeiou]\u0308?);([aeiou])"
-        # r: "\\1;\\2\u0308"
+    #     r: "\\1;\\2\u0308"
     - - m: "(a)([;=])([io])"
         r: "\\1\\2\\3\u0308"
     - - {m: '=', r: ''}
     # Clean up generation artifacts
-      # delete initial ;
+    #   delete initial ;
     - - m: '^;'
         r: ''
       # Clear final ;
       - m: ';$'
         r: ''
-      # non-final ;
+    #   non-final ;
     - - m: ';'
         r: ""
     - normalize: default
   ipa:
-      # I make mistakes, so fix them
+    # I make mistakes, so fix them
     - - m: 'f'
         r: 'ɸ'
       - m: 'v'
@@ -203,7 +205,7 @@ replace:
         r: 'a;desk'
       - m: '`4'
         r: ';esk'
-      # tč is not a long consonant; delete
+    # tč is not a long consonant; delete
     - - m: "t;(tʃ)"
         r: ';\1'
       - m: "d;(dʒ)"
@@ -211,7 +213,7 @@ replace:
       # Long consonant application
       - m: '([pbkgtdszɸβnml]);\1'
         r: ';\1ː'
-    - S: # Start state
+    - S:  # Start state
         I: ["i", F]
         U: ["u", B]
         E: ["e", F]
@@ -220,22 +222,22 @@ replace:
         W: ["aʊ", B]
         R: ["ɵɚ", F]
         Ṙ: ["oɚ", B]
-        i: [í,F]
-        ɪ: ["ɪ",F]
-        u: [ú,B]
-        ʊ: ["ʊ",B]
-        e: [é,F]
-        o: [ó,B]
-        ɵ: ["ɵ",SS]
-        y: ["áɪ",F]
-        w: ["áʊ",B]
-        Ü: [u,B]
-        Ï: [i,F]
-        Ö: [o,B]
-        Ë: [e,F]
-        Ě: [e,F]
-        Ř: ["aɚ",F]
-        Ǒ: [o,B]
+        i: [í, F]
+        ɪ: ["ɪ", F]
+        u: [ú, B]
+        ʊ: ["ʊ", B]
+        e: [é, F]
+        o: [ó, B]
+        ɵ: ["ɵ", SS]
+        y: ["áɪ", F]
+        w: ["áʊ", B]
+        Ü: [u, B]
+        Ï: [i, F]
+        Ö: [o, B]
+        Ë: [e, F]
+        Ě: [e, F]
+        Ř: ["aɚ", F]
+        Ǒ: [o, B]
       SS:
         ɚ: [ɚ, F]
         return: S
@@ -250,21 +252,21 @@ replace:
         Ṙ: ["ɵɚ"]
         i: [í]
         ɪ: ["ɪ"]
-        u: [ú,B]
-        ʊ: ["ʊ",B]
+        u: [ú, B]
+        ʊ: ["ʊ", B]
         e: [é]
-        o: [ó,B]
+        o: [ó, B]
         ɵ: ["ɵ"]
         y: ["áɪ"]
-        w: ["áʊ",B]
-        Ü: [u,B]
-        Ï: [u,B]
-        Ö: [o,B]
-        Ë: [o,B]
+        w: ["áʊ", B]
+        Ü: [u, B]
+        Ï: [u, B]
+        Ö: [o, B]
+        Ë: [o, B]
         Ě: [e]
         Ř: ["aɚ"]
         Ǒ: [i]
-        ' ': [' ',S]
+        ' ': [' ', S]
       B:
         I: ["u"]
         U: ["u"]
@@ -274,26 +276,26 @@ replace:
         W: ["aʊ"]
         R: ["oɚ"]
         Ṙ: ["oɚ"]
-        i: [í,F]
-        ɪ: ["ɪ",F]
+        i: [í, F]
+        ɪ: ["ɪ", F]
         u: [ú]
         ʊ: ["ʊ"]
-        e: [é,F]
+        e: [é, F]
         o: [ó]
-        ɵ: ["ɵ",BS]
-        y: ["áɪ",F]
+        ɵ: ["ɵ", BS]
+        y: ["áɪ", F]
         w: ["áʊ"]
-        Ü: [i,F]
-        Ï: [i,F]
-        Ö: [e,F]
-        Ë: [e,F]
+        Ü: [i, F]
+        Ï: [i, F]
+        Ö: [e, F]
+        Ë: [e, F]
         Ě: [u]
         Ř: ["oɚ"]
         Ǒ: [o]
-        ' ': [' ',S]
+        ' ': [' ', S]
       BS:
         ɚ: [ɚ, F]
-        ' ': [' ',S]
+        ' ': [' ', S]
         return: B
     # LLL$ -> LHL$
     - - m: ""
@@ -322,7 +324,8 @@ replace:
       - {m: 'm;t', r: 'n;t'}
       - {m: 'm;d', r: 'n;d'}
       - {m: 'n;g', r: 'ŋ;g'}
-    # a fricative's voicing is back-propagated to an immediately preceding stop
+      # a fricative's voicing is back-propagated to an immediately preceding
+      # stop
       - {m: 'b;ɸ', r: 'p;ɸ'}
       - {m: 'b;s', r: 'p;s'}
       - {m: 'p;β', r: 'b;β'}
@@ -335,7 +338,7 @@ replace:
       - {m: 'd;s', r: 't;s'}
       - {m: 't;β', r: 'd;β'}
       - {m: 't;z', r: 'd;z'}
-    # Illegal affricates are transformed into long fricatives
+      # Illegal affricates are transformed into long fricatives
       - {m: 'p;ɸ', r: 'ɸː'}
       - {m: 'b;β', r: 'βː'}
       - {m: 't;s', r: 'sː'}
@@ -343,7 +346,6 @@ replace:
     # IPA uses '.' to break syllables
     - - m: ';'
         r: '.'
-        # r: ''
     - - m: '^(.*)$'
         r: '/\1/'
     - normalize: NFD
@@ -356,18 +358,18 @@ replace:
         r: 'L'
 
 # Note: ipa is inserted for every literal in the val. You are free to use this
-  # to your advantage. If this is undesirable, then decompose your references
-  # such that only one literal is present in any node.
+#   to your advantage. If this is undesirable, then decompose your references
+#   such that only one literal is present in any node.
 
 # "freq" values do not need any form of normalization.
-  # Only their relative values within a particular array matters.
-  # This reference file generally bases them on 1 and prefers integers in most
-    # cases for neatness, but could (inconveniently) have phrased them all as
-    # percentages.
+#   Only their relative values within a particular array matters.
+#   This reference file generally bases them on 1 and prefers integers in most
+#     cases for neatness, but could (inconveniently) have phrased them all as
+#     percentages.
 
-#--- Separators ---#
+# --- Separators --- #
 # Used to break up syllables (. not used because of regex difficulty)
-.:  [{val: ";", ipa: ";", gloss: "-"}]
+.: [{val: ";", ipa: ";", gloss: "-"}]
 ..: [{val: "=", ipa: ";"}]
 WB: [{val: " ", ipa: " ", gloss: " ", acc: " "}]
 
@@ -450,7 +452,7 @@ PronounO|:
 NounPhrase||:
   - val: ""
 
-#--- Nouns ---#
+# --- Nouns --- #
 Noun:
   - val: "{NounStem:1 1.5 0 0}{Noun/Inf}{Noun/Case}"
 Noun||:
@@ -486,10 +488,14 @@ NounStem:
 NominalRoot:
   - {val: ";{Onset}{HiSVowel}", gloss: "noun", acc: H, freq: 2}
   - {val: ";{Onset}{HiWVowel}{Coda}", gloss: "noun", acc: H, freq: 2}
-  - {val: ";{Onset}{HiWVowel}{..}{Onset}{LoSVowel}", gloss: "noun", acc: HL, freq: 1}
-  - {val: ";{Onset}{HiWVowel}{Coda}{..}{Onset}{LoSVowel}", gloss: "noun", acc: HL, freq: 0.5}
-  - {val: ";{Onset}{HiWVowel}{..}{LoSVowel}", gloss: "noun", acc: HL, freq: 0.4}
-  - {val: ";{Onset}{HiWVowel}{GemCons}{LoSVowel}", gloss: "noun", acc: HL, freq: 2}
+  - {val: ";{Onset}{HiWVowel}{..}{Onset}{LoSVowel}",
+     gloss: "noun", acc: HL, freq: 1}
+  - {val: ";{Onset}{HiWVowel}{Coda}{..}{Onset}{LoSVowel}",
+     gloss: "noun", acc: HL, freq: 0.5}
+  - {val: ";{Onset}{HiWVowel}{..}{LoSVowel}",
+     gloss: "noun", acc: HL, freq: 0.4}
+  - {val: ";{Onset}{HiWVowel}{GemCons}{LoSVowel}",
+     gloss: "noun", acc: HL, freq: 2}
   - {val: ";{HiWVowel}{Coda}", gloss: "noun", acc: H, freq: 0.1}
   - {val: ";{HiSVowel}", gloss: "noun", acc: H, freq: 0.05}
   - {val: ";{HiWVowel}{..}{LoSVowel}", gloss: "noun", acc: HL, freq: 0.025}
@@ -509,41 +515,41 @@ Noun/Inf/Gender:
 Noun/Inf/Gender/I:
   - gloss: "[I]"
 Noun/Inf/Gender/A:
-  - {val: "{.}sE",  ipa: "sE",  gloss: "A",        acc: L, freq: 2}
-  - {val: "{.}i",   ipa: "i",   gloss: "A;person", acc: H}
-  - {val: "{.}pE",   ipa: "pE",   gloss: "def;person", acc: H}
+  - {val: "{.}sE", ipa: "sE", gloss: "A", acc: L, freq: 2}
+  - {val: "{.}i", ipa: "i", gloss: "A;person", acc: H}
+  - {val: "{.}pE", ipa: "pE", gloss: "def;person", acc: H}
 Noun/Inf/Gender/D:
-  - {val: "{.}tIf", ipa: "tIɸ", gloss: "D",        acc: L}
+  - {val: "{.}tIf", ipa: "tIɸ", gloss: "D", acc: L}
   - {val: "{.}taṙ", ipa: "taɚ", gloss: "D;aspect", acc: L, freq: 0}
 Noun/Inf/Count:
   - freq: 6
-  - {val: "{.}mat", ipa: "mat", gloss: "COLL",     acc: L}
-  - {val: "{.}nůṙ", ipa: "nɚ", gloss: "FML.COLL",     acc: L}
+  - {val: "{.}mat", ipa: "mat", gloss: "COLL", acc: L}
+  - {val: "{.}nůṙ", ipa: "nɚ", gloss: "FML.COLL", acc: L}
 Noun/Inf/Plural:
   - freq: 8
-    # gloss: "[SG]"
-  - {val: "{.}a",   ipa: "a",   gloss: "PL",       acc: L, freq: 2}
-  - {val: "{.}gW",  ipa: "gW",  gloss: "PCL",      acc: L}
-  - {val: "{.}skE", ipa: "skE", gloss: "PL",       acc: L}
-  - {val: "{.}vů",  ipa: "βɵ",  gloss: "COUNT",    acc: L, freq: 0}
+  # gloss: "[SG]"
+  - {val: "{.}a", ipa: "a", gloss: "PL", acc: L, freq: 2}
+  - {val: "{.}gW", ipa: "gW", gloss: "PCL", acc: L}
+  - {val: "{.}skE", ipa: "skE", gloss: "PL", acc: L}
+  - {val: "{.}vů", ipa: "βɵ", gloss: "COUNT", acc: L, freq: 0}
 Noun/Case:
   - gloss: "[ABS]"
-  - {gloss: "ERG", val: "{.}kI",  ipa: "kI",  acc: L}
-  - {gloss: "DAT", val: "{.}gU",  ipa: "gU",  acc: L}
-  - {gloss: "PEG", val: "{.}ga",  ipa: "ga",  acc: L}
-  - {gloss: "NPT", val: "{.}jI",  ipa: "jI",  acc: L}
-  - {gloss: "INS", val: "{.}dU",  ipa: "dU",  acc: L}
-  - {gloss: "BEN", val: "{.}da",  ipa: "da",  acc: L}
-  - {gloss: "CUZ", val: "{.}sE",  ipa: "sE",  acc: L}
-  - {gloss: "INE", val: "{.}tO",  ipa: "tO",  acc: L}
-  - {gloss: "SPE", val: "{.}tW",  ipa: "tW",  acc: L}
-  - {gloss: "LOC", val: "{.}Ě",   ipa: "Ě",   acc: L}
-  - {gloss: "ELA", val: "{.}gŘ",  ipa: "Ř",   acc: L}
-  - {gloss: "ABL", val: "{.}lĚ",  ipa: "lĚ",  acc: L}
-  - {gloss: "ILA", val: "{.}čO",  ipa: "tʃO", acc: L}
+  - {gloss: "ERG", val: "{.}kI", ipa: "kI", acc: L}
+  - {gloss: "DAT", val: "{.}gU", ipa: "gU", acc: L}
+  - {gloss: "PEG", val: "{.}ga", ipa: "ga", acc: L}
+  - {gloss: "NPT", val: "{.}jI", ipa: "jI", acc: L}
+  - {gloss: "INS", val: "{.}dU", ipa: "dU", acc: L}
+  - {gloss: "BEN", val: "{.}da", ipa: "da", acc: L}
+  - {gloss: "CUZ", val: "{.}sE", ipa: "sE", acc: L}
+  - {gloss: "INE", val: "{.}tO", ipa: "tO", acc: L}
+  - {gloss: "SPE", val: "{.}tW", ipa: "tW", acc: L}
+  - {gloss: "LOC", val: "{.}Ě", ipa: "Ě", acc: L}
+  - {gloss: "ELA", val: "{.}gŘ", ipa: "Ř", acc: L}
+  - {gloss: "ABL", val: "{.}lĚ", ipa: "lĚ", acc: L}
+  - {gloss: "ILA", val: "{.}čO", ipa: "tʃO", acc: L}
   - {gloss: "LAT", val: "{.}baṙ", ipa: "baɚ", acc: L}
-  - {gloss: "EVT", val: "{.}dR",  ipa: "dR",  acc: L}
-  - {gloss: "VIA", val: "{.}bǑ",  ipa: "bǑ",  acc: L}
+  - {gloss: "EVT", val: "{.}dR", ipa: "dR", acc: L}
+  - {gloss: "VIA", val: "{.}bǑ", ipa: "bǑ", acc: L}
 Noun/Prep:
   - {val: "ko{WB}", ipa: "ko", gloss: "POSS", acc: H}
   - {val: "le{WB}", ipa: "le", gloss: "TEMP", acc: H}
@@ -566,38 +572,39 @@ Pronoun/3D: [{val: "{Pronoun!6}{Noun/Inf/Count:8}{Noun/Inf/Plural}"}]
 Pronoun/3|:
   - val: "{Pronoun!<+(#0|4)>}{Noun/Inf/Count:8}{Noun/Inf/Plural}"
 Pronoun:
-  - {val: "fai", ipa: "φy",  gloss: "1pI", acc: H}
-  - {val: "dao", ipa: "dw",  gloss: "1pX", acc: H}
-  - {val: "go",  ipa: "go",  gloss: "2pT", acc: H}
+  - {val: "fai", ipa: "φy", gloss: "1pI", acc: H}
+  - {val: "dao", ipa: "dw", gloss: "1pX", acc: H}
+  - {val: "go", ipa: "go", gloss: "2pT", acc: H}
   - {val: "pav", ipa: "pav", gloss: "2pV", acc: H}
   - {val: "fol", ipa: "φol", gloss: "3pI", acc: H}
   - {val: "sůṙ", ipa: "sɵɚ", gloss: "3pA", acc: H}
-  - {val: "ail", ipa: "yl",  gloss: "3pD", acc: H}
+  - {val: "ail", ipa: "yl", gloss: "3pD", acc: H}
 RootNoun/I:
-  - {val: "ed",    ipa: "ed",    gloss: "black",      acc: H}
-  - {val: "aon",   ipa: "wn",    gloss: "hand",       acc: H}
-  - {val: "ailhaotnůṙ", ipa: "yl;hWt;nṘ", gloss: "essense-world-family", acc: HLL}
-  - {val: "pit",   ipa: "pit",   gloss: "shadow",     acc: H}
-  - {val: "pil",   ipa: "pil",   gloss: "grey",       acc: H}
-  - {val: "saṙl",  ipa: "saɚl",  gloss: "snow",       acc: H}
+  - {val: "ed", ipa: "ed", gloss: "black", acc: H}
+  - {val: "aon", ipa: "wn", gloss: "hand", acc: H}
+  - {val: "ailhaotnůṙ", ipa: "yl;hWt;nṘ",
+     gloss: "essense-world-family", acc: HLL}
+  - {val: "pit", ipa: "pit", gloss: "shadow", acc: H}
+  - {val: "pil", ipa: "pil", gloss: "grey", acc: H}
+  - {val: "saṙl", ipa: "saɚl", gloss: "snow", acc: H}
 RootNoun/A:
-  - {val: "ika",   ipa: "i;ka",   gloss: "couple",     acc: HL}
-  - {val: "ůṙf",   ipa: "ɵɚɸ",   gloss: "adolescent", acc: H}
-  - {val: "paṙv",  ipa: "paɚv",  gloss: "tree",       acc: H}
-  - {val: "is",    ipa: "is",     gloss: "spirit",     acc: H}
+  - {val: "ika", ipa: "i;ka", gloss: "couple", acc: HL}
+  - {val: "ůṙf", ipa: "ɵɚɸ", gloss: "adolescent", acc: H}
+  - {val: "paṙv", ipa: "paɚv", gloss: "tree", acc: H}
+  - {val: "is", ipa: "is", gloss: "spirit", acc: H}
 RootNoun/p:
-  - {val: "rosp",  ipa: "ʀosp",  gloss: "friend",     acc: H}
+  - {val: "rosp", ipa: "ʀosp", gloss: "friend", acc: H}
   - {val: "bad", ipa: "bad", gloss: "father", acc: H}
 RootNoun/name:
   - {val: "dana", ipa: "da;na", gloss: "mom", acc: H}
   - {val: "bada", ipa: "ba;da", gloss: "dad", acc: H}
 RootNoun/D:
-  - {val: "ala",   ipa: "a;la",   gloss: "peace",      acc: HL}
-  - {val: "baske", ipa: "ba;ske", gloss: "word",       acc: H}
-  - {val: "ailis", ipa: "yl;is",  gloss: "essense-spirit", acc: HL}
-  - {val: "ruttaṙ", ipa: "ʀut;taɚ", gloss: "number",   acc: HL}
+  - {val: "ala", ipa: "a;la", gloss: "peace", acc: HL}
+  - {val: "baske", ipa: "ba;ske", gloss: "word", acc: H}
+  - {val: "ailis", ipa: "yl;is", gloss: "essense-spirit", acc: HL}
+  - {val: "ruttaṙ", ipa: "ʀut;taɚ", gloss: "number", acc: HL}
 
-#--- Verbs ---#
+# --- Verbs --- #
 # One argument: intransitive verb
 Verb|:
   - val: "{iVerb!0 1 2 3 4}{Verb/Agreements/A<0>}"
@@ -605,7 +612,7 @@ Verb|:
 # Two arguments: transitive verb
 Verb||:
   - val: "{Verb/AP}{Verb/Agreements/A<0>}{Verb/Agreements/P<1>}"
-# No arguments: 
+# No arguments:
 Verb:
   # PSV Verb(At)
   - val: "{Verb/Voice!1}{VerbStem|t!0}"
@@ -770,85 +777,88 @@ Verb/Voice:
   - {val: "sas{WB}", ipa: "sas", gloss: "RCP", acc: "H"}
 VerbalRoot/Ai:
   - val: "{VerbalRoot}"
-  - {val: "pisk",    ipa: "pisk",   gloss: "swim",      acc: H}
-  - {val: "sikka",   ipa: "sikːa",  gloss: "pray",      acc: H}
-  - {val: "sam",     ipa: "sam",    gloss: "look",      acc: H}
-  - {val: "skomma",  ipa: "skomːa", gloss: "think",     acc: H}
-  - {val: "stem",    ipa: "stem",   gloss: "work",      acc: H}
+  - {val: "pisk", ipa: "pisk", gloss: "swim", acc: H}
+  - {val: "sikka", ipa: "sikːa", gloss: "pray", acc: H}
+  - {val: "sam", ipa: "sam", gloss: "look", acc: H}
+  - {val: "skomma", ipa: "skomːa", gloss: "think", acc: H}
+  - {val: "stem", ipa: "stem", gloss: "work", acc: H}
 VerbalRoot/At:
   - val: "{VerbalRoot}"
   - {val: "{NominalRoot}{.}ta", ipa: "ta", gloss: "COP", acc: H}
-  - {val: "petla",   ipa: "pet;la",  gloss: "grasp",     acc: H}
-  - {val: "poṙdda",  ipa: "poɚdːa", gloss: "grasp",     acc: H}
-  - {val: "kog",     ipa: "kog",    gloss: "push",      acc: H}
-  - {val: "koṙ",     ipa: "koɚ",    gloss: "govern",    acc: H}
-  - {val: "tůta",    ipa: "tɵ;ta",   gloss: "touch",     acc: H}
-  - {val: "tilla",   ipa: "tilːa",  gloss: "speak",     acc: H}
-  - {val: "tozza",   ipa: "tozːa",  gloss: "love",      acc: H}
-  - {val: "toṙs",    ipa: "toɚs",   gloss: "shout",     acc: H}
-  - {val: "čessa",   ipa: "tʃesːa", gloss: "shout",     acc: H}
-  - {val: "sun",     ipa: "sun",    gloss: "have",      acc: H}
-  - {val: "saosa",   ipa: "saʊ;sa",  gloss: "count",     acc: H}
-  - {val: "slanna",  ipa: "slanːa", gloss: "sing",      acc: H}
-  - {val: "fos",     ipa: "ɸos",    gloss: "help",      acc: H}
-  - {val: "fuskba",  ipa: "ɸusk;ba", gloss: "write",     acc: H}
-  - {val: "vůmma",   ipa: "βɵmːa",  gloss: "create",    acc: H}
-  - {val: "nassa",   ipa: "nasːa",  gloss: "play",      acc: H}
-  - {val: "lusk",    ipa: "lusk",   gloss: "blow",      acc: H}
-  - {val: "hisppa",  ipa: "hispːa", gloss: "find",      acc: H}
-  - {val: "han",     ipa: "han",    gloss: "speak",     acc: H}
+  - {val: "petla", ipa: "pet;la", gloss: "grasp", acc: H}
+  - {val: "poṙdda", ipa: "poɚdːa", gloss: "grasp", acc: H}
+  - {val: "kog", ipa: "kog", gloss: "push", acc: H}
+  - {val: "koṙ", ipa: "koɚ", gloss: "govern", acc: H}
+  - {val: "tůta", ipa: "tɵ;ta", gloss: "touch", acc: H}
+  - {val: "tilla", ipa: "tilːa", gloss: "speak", acc: H}
+  - {val: "tozza", ipa: "tozːa", gloss: "love", acc: H}
+  - {val: "toṙs", ipa: "toɚs", gloss: "shout", acc: H}
+  - {val: "čessa", ipa: "tʃesːa", gloss: "shout", acc: H}
+  - {val: "sun", ipa: "sun", gloss: "have", acc: H}
+  - {val: "saosa", ipa: "saʊ;sa", gloss: "count", acc: H}
+  - {val: "slanna", ipa: "slanːa", gloss: "sing", acc: H}
+  - {val: "fos", ipa: "ɸos", gloss: "help", acc: H}
+  - {val: "fuskba", ipa: "ɸusk;ba", gloss: "write", acc: H}
+  - {val: "vůmma", ipa: "βɵmːa", gloss: "create", acc: H}
+  - {val: "nassa", ipa: "nasːa", gloss: "play", acc: H}
+  - {val: "lusk", ipa: "lusk", gloss: "blow", acc: H}
+  - {val: "hisppa", ipa: "hispːa", gloss: "find", acc: H}
+  - {val: "han", ipa: "han", gloss: "speak", acc: H}
 VerbalRoot/Pi:
   - val: "{VerbalRoot}"
-  - {val: "čud",     ipa: "tʃud",   gloss: "shine",     acc: H}
-  - {val: "čuča",    ipa: "tʃu;tʃa", gloss: "sneeze",    acc: H}
-  - {val: "jakka",   ipa: "dʒakːa", gloss: "fall",      acc: H}
+  - {val: "čud", ipa: "tʃud", gloss: "shine", acc: H}
+  - {val: "čuča", ipa: "tʃu;tʃa", gloss: "sneeze", acc: H}
+  - {val: "jakka", ipa: "dʒakːa", gloss: "fall", acc: H}
   - {val: "skoṙffa", ipa: "skoɚɸːa", gloss: "overdo_farewell", acc: H}
-  - {val: "fama",    ipa: "ɸama",   gloss: "sleep",     acc: H}
+  - {val: "fama", ipa: "ɸama", gloss: "sleep", acc: H}
 VerbalRoot/Pt:
   - val: "{VerbalRoot}"
-  - {val: "pitta",   ipa: "pitːa",  gloss: "feel_pain", acc: H}
-  - {val: "gůl",     ipa: "gɵl",    gloss: "mark",      acc: H}
-  - {val: "čunna",   ipa: "tʃunːa", gloss: "birth",     acc: H}
-  - {val: "sůgga",   ipa: "sɵgːa",  gloss: "be_sick",   acc: H}
-  - {val: "saiga",   ipa: "saɪ;ga",  gloss: "wrap",      acc: H}
-  - {val: "zaim",    ipa: "zaɪm",   gloss: "turn",      acc: H}
-  - {val: "vosta",   ipa: "βo;sta",  gloss: "lose",      acc: H}
-  - {val: "volla",   ipa: "βolːa",  gloss: "change",    acc: H}
-  - {val: "lůtta",   ipa: "lɵtːa",  gloss: "remove",    acc: H}
+  - {val: "pitta", ipa: "pitːa", gloss: "feel_pain", acc: H}
+  - {val: "gůl", ipa: "gɵl", gloss: "mark", acc: H}
+  - {val: "čunna", ipa: "tʃunːa", gloss: "birth", acc: H}
+  - {val: "sůgga", ipa: "sɵgːa", gloss: "be_sick", acc: H}
+  - {val: "saiga", ipa: "saɪ;ga", gloss: "wrap", acc: H}
+  - {val: "zaim", ipa: "zaɪm", gloss: "turn", acc: H}
+  - {val: "vosta", ipa: "βo;sta", gloss: "lose", acc: H}
+  - {val: "volla", ipa: "βolːa", gloss: "change", acc: H}
+  - {val: "lůtta", ipa: "lɵtːa", gloss: "remove", acc: H}
 VerbalRoot/2:
   - val: "{VerbalRoot}"
-  - {val: "ketta",   ipa: "ketːa",  gloss: "harm",      acc: H}
-  - {val: "gedda",   ipa: "gedːa",  gloss: "hit",       acc: H}
-  - {val: "vůṙla",   ipa: "βɵɚ;la",  gloss: "impact",    acc: H}
-  - {val: "nak",     ipa: "nak",    gloss: "intersect", acc: H}
-  - {val: "nomma",   ipa: "nomːa",  gloss: "want",      acc: H}
-  - {val: "latta",   ipa: "latːa",  gloss: "cut",       acc: H}
+  - {val: "ketta", ipa: "ketːa", gloss: "harm", acc: H}
+  - {val: "gedda", ipa: "gedːa", gloss: "hit", acc: H}
+  - {val: "vůṙla", ipa: "βɵɚ;la", gloss: "impact", acc: H}
+  - {val: "nak", ipa: "nak", gloss: "intersect", acc: H}
+  - {val: "nomma", ipa: "nomːa", gloss: "want", acc: H}
+  - {val: "latta", ipa: "latːa", gloss: "cut", acc: H}
 VerbalRoot/Gi:
   - val: "{VerbalRoot}"
-  - {val: "kaotta",  ipa: "kaʊtːa", gloss: "travel",    acc: H}
-  - {val: "jot",     ipa: "dʒot",   gloss: "run",       acc: H}
-  - {val: "span",    ipa: "span",   gloss: "walk",      acc: H}
-  - {val: "zamma",   ipa: "zamːa",  gloss: "come",      acc: H}
-  - {val: "hasta",   ipa: "ha;sta",  gloss: "go",        acc: H}
+  - {val: "kaotta", ipa: "kaʊtːa", gloss: "travel", acc: H}
+  - {val: "jot", ipa: "dʒot", gloss: "run", acc: H}
+  - {val: "span", ipa: "span", gloss: "walk", acc: H}
+  - {val: "zamma", ipa: "zamːa", gloss: "come", acc: H}
+  - {val: "hasta", ipa: "ha;sta", gloss: "go", acc: H}
 VerbalRoot/Gt:
   - val: "{VerbalRoot}"
-  - {val: "gůt",     ipa: "gɵt",    gloss: "give",      acc: H}
-  - {val: "nep",     ipa: "nep",    gloss: "lend",      acc: H}
+  - {val: "gůt", ipa: "gɵt", gloss: "give", acc: H}
+  - {val: "nep", ipa: "nep", gloss: "lend", acc: H}
 # VerbalRoot/A:
-  # - val: "{VerbalRoot}"
+#   - val: "{VerbalRoot}"
 # VerbalRoot/P:
-  # - val: "{VerbalRoot}"
+#   - val: "{VerbalRoot}"
 # VerbalRoot/G:
-  # - val: "{VerbalRoot}"
+#   - val: "{VerbalRoot}"
 VerbalRoot:
-  - {val: "{Onset}{HiWVowel}{Coda};",                      gloss: "verb", acc: H, freq: 20}
-  - {val: "{Onset}{HiWVowel}{GemCons}a",         ipa: "a", gloss: "verb", acc: H, freq: 10}
-  - {val: "{Onset}{HiSVowel}{..}{Onset}a",       ipa: "a", gloss: "verb", acc: H, freq: 6}
-  - {val: "{Onset}{HiWVowel}{Coda}{..}{Onset}a", ipa: "a", gloss: "verb", acc: H, freq: 1}
+  - {val: "{Onset}{HiWVowel}{Coda};", gloss: "verb", acc: H, freq: 20}
+  - {val: "{Onset}{HiWVowel}{GemCons}a", ipa: "a", gloss: "verb",
+     acc: H, freq: 10}
+  - {val: "{Onset}{HiSVowel}{..}{Onset}a", ipa: "a", gloss: "verb",
+     acc: H, freq: 6}
+  - {val: "{Onset}{HiWVowel}{Coda}{..}{Onset}a", ipa: "a", gloss: "verb",
+     acc: H, freq: 1}
 
 # IPA orthographic quotes: ⟨⟩
 
-#--- Phonology ---#
+# --- Phonology --- #
 Vowel:
   # - val: "{Vowel:5 17 16 26 10 19 7 6}"
   - val: "{Vowel.Schwa}"
@@ -876,14 +886,14 @@ Vowel2:
   - {val: "oṙ", ipa: "oɚ"}
   - {val: "aṙ", ipa: "aɚ"}
   # Weak vowels:
-  - {val: "I", ipa: "I"} # i u
-  - {val: "U", ipa: "U"} # i u
-  - {val: "E", ipa: "E"} # e o
-  - {val: "O", ipa: "O"} # e o
-  - {val: "Y", ipa: "Y"} # ai ao
-  - {val: "W", ipa: "W"} # ai ao
-  - {val: "R", ipa: "R"} # ůṙ oṙ
-  - {val: "Ṙ", ipa: "Ṙ"} # ůṙ oṙ
+  - {val: "I", ipa: "I"}  # i u
+  - {val: "U", ipa: "U"}  # i u
+  - {val: "E", ipa: "E"}  # e o
+  - {val: "O", ipa: "O"}  # e o
+  - {val: "Y", ipa: "Y"}  # ai ao
+  - {val: "W", ipa: "W"}  # ai ao
+  - {val: "R", ipa: "R"}  # ůṙ oṙ
+  - {val: "Ṙ", ipa: "Ṙ"}  # ůṙ oṙ
 HiSVowel:
   - val: "{Vowel2:10 9 6 6 .5 1 3 7 3 1 6 0 0 0 0 0 0 0 0}"
     acc: H
@@ -902,7 +912,8 @@ test:
   - val: "{Onset}{HiWVowel}{Coda}{..}{Onset}{LoSVowel}"
   - val: "{Onset}{HiSVowel}{..}{Onset}{LoWVowel}{Coda}"
   - val: "{Onset}{HiSVowel}{..}{Onset}{LoSVowel}"
-  - val: "{Onset}{HiSVowel}{..}{Onset}{LoWVowel}{Coda}{..}{Onset}{LoWVowel}{Coda}"
+  - val: "{Onset}{HiSVowel}{..}{Onset}{LoWVowel}{Coda}{..}{Onset}{LoWVowel}\
+{Coda}"
   - val: "{Onset}{HiSVowel}{..}{Onset}{LoSVowel}{..}{Onset}{LoSVowel}"
   - val: "{Onset}{HiSVowel}{..}{LoWVowel}{Coda}"
   - val: "{Onset}{HiSVowel}{..}{LoSVowel}"
@@ -954,15 +965,15 @@ Consonant:
   - {val: "h", ipa: "h"}
   - {val: "r", ipa: "ʀ"}
 Onset:
-                    # p b k  g t  d s  z f v č j n m l  h r
-  - val:  "{Consonant:3 3 12 4 13 4 11 5 7 6 5 3 9 4 12 7 7}"
+  #                  p b k  g t  d s  z f v č j n m l  h r
+  - val: "{Consonant:3 3 12 4 13 4 11 5 7 6 5 3 9 4 12 7 7}"
     freq: 115
   - val: "s{Consonant:4 0 4  0 4  0 0  0 0 0 0 0 1 1 1  0 0}"
     ipa: "s"
     freq: 15
 Coda:
-                    # p b k g t d s z f v č j n m l  h r
-  - val:  "{Consonant:2 2 4 1 8 4 5 1 5 2 0 0 7 4 11 0 0}"
+  #                  p b k g t d s z f v č j n m l  h r
+  - val: "{Consonant:2 2 4 1 8 4 5 1 5 2 0 0 7 4 11 0 0}"
     freq: 56
   - val: "s{Consonant:1 0 2 0 1 0 0 0 0 0 0 0 0 0 0  0 0}"
     ipa: "s"

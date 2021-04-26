@@ -1,3 +1,4 @@
+---
 # Number generation grammar
 
 replaceIPA:
@@ -304,7 +305,8 @@ dash:
     ipa: "-"
 
 internationalPhoneNumber:
-  - val: "{internationalPhoneNumberPrefix}{onesZ} {onesZ} {onesZ},{space}{onesZ} {onesZ} {onesZ},{space}{onesZ} {onesZ} {onesZ} {onesZ}"
+  - val: "{internationalPhoneNumberPrefix}{onesZ} {onesZ} {onesZ},\
+{space}{onesZ} {onesZ} {onesZ},{space}{onesZ} {onesZ} {onesZ} {onesZ}"
 
 internationalPhoneNumberPrefix:
   - val: "plus one, "

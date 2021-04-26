@@ -1,15 +1,16 @@
+---
 channels:
   val: "Reformed Orthography"
   ipa: "IPA"
 
   org: "Orginal Orthography"
   orgipa: "Original IPA"
-  
+
   zhizlik: "Žirik Tan IPA"
 
   path: "Path"
   freq: "Frequency"
-  
+
   dhab: "Ðab Tan"
   dhabipa: "ÐT IPA"
 
@@ -50,7 +51,7 @@ replace:
     - assign: "{val}"
     - - m: ';'
         r: ""
-      # Fundamental sound changes: consonants
+        # Fundamental sound changes: consonants
     - - m: 'x'
         r: 'h'
       - m: 'c'
@@ -59,7 +60,7 @@ replace:
         r: 'þ'
       - m: 'j'
         r: 'i'
-      # Extra consonant stage to handle chains like x > h | l > x
+        # Extra consonant stage to handle chains like x > h | l > x
     - - m: 'l'
         r: 'x'
       - m: 'r'
@@ -68,7 +69,7 @@ replace:
         r: 'x'
       - m: 'ž'
         r: 'j'
-      # Fundamental sound changes: vowels
+        # Fundamental sound changes: vowels
     - - m: 'y'
         r: 'i'
       - m: 'ë'
@@ -83,34 +84,34 @@ replace:
         r: 'a'
       - m: 'ê'
         r: 'w'
-      # nasal+plosive smoothing
+        # nasal+plosive smoothing
     - - m: 'mt'
         r: 'nt'
       - m: 'md'
         r: 'd'
     - - m: '([aeiouw]+[^aeiouw ]+[aeiouw]+)[nm]\b'
         r: '\1'
-      # Fundamental sound changes: plosive-nasal allophony
+        # Fundamental sound changes: plosive-nasal allophony
     - - m: 'n'
         r: 'd'
       - m: 'm'
         r: 'b'
-      # No gemination in Ðab Tan
+        # No gemination in Ðab Tan
     - - m: '(.)\1'
         r: '\1'
-      # Voiceless fricatives turn nasals into voiceless stops
-      # FN > N[-voice] > [+stop]
+        # Voiceless fricatives turn nasals into voiceless stops
+        # FN > N[-voice] > [+stop]
     - - m: '[fxþsh]d'
         r: 't'
       - m: '[fxþsh]b'
         r: 'p'
       - m: '[fxþsh]g'
         r: 'k'
-      # Epenthesis between voiced fricatives and nasals.
-      # > ə / V_N
+        # Epenthesis between voiced fricatives and nasals.
+        # > ə / V_N
     - - m: '([vjðz])([db])'
         r: '\1w\2'
-      # b > m / V_V
+        # b > m / V_V
     - - m: '([aeiouw])b([aeiouw])'
         r: '\1m\2'
       - m: '([aeiouw])d([aeiouwþð])'
@@ -123,7 +124,7 @@ replace:
     - assign: "{org}"
     - - m: ';'
         r: ""
-      # Fundamental sound changes: consonants
+        # Fundamental sound changes: consonants
     - - m: 'x'
         r: 'h'
       - m: 'c'
@@ -132,7 +133,7 @@ replace:
         r: 'þ'
       - m: 'j'
         r: 'i'
-      # Extra consonant stage to handle chains like x > h | l > x
+        # Extra consonant stage to handle chains like x > h | l > x
     - - m: 'sl'
         r: 'x'
       - m: 'zl'
@@ -141,7 +142,7 @@ replace:
         r: 'x'
       - m: 'zh'
         r: 'j'
-      # Fundamental sound changes: vowels
+        # Fundamental sound changes: vowels
     - - m: 'y'
         r: 'i'
       - m: 'el'
@@ -156,34 +157,34 @@ replace:
         r: 'a'
       - m: 'eh'
         r: 'w'
-      # nasal+plosive smoothing
+        # nasal+plosive smoothing
     - - m: 'mt'
         r: 'nt'
       - m: 'md'
         r: 'd'
     - - m: '([aeiouw]+[^aeiouw ]+[aeiouw]+)[nm]\b'
         r: '\1'
-      # Fundamental sound changes: plosive-nasal allophony
+        # Fundamental sound changes: plosive-nasal allophony
     - - m: 'n'
         r: 'd'
       - m: 'm'
         r: 'b'
-      # No gemination in Ðab Tan
+        # No gemination in Ðab Tan
     - - m: '(.)\1'
         r: '\1'
-      # Voiceless fricatives turn nasals into voiceless stops
-      # FN > N[-voice] > [+stop]
+        # Voiceless fricatives turn nasals into voiceless stops
+        # FN > N[-voice] > [+stop]
     - - m: '[fxþsh]d'
         r: 't'
       - m: '[fxþsh]b'
         r: 'p'
       - m: '[fxþsh]g'
         r: 'k'
-      # Epenthesis between voiced fricatives and nasals.
-      # > ə / V_N
+        # Epenthesis between voiced fricatives and nasals.
+        # > ə / V_N
       - m: '([vjðz])([db])'
         r: '\1w\2'
-      # b > m / V_V
+        # b > m / V_V
     - - m: '([aeiouw])b([aeiouw])'
         r: '\1m\2'
       - m: '([aeiouw])d([aeiouwþð])'
@@ -192,13 +193,13 @@ replace:
         r: '\1ŋ\2'
     - - m: '(.)\1'
         r: '\1'
-        
+
   dhabipa:
     - assign: "{val}"
-      # Syllabification can be reconstructed later
+    # Syllabification can be reconstructed later
     - - m: ';'
         r: ""
-      # fundamental sound changes: consonants
+        # fundamental sound changes: consonants
     - - m: 'x'
         r: 'h'
       - m: 'c'
@@ -215,7 +216,7 @@ replace:
         r: 'θ'
       - m: 'j'
         r: 'i'
-      # fundamental sound changes: vowels
+        # fundamental sound changes: vowels
     - - m: 'y'
         r: 'i'
       - m: 'ë'
@@ -230,41 +231,41 @@ replace:
         r: 'a'
       - m: 'ê'
         r: 'ə'
-      # nasal+plosive smoothing
+        # nasal+plosive smoothing
     - - m: 'mt'
         r: 'nt'
       - m: 'md'
         r: 'd'
     - - m: '([aeiouə]+[^aeiouə ;]+[aeiouə]+)[nm]\b'
         r: '\1'
-      # Fundamental sound changes: plosive-nasal allophony
+        # Fundamental sound changes: plosive-nasal allophony
     - - m: 'n'
         r: 'd'
       - m: 'm'
         r: 'b'
-      # i is non-syllabic when it immediately precedes another vowel
+        # i is non-syllabic when it immediately precedes another vowel
     - - m: 'ii'
         r: 'i'
       - m: 'i;i'
         r: 'i'
       - m: 'i([eəaou])'
         r: 'i̯\1'
-      # No gemination in Ðab Tan
+        # No gemination in Ðab Tan
     - - m: '(.)\1'
         r: '\1'
-      # Voiceless fricatives turn nasals into voiceless stops
-      # FN > N[-voice] > [+stop]
+        # Voiceless fricatives turn nasals into voiceless stops
+        # FN > N[-voice] > [+stop]
     - - m: '[fʃθsh]d'
         r: 't'
       - m: '[fʃθsh]b'
         r: 'p'
       - m: '[fʃθsh]g'
         r: 'k'
-      # Epenthesis between voiced fricatives and nasals.
-      # > ə / V_N
+        # Epenthesis between voiced fricatives and nasals.
+        # > ə / V_N
       - m: '([vʒðz])([db])'
         r: '\1ə\2'
-      # b > m / V_V
+        # b > m / V_V
     - - m: '([aeiouə])b([aeiouə])'
         r: '\1m\2'
       - m: '([aeiouə])d([aeiouəθð])'
@@ -273,18 +274,19 @@ replace:
         r: '\1ŋ\2'
     - - m: '(.)\1'
         r: '\1'
-    
-      # VC.V → V.CV
-    # - - m: '([pbkgtdszfvnmʃʒθðh]);([ieəaou])'
-        # r: ';\1\2'
-    
+
+        # VC.V → V.CV
+# - - m: '([pbkgtdszfvnmʃʒθðh]);([ieəaou])'
+#     r: ';\1\2'
+
 
 test:
-  #- val: "{base|ţna|θna}{.}{base|nön|nøn}{.}{base|fê|feh}{.}{base|dec xen|det\u0361s xen}"
+  # - val: "{base|ţna|θna}{.}{base|nön|nøn}{.}{base|fê|feh}{.}
+  # {base|dec xen|det\u0361s xen}"
   - val: "{base|xyt xanöndâ|xyt xænøndɑ} {base|xyt xanöndâ}"
 
-#--- Separator ---#
-.:  [{val: ";", org: ";", ipa: ";"}]
+# --- Separator --- #
+.: [{val: ";", org: ";", ipa: ";"}]
 
 base||:
   - val: "<0>"
@@ -292,10 +294,11 @@ base||:
     org: "<replace(#0|l|sl|ê|eh|â|ah|ü|ul|û|uh|ö|ol|ë|el|ţ|th|š|sh|ž|zh|r|zl)>"
 base|:
   - val: "<0>"
-    ipa: "<replace(#0|a|æ|ë|œ|ö|ø|ü|ʊ|û|ʌ|â|ɑ|ê|ɛ|ţ|θ|š|\u0283|ž|\u0292|l|\u0292|r|\u062e|g|\u0261|c|t\u0361s)>"
+    ipa: "<replace(#0|a|æ|ë|œ|ö|ø|ü|ʊ|û|ʌ|â|ɑ|ê|ɛ|ţ|θ|š|\u0283|ž|\u0292|l|\
+\u0292|r|\u062e|g|\u0261|c|t\u0361s)>"
     org: "<replace(#0|l|sl|ê|eh|â|ah|ü|ul|û|uh|ö|ol|ë|el|ţ|th|š|sh|ž|zh|r|zl)>"
 
-#--- Words ---#
+# --- Words --- #
 Root:
   - val: "{Root/CVs|0}{Cons/Start}{Vowel/Root}{Cons/End}"
 Root/CVs|:
@@ -325,7 +328,7 @@ Suffix/s:
 Word:
   - val: "{Root}{Suffix/s}"
 
-#--- Phonology ---#
+# --- Phonology --- #
 # Vowels:
 Vowel/Root:
   - {val: "a", org: "a", ipa: "æ", freq: 245}
@@ -365,25 +368,25 @@ Cons/O:
   - {val: "x", org: "x", ipa: "x", freq: 53}
   - {val: "j", org: "j", ipa: "j", freq: 71}
 Cons/Cluster:
-  - {val: "{Cons/F!0}{Cons/N!0}", freq: 15} #fm
-  - {val: "{Cons/F!0}{Cons/N!1}", freq: 13} #fn
-  - {val: "{Cons/F!1}{Cons/N!0}", freq: 20} #vm
-  - {val: "{Cons/F!1}{Cons/N!1}", freq: 9}  #vn
-  - {val: "{Cons/F!2}{Cons/N!1}", freq: 30} #sn
-  - {val: "{Cons/F!3}{Cons/N!1}", freq: 16} #zn
-  - {val: "{Cons/F!4}{Cons/N!1}", freq: 23} #thn
-  - {val: "{Cons/F!5}{Cons/N!1}", freq: 7}  #šn
-  - {val: "{Cons/F!6}{Cons/N!1}", freq: 6}  #žn
-  - {val: "{Cons/F!7}{Cons/N!1}", freq: 6}  #ln
-  - {val: "{Cons/F!8}{Cons/N!1}", freq: 11} #rn
-  - {val: "{Cons/F!4}{Cons/N!0}", freq: 1}  #thm
-  - {val: "{Cons/F!5}{Cons/N!0}", freq: 1}  #šm
-  - {val: "{Cons/F!6}{Cons/N!0}", freq: 1}  #žm
-  - {val: "{Cons/F!7}{Cons/N!0}", freq: .1}  #lm
-  - {val: "{Cons/F!8}{Cons/N!0}", freq: .1}  #rm
-  
-  - {val: "{Cons/O!0}{Cons/N!0}", freq: .01} #xn
-  - {val: "{Cons/O!0}{Cons/N!1}", freq: .01} #xm
+  - {val: "{Cons/F!0}{Cons/N!0}", freq: 15}  # fm
+  - {val: "{Cons/F!0}{Cons/N!1}", freq: 13}  # fn
+  - {val: "{Cons/F!1}{Cons/N!0}", freq: 20}  # vm
+  - {val: "{Cons/F!1}{Cons/N!1}", freq: 9}   # vn
+  - {val: "{Cons/F!2}{Cons/N!1}", freq: 30}  # sn
+  - {val: "{Cons/F!3}{Cons/N!1}", freq: 16}  # zn
+  - {val: "{Cons/F!4}{Cons/N!1}", freq: 23}  # thn
+  - {val: "{Cons/F!5}{Cons/N!1}", freq: 7}   # šn
+  - {val: "{Cons/F!6}{Cons/N!1}", freq: 6}   # žn
+  - {val: "{Cons/F!7}{Cons/N!1}", freq: 6}   # ln
+  - {val: "{Cons/F!8}{Cons/N!1}", freq: 11}  # rn
+  - {val: "{Cons/F!4}{Cons/N!0}", freq: 1}   # thm
+  - {val: "{Cons/F!5}{Cons/N!0}", freq: 1}   # šm
+  - {val: "{Cons/F!6}{Cons/N!0}", freq: 1}   # žm
+  - {val: "{Cons/F!7}{Cons/N!0}", freq: .1}  # lm
+  - {val: "{Cons/F!8}{Cons/N!0}", freq: .1}  # rm
+
+  - {val: "{Cons/O!0}{Cons/N!0}", freq: .01}  # xn
+  - {val: "{Cons/O!0}{Cons/N!1}", freq: .01}  # xm
 Cons/Start:
   - val: "{Cons/N}"
     freq: 518
@@ -402,15 +405,16 @@ Cons/Suffix:
 Cons/End:
   - val: "{Cons/Start!0 3}"
 
-#--- Unlikely but possible words ---#
+# --- Unlikely but possible words --- #
 
 UnlikelyRoot:
-  - val: "{UnlikelyRoot/CVs|0}{UnlikelyCons/Start}{UnlikelyVowel/Root}{UnlikelyCons/End}"
+  - val: "{UnlikelyRoot/CVs|0}{UnlikelyCons/Start}{UnlikelyVowel/Root}\
+{UnlikelyCons/End}"
 UnlikelyRoot/s|:
   # - val: "{UnlikelyRoot}"
-    # freq: "<=(#0|0|0|/(*(#d|4)|^(#d|2)))>"
+  #   freq: "<=(#0|0|0|/(*(#d|4)|^(#d|2)))>"
   # - val: "{UnlikelyRoot}{.}{UnlikelyRoot/s|1}"
-    # freq: "</(*(#d|4)|^(#d|2))>"
+  #   freq: "</(*(#d|4)|^(#d|2))>"
   - val: "{UnlikelyRoot}"
     freq: "<math(*|/|*|#d|3|^|#d|1.8|+|#0|1)>"
   - val: "{UnlikelyRoot}{.}{UnlikelyRoot/s|1}"
@@ -420,7 +424,8 @@ UnlikelyRoot/CVs|:
     freq: "<gt(#0|0|1|0)>"
   - val: "{UnlikelyCons/Start}{UnlikelyVowel/Root}{.}"
     freq: "3"
-  - val: "{UnlikelyRoot/CVs|<+(1|#0)>}{UnlikelyCons/Start}{UnlikelyVowel/Root}{.}"
+  - val: "{UnlikelyRoot/CVs|<+(1|#0)>}{UnlikelyCons/Start}{UnlikelyVowel/Root}\
+{.}"
     freq: "<math(/|*|#0|12|^|2|#0)>"
 
 UnlikelySuffix:
@@ -430,16 +435,16 @@ UnlikelySuffix:
   - val: "{UnlikelyCons/Suffix}{UnlikelyVowel/Suffix}{UnlikelyCons/End}"
 UnlikelySuffix/s:
   - val: ""
-  # - val: "{.}{UnlikelySuffix}"
-    # freq: 2
-  # - val: "{UnlikelySuffix/s}{.}{UnlikelySuffix}"
+# - val: "{.}{UnlikelySuffix}"
+#   freq: 2
+# - val: "{UnlikelySuffix/s}{.}{UnlikelySuffix}"
 
 UnlikelyWord:
   - val: "{UnlikelyRoot/s|0}{UnlikelySuffix/s}"
 
-#--- Phonology ---#
+# --- Phonology --- #
 # Vowels:
-UnlikelyVowel/Root: # f = 100 000 * 1/o(f)
+UnlikelyVowel/Root:  # f = 100 000 * 1/o(f)
   - {val: "a", org: "a", ipa: "æ", freq: 408}
   - {val: "e", org: "e", ipa: "e", freq: 474}
   - {val: "i", org: "i", ipa: "i", freq: 503}
@@ -448,15 +453,15 @@ UnlikelyVowel/Root: # f = 100 000 * 1/o(f)
   - {val: "ö", org: "ol", ipa: "ø", freq: 658}
   - {val: "ü", org: "ul", ipa: "ʊ", freq: 1282}
   - {val: "û", org: "uh", ipa: "ʌ", freq: 1176}
-UnlikelyVowel/Suffix: # f = 10 000 * 1/o(f)
+UnlikelyVowel/Suffix:  # f = 10 000 * 1/o(f)
   - {val: "o", org: "o", ipa: "o", freq: 294}
   - {val: "u", org: "u", ipa: "u", freq: 263}
   - {val: "â", org: "ah", ipa: "ɑ", freq: 476}
   - {val: "ê", org: "eh", ipa: "ɛ", freq: 417}
-UnlikelyCons/N: # f = 10 000 * 1/o(f)
+UnlikelyCons/N:  # f = 10 000 * 1/o(f)
   - {val: "m", org: "m", ipa: "m", freq: 43}
   - {val: "n", org: "n", ipa: "n", freq: 35}
-UnlikelyCons/F: # f = 100 000 * 1/o(f)
+UnlikelyCons/F:  # f = 100 000 * 1/o(f)
   - {val: "f", org: "f", ipa: "f", freq: 192}
   - {val: "v", org: "v", ipa: "v", freq: 233}
   - {val: "s", org: "s", ipa: "s", freq: 145}
@@ -466,38 +471,38 @@ UnlikelyCons/F: # f = 100 000 * 1/o(f)
   - {val: "ž", org: "zh", ipa: "\u0292", freq: 208}
   - {val: "l", org: "sl", ipa: "\u026c", freq: 303}
   - {val: "r", org: "zl", ipa: "\u026e", freq: 370}
-UnlikelyCons/V: # f = 10 000 * 1/o(f)
+UnlikelyCons/V:  # f = 10 000 * 1/o(f)
   - {val: "d", org: "d", ipa: "d", freq: 104}
   - {val: "g", org: "g", ipa: "\u0261", freq: 154}
-UnlikelyCons/D: # f = 10 000 * 1/o(f)
+UnlikelyCons/D:  # f = 10 000 * 1/o(f)
   - {val: "c", org: "c", ipa: "t\u0361s", freq: 70}
   - {val: "t", org: "t", ipa: "t", freq: 39}
   - {val: "k", org: "k", ipa: "k", freq: 47}
-UnlikelyCons/O: # f = 10 000 * 1/o(f)
+UnlikelyCons/O:  # f = 10 000 * 1/o(f)
   - {val: "x", org: "x", ipa: "x", freq: 189}
   - {val: "j", org: "j", ipa: "j", freq: 141}
-UnlikelyCons/Cluster: # f = 1 000 * 1/o(f)
-  - {val: "{UnlikelyCons/F!0}{UnlikelyCons/N!0}", freq: 67} #fm
-  - {val: "{UnlikelyCons/F!0}{UnlikelyCons/N!1}", freq: 77} #fn
-  - {val: "{UnlikelyCons/F!1}{UnlikelyCons/N!0}", freq: 50} #vm
-  - {val: "{UnlikelyCons/F!1}{UnlikelyCons/N!1}", freq: 111}  #vn
-  - {val: "{UnlikelyCons/F!2}{UnlikelyCons/N!1}", freq: 33} #sn
-  - {val: "{UnlikelyCons/F!3}{UnlikelyCons/N!1}", freq: 63} #zn
-  - {val: "{UnlikelyCons/F!4}{UnlikelyCons/N!1}", freq: 43} #thn
-  - {val: "{UnlikelyCons/F!5}{UnlikelyCons/N!1}", freq: 143}  #šn
-  - {val: "{UnlikelyCons/F!6}{UnlikelyCons/N!1}", freq: 167}  #žn
-  - {val: "{UnlikelyCons/F!7}{UnlikelyCons/N!1}", freq: 167}  #ln
-  - {val: "{UnlikelyCons/F!8}{UnlikelyCons/N!1}", freq: 91} #rn
-   # f = 100 * -log(o(f/10))
-  - {val: "{UnlikelyCons/F!4}{UnlikelyCons/N!0}", freq: 230}  #thm
-  - {val: "{UnlikelyCons/F!5}{UnlikelyCons/N!0}", freq: 230}  #šm
-  - {val: "{UnlikelyCons/F!6}{UnlikelyCons/N!0}", freq: 230}  #žm
-  - {val: "{UnlikelyCons/F!7}{UnlikelyCons/N!0}", freq: 461}  #lm
-  - {val: "{UnlikelyCons/F!8}{UnlikelyCons/N!0}", freq: 461}  #rm
-  
-  - {val: "{UnlikelyCons/O!0}{UnlikelyCons/N!0}", freq: 691} #xn
-  - {val: "{UnlikelyCons/O!0}{UnlikelyCons/N!1}", freq: 691} #xm
-UnlikelyCons/Start: # f = 100 000 * 1/o(f)
+UnlikelyCons/Cluster:  # f = 1 000 * 1/o(f)
+  - {val: "{UnlikelyCons/F!0}{UnlikelyCons/N!0}", freq: 67}   # fm
+  - {val: "{UnlikelyCons/F!0}{UnlikelyCons/N!1}", freq: 77}   # fn
+  - {val: "{UnlikelyCons/F!1}{UnlikelyCons/N!0}", freq: 50}   # vm
+  - {val: "{UnlikelyCons/F!1}{UnlikelyCons/N!1}", freq: 111}  # vn
+  - {val: "{UnlikelyCons/F!2}{UnlikelyCons/N!1}", freq: 33}   # sn
+  - {val: "{UnlikelyCons/F!3}{UnlikelyCons/N!1}", freq: 63}   # zn
+  - {val: "{UnlikelyCons/F!4}{UnlikelyCons/N!1}", freq: 43}   # thn
+  - {val: "{UnlikelyCons/F!5}{UnlikelyCons/N!1}", freq: 143}  # šn
+  - {val: "{UnlikelyCons/F!6}{UnlikelyCons/N!1}", freq: 167}  # žn
+  - {val: "{UnlikelyCons/F!7}{UnlikelyCons/N!1}", freq: 167}  # ln
+  - {val: "{UnlikelyCons/F!8}{UnlikelyCons/N!1}", freq: 91}   # rn
+  # f = 100 * -log(o(f/10))
+  - {val: "{UnlikelyCons/F!4}{UnlikelyCons/N!0}", freq: 230}  # thm
+  - {val: "{UnlikelyCons/F!5}{UnlikelyCons/N!0}", freq: 230}  # šm
+  - {val: "{UnlikelyCons/F!6}{UnlikelyCons/N!0}", freq: 230}  # žm
+  - {val: "{UnlikelyCons/F!7}{UnlikelyCons/N!0}", freq: 461}  # lm
+  - {val: "{UnlikelyCons/F!8}{UnlikelyCons/N!0}", freq: 461}  # rm
+
+  - {val: "{UnlikelyCons/O!0}{UnlikelyCons/N!0}", freq: 691}  # xn
+  - {val: "{UnlikelyCons/O!0}{UnlikelyCons/N!1}", freq: 691}  # xm
+UnlikelyCons/Start:  # f = 100 000 * 1/o(f)
   - val: "{UnlikelyCons/N}"
     freq: 193
   - val: "{UnlikelyCons/F}"
@@ -510,7 +515,7 @@ UnlikelyCons/Start: # f = 100 000 * 1/o(f)
     freq: 806
   - val: "{UnlikelyCons/Cluster}"
     freq: 909
-UnlikelyCons/Suffix: # f = inherit
+UnlikelyCons/Suffix:  # f = inherit
   - val: "{UnlikelyCons/Start!0 1 2 3 4}"
-UnlikelyCons/End: # f = inherit
+UnlikelyCons/End:  # f = inherit
   - val: "{UnlikelyCons/Start!0 3}"

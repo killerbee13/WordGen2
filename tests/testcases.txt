@@ -282,6 +282,11 @@ call)	null
 call)	null
 call)	null
 
+\\U{hex-quad}{hex-quad}
+func(	.
+text	"\\U{hex-quad}{hex-quad}"
+call)	null
+
 >
 E401
 

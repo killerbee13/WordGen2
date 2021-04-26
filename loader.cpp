@@ -93,7 +93,7 @@ replace_sequence extractTransforms(const YAML::Node& data,
 			} else if (auto& assign = stage["assign"]) {
 				ret.emplace_back(
 				    [fmt = assign.as<std::string>()](Word w, channelID ch) {
-					    log_info("assign: ", fmt);
+					    log_debug("assign: ", fmt);
 					    w.data[ch] = format(w, fmt);
 					    return std::move(w.data);
 				    });
@@ -297,15 +297,15 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng)
 	auto isDouble = [](auto) { return false; };
 	for (auto&& n : data) {
 		node tmp;
-		std::string nodename = n.first.as<std::string>();
+		auto nodename = n.first.as<std::string>();
 		tmp.name = nodename;
 		std::tie(tmp.declared_argc, tmp.variadic) = argsDeclared(nodename);
 		if (n.second.IsMap()) {
 			log_warn("Literal nodes not implemented. Translating ", nodename,
 			         " to regular node.");
 			YAML::Node branch;
-			branch[0] = std::move(n.second);
-			n.second = std::move(branch);
+			branch[0] = n.second;
+			n.second = branch;
 		}
 		log_debug(kblib::quoted(nodename), ':');
 		for (auto&& b : n.second) {
@@ -611,7 +611,7 @@ bool convert<fsm::state_machine>::decode(const Node& node,
 	// populate states
 	for (const auto& state : node) {
 		auto name = state.first.as<std::string>();
-		log_info("State ", kblib::quoted(name), ':');
+		log_debug("State ", kblib::quoted(name), ':');
 		if (name == "reversed") {
 			continue;
 		}

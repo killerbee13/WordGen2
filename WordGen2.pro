@@ -88,9 +88,9 @@ QMAKE_LFLAGS -= -ccc-gcc-name g++
 
 QMAKE_LFLAGS_RELEASE += -flto
 
-helptext_inc.target = ../WordGen2/helptext.inc
-helptext_inc.commands = ../xd/xd -dhelp_text ../WordGen2/helptext ./helptext.inc
-helptext_inc.depends = ../WordGen2/helptext
+helptext_inc.target = ../../WordGen2/helptext.inc
+helptext_inc.commands = ../../xd/xd -dhelp_text ../../WordGen2/helptext ./helptext.inc
+helptext_inc.depends = ../../WordGen2/helptext
 
 QMAKE_EXTRA_TARGETS += helptext_inc
 

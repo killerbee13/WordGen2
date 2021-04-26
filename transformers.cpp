@@ -1082,15 +1082,15 @@ Word ReplaceStage::operator()(const Word& word) const {
 	Word ret = word;
 	for (auto& [ch, act] : actions) {
 		auto& chname = datafile::ch_db()[ch];
-		log_info("replace channel ", chname, ":\n\t",
-		         kblib::quoted(kblib::get_or(word.data, ch, "")));
+		log_debug("replace channel ", chname, ":\n\t",
+		          kblib::quoted(kblib::get_or(word.data, ch, "")));
 		for (auto& step : act) {
 			ret.data = step(ret, ch);
-			log_info("  step: ", kblib::quoted(kblib::get_or(ret.data, ch, "")));
+			log_debug("  step: ", kblib::quoted(kblib::get_or(ret.data, ch, "")));
 			// ret.data.insert_or_assign(ch, step(ret, kblib::get_or(ret.data, ch,
 			// std::string{})));
 		}
-		// log_info("    final: ", kblib::quoted(kblib::get_or(word.data, ch,
+		// log_debug("    final: ", kblib::quoted(kblib::get_or(word.data, ch,
 		// "")));
 	}
 	// set_copy_and_difference(

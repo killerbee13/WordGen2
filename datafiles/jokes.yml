@@ -1,8 +1,9 @@
+---
 replace:
   val:
     - S:
         map:
-          - ["a-z","A-Z", E]
+          - ["a-z", "A-Z", E]
         return: E
       E:
         end: "."

@@ -1,3 +1,4 @@
+---
 channels:
   val: "English Text"
   gloss: "Lexemes"
@@ -76,19 +77,19 @@ Pronoun:
     gloss: "2s"
   - val: "NP2p"   # you/you
     gloss: "2p"
-  - val: "NP3si" # it/it
+  - val: "NP3si"  # it/it
     gloss: "3si"
-  - val: "NP3sf" # she/her
+  - val: "NP3sf"  # she/her
     gloss: "3sf"
-  - val: "NP3sm" # he/him
+  - val: "NP3sm"  # he/him
     gloss: "3sm"
-  - val: "NP3sn" # xe/xem
+  - val: "NP3sn"  # xe/xem
     gloss: "3sn"
-  - val: "NP3s"  # they/them
+  - val: "NP3s"   # they/them
     gloss: "3s"
-  - val: "NP3so" # one/one
+  - val: "NP3so"  # one/one
     gloss: "3.indef"
-  - val: "NP3p"  # they/them
+  - val: "NP3p"   # they/them
     gloss: "3p"
 DemPronoun:
   - val: "{DemPronoun/s}"
@@ -130,8 +131,10 @@ IClauses:
 ConditionalSentence:
   - val: "{if}{sp}{IndependentClause}{,?}{sp}{then}{sp}{IndependentClause}{.}"
   - val: "{if}{sp}{IndependentClause}{,?}{sp}{then}{sp}{IndependentClause}{?}"
-  - val: "{if}{sp}{IClauses}{conj}{sp}{IndependentClause}{,}{sp}{then}{sp}{IndependentClause}{.}"
-  - val: "{if}{sp}{IClauses}{conj}{sp}{IndependentClause}{,}{sp}{then}{sp}{IndependentClause}{?}"
+  - val: "{if}{sp}{IClauses}{conj}{sp}{IndependentClause}{,}{sp}{then}{sp}\
+{IndependentClause}{.}"
+  - val: "{if}{sp}{IClauses}{conj}{sp}{IndependentClause}{,}{sp}{then}{sp}\
+{IndependentClause}{?}"
 AuxQuestion:
   - val: "{IntrVerb/1:1 0}{sp}{Subject/1}{?}"
   - val: "{TransVerb/1:1 0}{sp}{Subject/1}{sp}{Object}{?}"
@@ -265,7 +268,7 @@ TransVerbRoot:
   - val: "V#103"
     gloss: "buy"
 DiTransVerbRoot:
-  - val: "{TransVerbRoot!3}" # buy
+  - val: "{TransVerbRoot!3}"  # buy
 AuxVerbRoot:
   - val: "{COP}"
   - val: "V#02"
@@ -467,7 +470,7 @@ Adjective:
 
 replace:
   val:
-      # Inversions
+    # Inversions
     - S:
         "~": ["", "~"]
       "~":
@@ -521,12 +524,12 @@ replace:
         default: ["02{} ~ V#1080", S]
       "~V109":
         default: ["02{} ~ V#1090", S]
-      # Experimental: (inactive)
-      # ? ["~V1(0)?", 10]:
-        # set:
-          # '0123456789': ["", "{S}{}"]
-      # ? ["~V10([1-9])", 20]:
-        # default: ["02{} ~ V#10{S:\\1}0", S]
+        # Experimental: (inactive)
+        # ? ["~V1(0)?", 10]:
+        #   set:
+        #     '0123456789': ["", "{S}{}"]
+        # ? ["~V10([1-9])", 20]:
+        #   default: ["02{} ~ V#10{S:\\1}0", S]
       "~Vx":
         # '0': ["", "~Vx0"]
         '1': ["", "~Vx1"]
@@ -556,7 +559,7 @@ replace:
         default: ["02{} ~ V#x80", S]
       "~Vx9":
         default: ["02{} ~ V#x90", S]
-      # Lexeme expansion
+    # Lexeme expansion
     - S:
         V: ["", V]
         N: ["", N]
@@ -734,8 +737,8 @@ replace:
         D: ["yours", S]
         R: ["yourselves", S]
       P3:
-        s: ["",P3s]
-        p: ["",P3p]
+        s: ["", P3s]
+        p: ["", P3p]
       P3s:
         S: ["they", S]
         O: ["them", S]
@@ -836,7 +839,7 @@ replace:
         G: ["'", S]
         return: S
     - reversed: 3
-      S: 
+      S:
         match:
           - ["aeiou", V]
           - ["bcdfghjklmnpqrstvwxyz", C]
@@ -864,6 +867,6 @@ replace:
         r: "\\1're "
     - S:
         map:
-          - ["a-z","A-Z", E]
+          - ["a-z", "A-Z", E]
         return: E
       E: {}

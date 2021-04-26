@@ -1,7 +1,8 @@
+---
 replace:
   val:
     # - - m: '\{[^}]*\}'
-        # r: ""
+    #     r: ""
     - - m: "\ue001"
         r: "}"
     - - m: "\ue002"
@@ -24,31 +25,32 @@ replace:
         default: ['', F]
         end: '0'
       F:
-        default: ''
+        default: ['']
         end: '0'
-  
-# new syntax to bundle together some of the former top-level nodes and enhance functionality without unduly increasing complexity.
+
+# new syntax to bundle together some of the former top-level nodes and
+# enhance functionality without unduly increasing complexity.
 control:
   # this block already existed
   channels:
     val: "generated text"
-  
+
   # prototype for file inclusion
   grammars:
     "recursive": "recursive.yml"
-  
+
   # allows the creation of new transformers based on existing ones
   functions:
     double|: "<+(#0|#0)>"
     # cannot redefine existing names
-    #len|: "<0>"
+    # len|: "<0>"
     # can refer to other user-defined functions
     triple|: "<+(double(#0)|#0)>"
-  
-  replace:
+
+  replace_demo:
     - val:
         # - - m: '\{[^}]*\}'
-            # r: ""
+        #     r: ""
         - - m: "\ue001"
             r: "}"
         - - m: "\ue002"
@@ -59,13 +61,14 @@ control:
     - t:
         - assign: "{val}"
         # Write all 'a's to channel 'a'
-        - S:
-          a: {a: a}
-  
+        - S: {}
+          a: {a: [a]}
+
   # if no root is specified, use this default
   start: "{Dyck}"
 
-# Testing wordgen/cpp2. This should be treated as a normal node, because replace is defined.
+# Testing wordgen/cpp2. This should be treated as a normal node, because
+# replace is defined.
 replaceIPA:
   - val: ""
 
@@ -98,7 +101,6 @@ binPalindrome:
 
 binary-to-unary|:
   - val: "<replace(replace(replace(#0|1|0a)|a0|0aa)|0||a|1)>"
-
 
 
 root:
@@ -269,7 +271,7 @@ alpha:
   - val: "{or|a|b|c|d|e|f|g|h|i|j|k|l|m|n|o|p|q|r|s|t|u|v|w|x|y|z}"
   - val: "{or|A|B|C|D|E|F|G|H|I|J|K|L|M|N|O|P|Q|R|S|T|U|V|W|X|Y|Z}"
 # digit:
-  # - val: "{or|1|2|3|4|5|6|7|8|9|0}"
+#   - val: "{or|1|2|3|4|5|6|7|8|9|0}"
 alnum:
   - val: "{alpha}"
     freq: 52
@@ -339,4 +341,3 @@ sp_arg:
   - val: ""
   - val: ""
   - val: ""
-  

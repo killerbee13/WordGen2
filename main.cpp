@@ -6,8 +6,10 @@
 #include "logger.h"
 #include "tests.h"
 
+#include <kblib/format.h>
 #include <kblib/kblib.h>
 #include <kblib/memory.h>
+#include <kblib/stringops.h>
 
 #include "randutils.hpp"
 #include <pcg_random.hpp>
@@ -17,6 +19,7 @@ static randutils::random_generator<pcg64> randgen;
 
 #include "boost/locale.hpp"
 #include "srell/srell.hpp"
+#include "strong_type.h"
 
 #include <algorithm>
 #include <chrono>
@@ -77,6 +80,73 @@ void printHelpText() {
 	                              sizeof(help_text)};
 }
 
+template <typename T>
+constexpr static bool is_optional = false;
+template <typename T>
+constexpr static bool is_optional<std::optional<T>> = true;
+
+template <typename Parser>
+class ParserConstraint : public TCLAP::Constraint<string> {
+	using result_type = std::invoke_result_t<Parser, const std::string&>;
+
+ public:
+	ParserConstraint(Parser par)
+	    : _parser(std::move(par)), _usage(_parser.usage()),
+	      _desc(_parser.desc()) {}
+	ParserConstraint(Parser par, std::string usage)
+	    : _parser(std::move(par)), _usage(usage), _desc(std::move(usage)) {}
+	ParserConstraint(Parser par, std::string usage, std::string desc)
+	    : _parser(std::move(par)), _usage(std::move(usage)),
+	      _desc(std::move(desc)) {}
+
+	auto parse(const std::string& val) const -> decltype(auto) {
+		return _parser(val);
+	}
+
+	auto check(const std::string& val) const -> bool override {
+		try {
+			auto result = _parser(val);
+
+			if constexpr (kblib::is_variant_like_v<result_type>) {
+				using tuple_t = typename kblib::list_as_tuple<result_type>::type;
+				if constexpr (kblib::contains_type_v<tuple_t, std::false_type>) {
+					return not std::holds_alternative<std::false_type>(result);
+				} else if constexpr (kblib::contains_type_v<tuple_t,
+				                                            std::nullopt_t>) {
+					return not std::holds_alternative<std::nullopt_t>(result);
+				} else if constexpr (kblib::contains_type_v<tuple_t,
+				                                            std::nullptr_t>) {
+					return not std::holds_alternative<std::nullptr_t>(result);
+				} else if constexpr (kblib::contains_type_v<tuple_t,
+				                                            std::monostate>) {
+					return not std::holds_alternative<std::monostate>(result);
+				} else {
+					return bool(result);
+				}
+			} else if (is_optional<result_type>) {
+				return bool(result);
+			} else {
+				return true;
+			}
+		} catch (std::exception&) {
+			return false;
+		}
+	}
+
+	auto shortID() const -> std::string override { return _usage; }
+
+	auto description() const -> std::string override { return _desc; }
+
+ private:
+	Parser _parser;
+	std::string _usage;
+	std::string _desc;
+};
+
+struct none {};
+STRONG_TYPE(percent, double);
+using seconds = std::chrono::duration<double>;
+
 int main(int argc, char** argv) {
 	// c_test_func();
 
@@ -127,6 +197,60 @@ int main(int argc, char** argv) {
 		TCLAP::SwitchArg quiet("q", "quiet", "don't print the header", cmd);
 		TCLAP::SwitchArg silent("Q", "silent",
 		                        "don't print anything except diagnostics", cmd);
+
+		auto progress_parser = ParserConstraint{
+		    [](std::string_view val)
+		        -> std::variant<std::false_type, none, percent, seconds> {
+			    if (val.length() <= 1) {
+				    return std::false_type{};
+			    } else if (val == "none") {
+				    return none{};
+			    } else if (kblib::ends_with(val, 's')) {
+				    const char* begin = val.data();
+				    char* end{};
+				    double value = std::strtod(begin, &end);
+				    if (end != begin + (val.size() - 1)) {
+					    return std::false_type{};
+				    } else {
+					    return seconds{value};
+				    }
+			    } else if (kblib::ends_with(val, '%')) {
+				    const char* begin = val.data();
+				    char* end{};
+				    double value = std::strtod(begin, &end);
+				    if (end != begin + (val.size() - 1)) {
+					    return std::false_type{};
+				    } else {
+					    return percent{value};
+				    }
+			    } else {
+				    return std::false_type{};
+			    }
+		    },
+		    "none|<seconds>s|<percent>%"};
+
+		assert(std::get<percent>(progress_parser.parse("1%")) == percent{1});
+		assert(std::get<seconds>(progress_parser.parse("1s")) == seconds{1});
+		assert(std::get<percent>(progress_parser.parse("10%")) == percent{10});
+		assert(std::get<seconds>(progress_parser.parse("5s")) == seconds{5});
+		assert(
+		    std::holds_alternative<std::false_type>(progress_parser.parse("%")));
+		assert(
+		    std::holds_alternative<std::false_type>(progress_parser.parse("")));
+		assert(
+		    std::holds_alternative<std::false_type>(progress_parser.parse("2")));
+
+		assert(progress_parser.check("1%"));
+		assert(progress_parser.check("1s"));
+		assert(not progress_parser.check("%"));
+		assert(not progress_parser.check(""));
+		assert(not progress_parser.check("2"));
+
+		TCLAP::ValueArg<string> progress(
+		    "i", "progress",
+		    "print periodic progress updates (works best with -Q)", false, "none",
+		    &progress_parser, cmd);
+
 		TCLAP::ValueArg<string> fstr("F", "fmt",
 		                             "format string for printing words", false,
 		                             "", "fmt_str", cmd);
@@ -355,7 +479,89 @@ int main(int argc, char** argv) {
 					}
 				}
 
-				for (int n = 0; n != num.getValue(); ++n) {
+				double percentage{};
+				seconds time{};
+				if (progress.getValue() != "none") {
+					auto result = progress_parser.parse(progress.getValue());
+					if (auto pc = std::get_if<percent>(&result)) {
+						percentage = *pc;
+					} else if (auto t = std::get_if<seconds>(&result)) {
+						time = *t;
+					} else {
+						assert(false);
+					}
+				}
+
+				using clock = std::chrono::steady_clock;
+				auto iterations_per_update = [&]() -> int {
+					if (percentage == 0) {
+						return kblib::max;
+					} else {
+						return num.getValue() * percentage / 100;
+					}
+				}();
+
+				int percent_precision{};
+				int time_precision{3};
+				if (percentage != 0) {
+					log_info("Progress updates are percentage-based, interval: ",
+					         iterations_per_update, " words");
+					auto& percent_specified = progress.getValue();
+					auto dot_position = percent_specified.find('.');
+					if (dot_position == std::string::npos) {
+						percent_precision = 0;
+					} else {
+						percent_precision =
+						    percent_specified.length() - dot_position - 1;
+					}
+					percent_precision = std::min(
+					    static_cast<int>(std::lrint(std::log10(num.getValue())) - 2),
+					    percent_precision);
+				} else if (time.count() > 0) {
+					log_info("Progress updates are time-based, interval: ",
+					         time.count(), 's');
+					auto& time_specified = progress.getValue();
+					auto dot_position = time_specified.find('.');
+					if (dot_position == std::string::npos) {
+						time_precision = 0;
+					} else {
+						time_precision = time_specified.length() - dot_position - 1;
+					}
+					percent_precision = std::max(
+					    static_cast<int>(std::lrint(std::log10(num.getValue())) - 4),
+					    0);
+				}
+
+				using std::chrono::duration_cast;
+				auto t_begin = clock::now();
+				auto t_last_updated = clock::now();
+
+				auto print_update = [&](const auto n, const auto t_now) {
+					std::cout << std::setw(kblib::count_digits(num.getValue()))
+					          << std::setfill(' ') << std::right << n << " / "
+					          << num.getValue() << " words [ " << std::fixed
+					          << std::setprecision(percent_precision);
+					auto current_percent = 100. * n / num.getValue();
+					if (percentage != 0 and n != num.getValue()) {
+						std::cout << ' ';
+					}
+					if (current_percent < 10) {
+						std::cout << ' ';
+					}
+					std::cout << current_percent << "% ], "
+					          << std::setprecision(time_precision)
+					          << duration_cast<seconds>(t_now - t_begin).count()
+					          << "s elapsed\n"
+					          << std::defaultfloat;
+				};
+				for (const auto n : kblib::range(1, num.getValue() + 1)) {
+					const auto t_now = clock::now();
+					if ((n % iterations_per_update) == 0 or
+					    (time.count() != 0 and t_now - t_last_updated >= time)) {
+						t_last_updated = t_now;
+						print_update(n, t_now);
+					}
+
 					try {
 						int e{};
 						auto w = format(

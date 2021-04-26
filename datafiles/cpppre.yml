@@ -1,3 +1,4 @@
+---
 opt|:
   - val: ""
   - val: "<0>"
@@ -64,9 +65,11 @@ control-line:
   - val: "#include {pp-tokens}{new-line}"
   # - val: "{opt|export} import {pp-tokens}{new-line}"
   - val: "#define {identifier}{replacement-list}{new-line}"
-  - val: "#define {identifier}{lparen}{optref|identifier-list}){replacement-list}{new-line}"
+  - val: "#define {identifier}{lparen}{optref|identifier-list})\
+{replacement-list}{new-line}"
   - val: "#define {identifier}{lparen}...){replacement-list}{new-line}"
-  - val: "#define {identifier}{lparen}{identifier-list}, ...){replacement-list}{new-line}"
+  - val: "#define {identifier}{lparen}{identifier-list}, ...)\
+{replacement-list}{new-line}"
   - val: "#undef {identifier}{new-line}"
   - val: "#line {pp-tokens}{new-line}"
   - val: "#error {optref|pp-tokens}{new-line}"
@@ -125,7 +128,7 @@ defined-macro-expansion:
   - val: "defined{os}({identifier})"
 
 h-preprocessing-token:
-  - val: "{preprocessing-token}" # other than >
+  - val: "{preprocessing-token}"  # other than >
 
 h-pp-tokens:
   - val: "{h-preprocessing-token}"
@@ -143,12 +146,13 @@ has-attribute-expression:
   - val: "__has_cpp_attribute{os}({pp-tokens})"
 
 # pp-import:
-  # - val: "{opt|export} import {header-name}{optref|pp-tokens};{new-line}"
-  # - val: "{opt|export} import {header-name-tokens}{optref|pp-tokens};{new-line}"
-  # - val: "{opt|export} import {pp-tokens};{new-line}"
+#   - val: "{opt|export} import {header-name}{optref|pp-tokens};{new-line}"
+#   - val: "{opt|export} import {header-name-tokens}{optref|pp-tokens};\
+# {new-line}"
+#   - val: "{opt|export} import {pp-tokens};{new-line}"
 
 # pp-global-module-fragment:
-  # - val: "module{os};{pp-balanced-token-seq}module"
+#   - val: "module{os};{pp-balanced-token-seq}module"
 
 pp-balanced-token-seq:
   - val: "{pp-balanced-token}"
@@ -160,7 +164,7 @@ pp-balanced-token:
   - val: "{lb}{pp-balanced-token}{rb}"
   - val: "\\<:{pp-balanced-token}:\\>"
   - val: "\\<%{pp-balanced-token}%\\>"
-  - val: "{preprocessing-token}" # other than pp-ldelim or pp-rdelim
+  - val: "{preprocessing-token}"  # other than pp-ldelim or pp-rdelim
 
 va-opt-replacement:
   - val: "__VA_OPT__{os}({optref|pp-tokens})"
@@ -240,7 +244,7 @@ preprocessing-token:
   - val: "{string-literal}"
   - val: "{user-defined-string-literal}"
   - val: "{preprocessing-op-or-punc}"
-  #- val: "each non-white-space character that cannot be one of the above"
+  # - val: "each non-white-space character that cannot be one of the above"
   # - val: "{import-keyword}"
 
 header-name:
@@ -323,7 +327,8 @@ universal-character-name:
   - val: '\\u{hex-quad}'
   - val: '\\U{hex-quad}{hex-quad}'
 hex-quad:
-  - val: "{hexadecimal-digit}{hexadecimal-digit}{hexadecimal-digit}{hexadecimal-digit}"
+  - val: "{hexadecimal-digit}{hexadecimal-digit}{hexadecimal-digit}\
+{hexadecimal-digit}"
 
 encoding-prefix:
   - val: "u8"

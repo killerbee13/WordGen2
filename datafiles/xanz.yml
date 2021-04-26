@@ -1,3 +1,4 @@
+---
 channels:
   gloss: "Gloss"
 
@@ -183,7 +184,7 @@ replace:
         r: '\1_\2_\3'
 
 '~':
-    # combining accent
+  #   combining accent
   - val: "\u0301"
     # combining tilde
     ipa: "\u0303"
@@ -202,9 +203,11 @@ replace:
 
 
 tricons:
-  - val: "{cons/onset}{_[}{nucleus}{_]}{cons/medial}{_[}{nucleus}{_]}{cons/coda}{/}"
+  - val: "{cons/onset}{_[}{nucleus}{_]}{cons/medial}{_[}{nucleus}{_]}\
+{cons/coda}{/}"
 tricons|:
-  - val: "{cons/onset}{_[}{<0>!0}{_]}{cons/medial}{_[}{<0>!1:1}{_]}{cons/coda}{/}"
+  - val: "{cons/onset}{_[}{<0>!0}{_]}{cons/medial}{_[}{<0>!1:1}{_]}\
+{cons/coda}{/}"
 tricons||:
   - val: "{cons/onset}{_[}<0>{_]}{cons/medial}{_[}<1>{_]}{cons/coda}{/}"
 
@@ -220,7 +223,7 @@ word1:
   - val: "{direction}{tricons|nucleus}{case}"
 
 root:
-  - val:  "{cons/onset}{_}{cons/medial}{_}{cons/coda}{/}"
+  - val: "{cons/onset}{_}{cons/medial}{_}{cons/coda}{/}"
 
 test:
   - val: "{direction}{tricons|pattern/agentive}{case}"
@@ -235,7 +238,6 @@ root|||:
 pattern||:
   - val: "{<0>}"
   - val: "{<1>}"
-
 
 
 case:
@@ -328,7 +330,7 @@ vowel:
   - val: "{e}"
   - val: "{o}"
   - val: "{a}"
-  
+
   - val: "{i}"
   - val: "{y}"
   - val: "{u}"
@@ -365,5 +367,5 @@ in: [val: "{nasal|i}"]
 yn: [val: "{nasal|y|ə}"]
 un: [val: "{nasal|u}"]
 en: [val: "{nasal|e|ɛ}"]
-on: [val: "{nasal|o|ɔ}"]
+'on': [val: "{nasal|o|ɔ}"]
 an: [val: "{nasal|a}"]

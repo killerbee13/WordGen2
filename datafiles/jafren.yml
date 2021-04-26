@@ -1,19 +1,20 @@
+---
 channels:
   val: "Gloss"
-  
+
   abc: "ABC notation"
   notes: "My notation"
 
 replace:
   notes:
-        # Convert []+ to reduplication?
+    #   Convert []+ to reduplication?
     - - m: '(\[?\b[A-K]\]?)\+\+\+'
         r: '\1\1\1\1'
       - m: '(\[?\b[A-K]\]?)\+\+'
         r: '\1\1\1'
       - m: '(\[?\b[A-K]\]?)\+'
         r: '\1\1'
-        # Alphabetization:
+    #   Alphabetization:
     - - m: '([BCDEFGHIJK]+)A'
         r: 'A\1'
       - m: '([CDEFGHIJK]+)B'
@@ -39,7 +40,6 @@ replace:
         r: '\1'
 
 
-
 Sentence:
   - val: "{DeclarativeSentence}"
   - val: "{QuestionYN}"
@@ -61,7 +61,6 @@ ImperativeSentence:
 
 ComparativeSentence:
   - val: "{Evidential}{ }{Noun}{ }{Predicate}{.}"
-
 
 
 Evidential:
@@ -115,7 +114,6 @@ Case:
   - val: "Temporal{Chord|2||||0}"
 
 
-
 PersonalPronoun:
   - val: "me{Chord|0||1||}"
   - val: "you{Chord||0|1||}"
@@ -127,7 +125,6 @@ InterrogativePronoun:
   - val: "when{Chord|1||1||}{-}{Chord||0|||}"
   - val: "why{Chord||1||1|}{-}{Chord|1||||}"
   - val: "how{Chord|1|||0|}{-}{Chord|1||||}"
-
 
 
 VerbAndArgs:
@@ -159,7 +156,6 @@ Adjective:
   - val: "bad{ChordL|||0|||2}"
 
 
-
 Noun:
   - val: "{RootNoun}"
   - val: ""
@@ -168,10 +164,8 @@ RootNoun:
   - val: ""
 
 
-
 Prefix:
   - val: "dis-{Chord|1||||0}"
-
 
 
 ?:
@@ -185,15 +179,14 @@ IMP:
 REL:
   - val: "REL{Chord|1||||}"
 
-no:
+'no':
   - val: "no{Chord|||0||}"
-yes:
+'yes':
   - val: "yes"
 
 Conjunction:
   - val: "and{Chord|1|||0|}"
   - val: "but{Chord|||1|0|}"
-
 
 
 .:
@@ -213,10 +206,6 @@ Word:
     freq: .5
 
 
-
-
-
-
 Chord:
   - val: "{Chord1}"
     freq: 11
@@ -229,7 +218,8 @@ Chord:
   - val: "{Chord5}"
     freq: 0
 Chord|||||:
-  - val: "{[}{NC!<=(#0||3|#0)>:1}{ND!<=(#1||2|#1)>:1}{NE!<=(#2||2|#2)>:1}{NG!<=(#3||2|#3)>:1}{NA!<=(#4||2|#4)>:1}{]}"
+  - val: "{[}{NC!<=(#0||3|#0)>:1}{ND!<=(#1||2|#1)>:1}{NE!<=(#2||2|#2)>:1}\
+{NG!<=(#3||2|#3)>:1}{NA!<=(#4||2|#4)>:1}{]}"
 ChordL:
   - val: "{Chord}"
     freq: 1
@@ -244,57 +234,57 @@ ChordL||||||:
 
 L|:
   # chord with L=1 gets no marking
-  - freq:  "<eq(#0|0|0|1)>"
-  - abc:   "<+(#0|1)>"
+  - freq: "<eq(#0|0|0|1)>"
+  - abc: "<+(#0|1)>"
     notes: "<.*(+|#0)>"
-    freq:  "<gt(#0|0|1|0)>"
+    freq: "<gt(#0|0|1|0)>"
 "[":
   - abc: "["
 "]":
   - abc: "]"
 
 NC:
-  - abc:   "C"
+  - abc: "C"
     notes: "A"
-  - abc:   "c"
+  - abc: "c"
     notes: "F"
-  - abc:   "c'"
+  - abc: "c'"
     notes: "K"
   - freq: 0
 ND:
-  - abc:   "D"
+  - abc: "D"
     notes: "B"
-  - abc:   "d"
+  - abc: "d"
     notes: "G"
   - freq: 0
 NE:
-  - abc:   "E"
+  - abc: "E"
     notes: "C"
-  - abc:   "e"
+  - abc: "e"
     notes: "H"
   - freq: 0
 NG:
-  - abc:   "G"
+  - abc: "G"
     notes: "D"
-  - abc:   "g"
+  - abc: "g"
     notes: "I"
   - freq: 0
 NA:
-  - abc:   "A"
+  - abc: "A"
     notes: "E"
-  - abc:   "a"
+  - abc: "a"
     notes: "J"
   - freq: 0
 
-Chord0: # 1
+Chord0:  # 1
   - val: ""
-Chord1: # 4
+Chord1:  # 4
   - val: "{NC}"
   - val: "{ND}"
   - val: "{NE}"
   - val: "{NG}"
   - val: "{NA}"
-Chord2: # 10
+Chord2:  # 10
   - val: "{[}{NC}{ND}{]}"
   - val: "{[}{NC}{NE}{]}"
   - val: "{[}{NC}{NG}{]}"
@@ -305,7 +295,7 @@ Chord2: # 10
   - val: "{[}{NE}{NG}{]}"
   - val: "{[}{NE}{NA}{]}"
   - val: "{[}{NG}{NA}{]}"
-Chord3: # 10
+Chord3:  # 10
   - val: "{[}{NC}{ND}{NE}{]}"
   - val: "{[}{NC}{ND}{NG}{]}"
   - val: "{[}{NC}{ND}{NA}{]}"
@@ -316,11 +306,11 @@ Chord3: # 10
   - val: "{[}{ND}{NE}{NA}{]}"
   - val: "{[}{ND}{NG}{NA}{]}"
   - val: "{[}{NE}{NG}{NA}{]}"
-Chord4: # 4
+Chord4:  # 4
   - val: "{[}{NC}{ND}{NE}{NG}{]}"
   - val: "{[}{NC}{ND}{NE}{NA}{]}"
   - val: "{[}{NC}{ND}{NG}{NA}{]}"
   - val: "{[}{NC}{NE}{NG}{NA}{]}"
   - val: "{[}{ND}{NE}{NG}{NA}{]}"
-Chord5: # 1
+Chord5:  # 1
   - val: "{[}{NC}{ND}{NE}{NG}{NA}{]}"
