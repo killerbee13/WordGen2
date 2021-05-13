@@ -88,11 +88,15 @@ QMAKE_LFLAGS -= -ccc-gcc-name g++
 
 QMAKE_LFLAGS_RELEASE += -flto
 
+XD = /mnt/Vers1/xd-kb/xd-kb
+
 helptext_inc.target = ../../WordGen2/helptext.inc
-helptext_inc.commands = ../../xd/xd -dhelp_text ../../WordGen2/helptext ./helptext.inc
+helptext_inc.commands = $${XD} -dhelp_text -tchar ../../WordGen2/helptext \
+    ../../WordGen2/helptext.inc
 helptext_inc.depends = ../../WordGen2/helptext
 
-QMAKE_EXTRA_TARGETS += helptext_inc
+QMAKE_EXTRA_TARGETS += ../../WordGen2/helptext.inc
+PRE_TARGETDEPS += ../../WordGen2/helptext.inc
 
 BUILDNO = $$quote($$system(../get_git_commit.sh))
 DEFINES += N_COMMIT=\"$${BUILDNO}\"

@@ -72,12 +72,8 @@ using namespace std::string_literals;
 
 void printHelpText() {
 #include "helptext.inc"
-	// xd produces an array of unsigned char, so this cast is necessary to make a
-	// real string out of it. char is exempt from strict aliasing so this is
-	// legal, if ugly.
 	std::cout << "Extended help for wordgen v" << vnum << '\n'
-	          << std::string_view{reinterpret_cast<char const*>(help_text),
-	                              sizeof(help_text)};
+	          << std::string_view{help_text, sizeof(help_text)};
 }
 
 template <typename T>
