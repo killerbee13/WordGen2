@@ -67,7 +67,8 @@ DISTFILES += \
     tests/testcases.txt \
     doc/spec.md \
     datafiles/xanz.yml \
-    tests/regex_checks.tsv
+    tests/regex_checks.tsv \
+    datafiles/guffin.yml
 
 QMAKE_CXXFLAGS += -stdlib=libc++
 QMAKE_CXXFLAGS +=	-std=c++2a -fcoroutines-ts
