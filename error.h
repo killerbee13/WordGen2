@@ -13,15 +13,19 @@
 #include "kblib/stringops.h"
 
 enum class ec : unsigned {
+	// section 0: placeholder errors
 	unknown = 0,
 	internal,
 	no_feature,
+
 	// section 1: system errors
+
 	// section 2: YAML Format errors (load time)
 	y_internal = 200,
 	too_many_tnode_args,
 	invalid_stage_type,
 	invalid_normalization_form,
+	bad_regex,
 
 	// section 3: noderef syntax errors (expansion time)
 	n_internal = 300,
@@ -66,7 +70,7 @@ enum class ec : unsigned {
 	m_divzero,
 	null_var,
 
-	// section 6: transformation errors
+	// section 6: transformation evaluation errors (transform time)
 	t_internal = 600,
 };
 
@@ -81,9 +85,11 @@ const std::map<ec, std::string> err_strs{
     {ec::too_many_tnode_args, "Too many arguments specified for a node."},
     {ec::invalid_stage_type, "Invalid replace stage type."},
     {ec::invalid_normalization_form, "Invalid normalization form."},
+    {ec::bad_regex, "Invalid regular expression"},
+    // E205
 
     // E300
-    {ec::n_internal, "Internal error in parser."},
+    {ec::n_internal, "Internal error in noderef parser."},
     {ec::unterminated_noderef, "Unterminated reference."},
     {ec::extra_rb, "Encountered '}' outside reference."},
     {ec::lb_in_name, "Encountered '{' inside reference."},
@@ -137,7 +143,7 @@ const std::map<ec, std::string> err_strs{
     {ec::m_divzero, "Division by zero occurred."},
     {ec::null_var, "get() of nonexistent variable."},
 
-    // E500
+    // E600
     {ec::t_internal, "Internal error in transformation processor"},
 };
 

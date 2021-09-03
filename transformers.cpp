@@ -921,6 +921,38 @@ default_transformers(bytecode_machine* owner, [[maybe_unused]] datafile* df,
 	    }));
 
 	transformers.emplace("invoke", std::make_unique<Evaluator>(owner));
+	transformers.emplace(
+	    "branches", make_transformer([df](argslist args) -> arg_t {
+		    assert(not args.empty());
+		    if (args.size() == 1) {
+			    return kblib::visit2(
+			        args.front(),
+			        [](const node* n) { return std::to_string(n->vals.size()); },
+			        [&](const std::string& str) {
+				        const node* n = df->find_node(str);
+				        if (n)
+					        return std::to_string(n->vals.size());
+				        else
+					        throw wordgen_error(ec::e_nonode, str, "", "");
+			        },
+			        [&](const std::vector<std::string>& vec) -> std::string {
+				        if (vec.size() != 1)
+					        throw wordgen_error(
+					            ec::bad_arg_rank, stringize(vec), "",
+					            "'branches' expects either a node-name or a node.");
+				        const node* n = df->find_node(vec[0]);
+				        if (n)
+					        return std::to_string(n->vals.size());
+				        else
+					        throw wordgen_error(ec::e_nonode, vec[0], "", "");
+			        },
+			        [](const wordgen_error& e) -> std::string { throw e; });
+		    } else {
+			    throw wordgen_error(
+			        ec::bad_arg_rank, stringize(flatten(args)), "",
+			        "'branches' expects either a node-name or a node.");
+		    }
+	    }));
 #if 0
 	transformers.emplace("node", make_transformer([df](argslist args) -> arg_t {
 		assert(args.size() == 1);
@@ -931,35 +963,6 @@ default_transformers(bytecode_machine* owner, [[maybe_unused]] datafile* df,
 			return n;
 		else
 			return wordgen_error(ec::e_nonode, name, "", "");
-	}));
-	transformers.emplace("branches", make_transformer([df](argslist args) -> arg_t {
-		assert(args.size() > 0);
-		if (args.size() == 1) {
-	      return kblib::visit2(args.front(),
-				[](const node* n) {
-					return std::to_string(n->vals.size());
-				},
-				[&](const std::string& str) {
-					const node* n = df->find_node(str);
-					if (n)
-						return std::to_string(n->vals.size());
-					else
-						throw wordgen_error(ec::e_nonode, str, "", "");
-				},
-				[&](const std::vector<std::string>& vec) -> std::string {
-					if (vec.size() != 1)
-						throw wordgen_error(ec::bad_arg_rank, stringize(vec), "", "'branches' expects either a node-name or a node.");
-					const node* n = df->find_node(vec[0]);
-					if (n)
-						return std::to_string(n->vals.size());
-					else
-						throw wordgen_error(ec::e_nonode, vec[0], "", "");
-				},
-				[](const wordgen_error& e) -> std::string {throw e;}
-			);
-		} else {
-			throw wordgen_error(ec::bad_arg_rank, stringize(args), "", "'branches' expects either a node-name or a node.");
-		}
 	}));
 	transformers.emplace("freqs", make_transformer([df, owner](argslist args) -> arg_t {
 		assert(args.size() > 0);

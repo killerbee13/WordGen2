@@ -6,6 +6,7 @@
 #include <gsl/span>
 #include <kblib/poly_obj.h>
 
+#if 0
 struct eval_context {
 	argslist args;
 };
@@ -184,6 +185,7 @@ Expr_t parse_tokens(gsl::span<bytecode_op> in) {
 	}
 	return e;
 }
+#endif
 #endif
 
 #endif // EXPRESSIONS_H

@@ -446,7 +446,7 @@ int main(int argc, char** argv) {
 						tmp.name = "cmdline:" + root.getValue();
 						tmp.declared_argc = 0;
 						tmp.variadic = false;
-						tmp.vals.emplace_back(Data.bm.to_bytes(root.getValue()));
+						tmp.vals.emplace_back(Data.bm.compile(root.getValue()));
 						tmp.freqs.emplace_back();
 						tmp.other_channels.emplace_back();
 

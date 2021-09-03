@@ -317,13 +317,13 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng)
 				auto& data = c_v.second;
 
 				if (channel == "val") {
-					val = bm.to_bytes(data.as<std::string>());
+					val = bm.compile(data.as<std::string>());
 				} else if (channel == "freq") {
 					assert(data.IsScalar());
 					if (isDouble(data.as<std::string>())) {
 						freq = data.as<double>();
 					} else {
-						freq = bm.to_bytes(data.as<std::string>());
+						freq = bm.compile(data.as<std::string>());
 					}
 				} else if (channel == "path") {
 					throw wordgen_error(ec::internal,
@@ -331,7 +331,7 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng)
 					                    "");
 				} else {
 					auto ch = l_ch(channel);
-					ocs[ch] = bm.to_bytes(data.as<std::string>());
+					ocs[ch] = bm.compile(data.as<std::string>());
 					if (auto [it, did] = channelNames.try_emplace(ch, channel);
 					    did) {
 						log_debug("Set default channel name ",
@@ -340,7 +340,7 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng)
 				}
 			}
 			if (val.empty()) {
-				val = bm.to_bytes("");
+				val = bm.compile("");
 			}
 		}
 		const auto& [name, argc, var] = parse_nodename(nodename);
@@ -424,12 +424,12 @@ std::optional<state> toState(const YAML::Node& node) {
 			}
 		} else if (name == "match") {
 			if (!rule.second.IsSequence()) {
-				log_err("'match' rules must be a sequence.");
+				log_err("'match' rule must be a sequence.");
 				return std::nullopt;
 			}
 			for (const auto& match : rule.second) {
 				if (!match.IsSequence()) {
-					log_err("'match' rules must be a sequence of sequences.");
+					log_err("'match' rule must be a sequence of sequences.");
 					return std::nullopt;
 				}
 				log_debug('\t', kblib::quoted(match[0].as<std::string>()));
@@ -443,6 +443,10 @@ std::optional<state> toState(const YAML::Node& node) {
 				                        nullptr});
 			}
 		} else if (name == "return") {
+			if (not rule.second.IsScalar()) {
+				log_err("'return' rule must be a node-name");
+				return std::nullopt;
+			}
 			// Can't get state*s at this stage, so leave this rule for later.
 			log_debug("\t    -> ", kblib::quoted(rule.second.as<std::string>()));
 		} else if (name == "end") {
@@ -450,6 +454,10 @@ std::optional<state> toState(const YAML::Node& node) {
 			output.end = rule.second.as<std::string>();
 			// character rules
 		} else if (name == "default") {
+			if (not rule.second.IsSequence()) {
+				log_err("'default' rule must be a sequence");
+				return std::nullopt;
+			}
 			log_debug("\t", kblib::quoted(rule.second[0].as<std::string>()));
 			if (rule.second[1]) {
 				log_debug("\t    -> ",
@@ -461,6 +469,10 @@ std::optional<state> toState(const YAML::Node& node) {
 			if (uname.length() > 1) {
 				log_warn("Ignoring unknown rule '", name, "'.");
 			} else {
+				if (not rule.second.IsSequence()) {
+					log_err("Character rule must be a sequence");
+					return std::nullopt;
+				}
 				log_debug("Character rule: ",
 				          kblib::quoted(rule.second[0].as<std::string>()));
 				if (rule.second[1]) {

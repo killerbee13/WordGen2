@@ -72,34 +72,6 @@ const node* datafile::find_node(std::string_view name) const {
 	}
 }
 
-node* datafile::find_node(std::string_view name, int argc) {
-	auto nlist = nodes.find(name);
-
-	if (nlist == nodes.end()) {
-		return nullptr;
-	}
-	for (auto&& n : nlist->second) {
-		if (n.declared_argc == argc || (n.variadic && n.declared_argc <= argc)) {
-			return &n;
-		}
-	}
-	return nullptr;
-}
-
-const node* datafile::find_node(std::string_view name, int argc) const {
-	auto nlist = nodes.find(name);
-
-	if (nlist == nodes.end()) {
-		return nullptr;
-	}
-	for (auto&& n : nlist->second) {
-		if (n.declared_argc == argc || (n.variadic && n.declared_argc <= argc)) {
-			return &n;
-		}
-	}
-	return nullptr;
-}
-
 void format_path_impl(const path_t& path, std::string& out) {
 	out.push_back('[');
 	out += kblib::to_string<62>(path.branch);

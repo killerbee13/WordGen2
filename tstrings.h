@@ -210,7 +210,7 @@ class bytecode_machine {
 		transformers["."] = std::make_unique<Echo>();
 	}
 
-	[[nodiscard]] bytecodes to_bytes(const std::string&) const;
+	[[nodiscard]] bytecodes compile(const std::string&) const;
 	[[nodiscard]] cppcoro::generator<std::string>
 	    to_bytes_test(std::string_view) const;
 	[[nodiscard]] std::string eval(const bytecodes&,

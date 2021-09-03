@@ -17,7 +17,7 @@ bool test_file(std::istream& tfile, const bytecode_machine& BM) {
 		std::getline(tfile, cTestCase);
 		cout << kblib::quoted(cTestCase) << '\n';
 		try {
-			for (const auto& tok : BM.to_bytes(cTestCase)) {
+			for (const auto& tok : BM.compile(cTestCase)) {
 				auto got = serialize(tok, BM);
 				std::getline(tfile, cToken);
 				log_debug("Expect:\t", cToken);

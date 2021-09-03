@@ -50,3 +50,6 @@ DoP^:
 V^:
   - val: "like"
   - val: "want"
+
+test|:
+  - val: "test|<0>"

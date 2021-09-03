@@ -228,10 +228,34 @@ class datafile {
 
 	vmap<std::string, std::vector<node>, 1> nodes;
 
+	template <typename Datafile>
+	static auto find_node_impl(Datafile& This, std::string_view name);
+	template <typename Map>
+	static auto find_node_impl(Map& nodes, std::string_view name, int argc)
+	    -> kblib::copy_const_t<Map, node>* {
+		auto nlist = nodes.find(name);
+
+		if (nlist == nodes.end()) {
+			return nullptr;
+		}
+		for (auto&& n : nlist->second) {
+			if (n.declared_argc == argc ||
+			    (n.variadic && n.declared_argc <= argc)) {
+				return &n;
+			}
+		}
+		return nullptr;
+	}
+
 	node* find_node(std::string_view name);
 	const node* find_node(std::string_view name) const;
-	node* find_node(std::string_view name, int argc);
-	const node* find_node(std::string_view name, int argc) const;
+	node* find_node(std::string_view name, int argc) {
+		return find_node_impl(nodes, name, argc);
+	}
+	const node* find_node(std::string_view name, int argc) const {
+		return find_node_impl(nodes, name, argc);
+	}
+
 	datafile* lookup_domain(std::string_view name) {
 		if (name.empty()) {
 			return this;

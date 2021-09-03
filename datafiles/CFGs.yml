@@ -9,24 +9,24 @@ replace:
         r: "\n"
     - - m: "\ue003"
         r: "\\\""
-  parens:
-    - S:
-        '(': ['', 'O|1']
-        ')': ['', 'F']
-        default: ''
-        end: '1'
-      'O|':
-        '(': ['', 'O|<+(#0|1)>']
-        ')': ['', '<=(#0|1|S|.(raw(C|)|+(#0|1)))>']
-        default: ''
-        end: '0'
-      'C|':
-        ')': ['', '<=(#0|1|S|.(raw(C|)|+(#0|1)))>']
-        default: ['', F]
-        end: '0'
-      F:
-        default: ['']
-        end: '0'
+  # parens:
+    # - S:
+        # '(': ['', 'O|1']
+        # ')': ['', 'F']
+        # default: ['']
+        # end: '1'
+      # 'O|':
+        # '(': ['', 'O|<+(#0|1)>']
+        # ')': ['', '<=(#0|1|S|.(raw(C|)|+(#0|1)))>']
+        # default: ['']
+        # end: '0'
+      # 'C|':
+        # ')': ['', '<=(#0|1|S|.(raw(C|)|+(#0|1)))>']
+        # default: ['', F]
+        # end: '0'
+      # F:
+        # default: ['']
+        # end: '0'
 
 # new syntax to bundle together some of the former top-level nodes and
 # enhance functionality without unduly increasing complexity.
@@ -34,6 +34,7 @@ control:
   # this block already existed
   channels:
     val: "generated text"
+    parens: "?"
 
   # prototype for file inclusion
   grammars:
@@ -88,6 +89,23 @@ Dyck:
   - val: "[{Dyck:1 .8 1.1}]"
   - val: ""
     freq: .1
+Dyck-2:
+  - val: "{Dyck-2:.8 1 1.2}{Dyck-2:.8 1 1.2}"
+  - val: "({Dyck-2:1 .8 1.1})"
+  - val: ""
+    freq: .1
+
+balanced|:
+  - val: "ERROR:[<0>]"
+    freq: "<lt(#0|0|1000|0)>"
+  - val: "[<0>:<gt(#0|0|1|0)>]"
+    freq: "<eq(#0|0|1000|0)>"
+  - val: "()[<0>:<gt(#0|0|1|0)>{balanced|<rpn(#0|1|-)>}]"
+    freq: "<gt(#0|0|1|0)>"
+  - val: "([<0>:<gt(#0|0|1|0)>{balanced|<rpn(#0|1|-)>}])"
+    freq: "<gt(#0|0|1|0)>"
+  - val: "[<0>:<gt(#0|0|1|0)>{balanced|<rpn(#0|1|-)>}]()"
+    freq: "<gt(#0|0|1|0)>"
 
 binPalindrome:
   - val: ""
