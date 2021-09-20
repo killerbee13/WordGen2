@@ -53,3 +53,6 @@ V^:
 
 test|:
   - val: "test|<0>"
+
+test1:
+  - val: "{test|1}"

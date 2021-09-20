@@ -77,9 +77,9 @@ void printHelpText() {
 }
 
 template <typename T>
-constexpr static bool is_optional = false;
+constexpr inline bool is_optional = false;
 template <typename T>
-constexpr static bool is_optional<std::optional<T>> = true;
+constexpr inline bool is_optional<std::optional<T>> = true;
 
 template <typename Parser>
 class ParserConstraint : public TCLAP::Constraint<string> {
@@ -436,33 +436,29 @@ int main(int argc, char** argv) {
 			// cout << "Using format " << kblib::quoted(fmt) << '\n';
 			if (command.getValue() == "gen"s) {
 				RandomGenerator rng(seed_data);
-				datafile Data{YAML::LoadFile(file.getValue()), rng};
-				std::unique_ptr<node> cmdroot;
-				auto rootnode = [&] {
-					if (root.getValue().find('{') != std::string::npos) {
-
-						cmdroot = std::make_unique<node>();
-						auto& tmp = *cmdroot;
-						tmp.name = "cmdline:" + root.getValue();
-						tmp.declared_argc = 0;
-						tmp.variadic = false;
-						tmp.vals.emplace_back(Data.bm.compile(root.getValue()));
-						tmp.freqs.emplace_back();
-						tmp.other_channels.emplace_back();
-
-						return cmdroot.get();
-					} else {
-						return Data.find_node(root.getValue());
+				auto d_file = YAML::LoadFile(file.getValue());
+				const auto& rootname = root.getValue();
+				const bool direct_ref = not kblib::contains(rootname, '{');
+				if (not direct_ref) {
+					d_file[":cmdline:"][0]["val"] = root.getValue();
+				}
+				datafile Data{d_file, rng};
+				node* rootnode;
+				if (direct_ref) {
+					rootnode = Data.find_node(rootname);
+					if (!rootnode) {
+						cerr << "Could not find node with no arguments named "
+						     << kblib::quoted(root.getValue()) << '\n';
+						cerr << "List of all nodes:\n";
+						for (const auto& [name, nodes] : Data.nodes) {
+							cerr << kblib::quoted(name) << '\t' << nodes.size()
+							     << '\n';
+						}
+						return 1;
 					}
-				}();
-				if (!rootnode) {
-					cerr << "Could not find node named "
-					     << kblib::quoted(root.getValue()) << '\n';
-					cerr << "List of all nodes:\n";
-					for (const auto& [name, nodes] : Data.nodes) {
-						cerr << kblib::quoted(name) << '\t' << nodes.size() << '\n';
-					}
-					return 1;
+				} else {
+					rootnode = Data.find_node(":cmdline:");
+					assert(rootnode);
 				}
 
 				if (HTMLMode.getValue()) {
@@ -475,18 +471,24 @@ int main(int argc, char** argv) {
 					}
 				}
 
-				double percentage{};
-				seconds time{};
-				if (progress.getValue() != "none") {
-					auto result = progress_parser.parse(progress.getValue());
-					if (auto pc = std::get_if<percent>(&result)) {
-						percentage = *pc;
-					} else if (auto t = std::get_if<seconds>(&result)) {
-						time = *t;
+				const auto [percentage_binding,
+				            time] = [&]() -> std::pair<double, seconds> {
+					using namespace std::chrono_literals;
+					if (progress.getValue() != "none") {
+						auto result = progress_parser.parse(progress.getValue());
+						if (auto pc = std::get_if<percent>(&result)) {
+							return {*pc, 0s};
+						} else if (auto t = std::get_if<seconds>(&result)) {
+							return {0., *t};
+						} else {
+							assert(false);
+						}
 					} else {
-						assert(false);
+						return {0, 0s};
 					}
-				}
+				}();
+				const auto percentage =
+				    percentage_binding; // work around lambda capture rules
 
 				using clock = std::chrono::steady_clock;
 				auto iterations_per_update = [&]() -> int {
