@@ -17,6 +17,7 @@ using is_input_iterator =
 template <typename I>
 constexpr bool is_input_iterator_v = is_input_iterator<I>::value;
 
+inline namespace fl_a {
 template <typename T, typename Allocator = std::allocator<T>>
 class floating_array : private std::deque<T, Allocator> {
  private:
@@ -76,42 +77,43 @@ class floating_array : private std::deque<T, Allocator> {
 	               const Allocator& alloc = Allocator())
 	    : BC(init, alloc), offset(o) {}
 
-	floating_array& operator=(const floating_array& other) = default;
-	floating_array& operator=(floating_array&& other) noexcept(
-	    std::allocator_traits<Allocator>::is_always_equal::value) = default;
-	floating_array& operator=(std::initializer_list<T> ilist) {
+	auto operator=(const floating_array& other) -> floating_array& = default;
+	auto operator=(floating_array&& other) noexcept(
+	    std::allocator_traits<Allocator>::is_always_equal::value)
+	    -> floating_array& = default;
+	auto operator=(std::initializer_list<T> ilist) -> floating_array& {
 		BC::operator=(ilist);
 		offset = 0;
 		return *this;
 	}
 
-	void assign(size_type count, const T& value) {
+	auto assign(size_type count, const T& value) -> void {
 		BC::assign(count, value);
 		offset = 0;
 	}
 	template <typename InputIt,
 	          typename = std::enable_if_t<is_input_iterator_v<InputIt>>>
-	void assign(InputIt first, InputIt last) {
+	auto assign(InputIt first, InputIt last) -> void {
 		BC::assign(first, last);
 		offset = 0;
 	}
-	void assign(std::initializer_list<T> ilist) {
+	auto assign(std::initializer_list<T> ilist) -> void {
 		BC::assign(ilist);
 		offset = 0;
 		return *this;
 	}
 
-	void assign(origin_tag o, size_type count, const T& value) {
+	auto assign(origin_tag o, size_type count, const T& value) -> void {
 		BC::assign(count, value);
 		offset = o.value;
 	}
 	template <typename InputIt,
 	          typename = std::enable_if_t<is_input_iterator_v<InputIt>>>
-	void assign(origin_tag o, InputIt first, InputIt last) {
+	auto assign(origin_tag o, InputIt first, InputIt last) -> void {
 		BC::assign(first, last);
 		offset = o.value;
 	}
-	void assign(origin_tag o, std::initializer_list<T> ilist) {
+	auto assign(origin_tag o, std::initializer_list<T> ilist) -> void {
 		BC::assign(ilist);
 		offset = o.value;
 		return *this;
@@ -119,10 +121,17 @@ class floating_array : private std::deque<T, Allocator> {
 
 	using BC::get_allocator;
 
-	reference at(index_type i) { return BC::at(i - offset); }
-	const_reference at(index_type i) const { return BC::at(i - offset); }
-	reference operator[](index_type i) { return BC::operator[](i - offset); }
-	const_reference operator[](index_type i) const {
+	[[nodiscard]] auto at(index_type i) -> reference {
+		return BC::at(i - offset);
+	}
+	[[nodiscard]] auto at(index_type i) const -> const_reference {
+		return BC::at(i - offset);
+	}
+	[[nodiscard]] auto operator[](index_type i) noexcept -> reference {
+		return BC::operator[](i - offset);
+	}
+	[[nodiscard]] auto operator[](index_type i) const noexcept
+	    -> const_reference {
 		return BC::operator[](i - offset);
 	}
 
@@ -140,35 +149,43 @@ class floating_array : private std::deque<T, Allocator> {
 
 	// If the range spans zero, returns an iterator to [0].
 	// Otherwise, returns end()
-	iterator zero() {
+	[[nodiscard]] auto zero() noexcept -> iterator {
 		if (low() < 0 && high() > 0) {
 			return begin() - low();
 		}
 		return end();
 	}
-	const_iterator zero() const {
+	[[nodiscard]] auto zero() const noexcept -> const_iterator {
 		if (low() < 0 && high() > 0) {
 			return begin() - low();
 		}
 		return end();
 	}
 
-	const_iterator czero() const { return zero(); }
-	reverse_iterator rzero() { return reverse_iterator(zero()); }
-	const_reverse_iterator rzero() const {
+	[[nodiscard]] auto czero() const noexcept -> const_iterator {
+		return zero();
+	}
+	[[nodiscard]] auto rzero() noexcept -> reverse_iterator {
+		return reverse_iterator(zero());
+	}
+	[[nodiscard]] auto rzero() const noexcept -> const_reverse_iterator {
 		return const_reverse_iterator(zero());
 	}
-	const_reverse_iterator crzero() const { return rzero(); }
+	[[nodiscard]] auto crzero() const noexcept -> const_reverse_iterator {
+		return rzero();
+	}
 
 	using BC::empty;
 	using BC::max_size;
 	using BC::shrink_to_fit;
 	using BC::size;
 
-	index_type high() const { return size() + offset; }
-	index_type low() const { return offset; }
+	[[nodiscard]] auto high() const noexcept -> index_type {
+		return size() + offset;
+	}
+	[[nodiscard]] auto low() const noexcept -> index_type { return offset; }
 
-	void clear() noexcept {
+	auto clear() noexcept -> void {
 		BC::clear();
 		offset = 0;
 	}
@@ -179,34 +196,39 @@ class floating_array : private std::deque<T, Allocator> {
 	using BC::pop_back;
 	using BC::push_back;
 
-	void push_front(const T& value) {
+	auto push_front(const T& value) -> void {
 		BC::push_front(value);
 		--offset;
 	}
-	void push_front(T&& value) {
+	auto push_front(T&& value) -> void {
 		BC::push_front(value);
 		--offset;
 	}
 
 	template <typename... Args>
-	reference emplace_front(Args&&... args) {
+	auto emplace_front(Args&&... args) -> reference {
 		BC::emplace_front(std::forward<Args>(args)...);
 		--offset;
 	}
 
-	void pop_front() {
+	auto pop_front() -> void {
 		BC::pop_front();
 		++offset;
 	}
 
-	void swap(floating_array& other) noexcept(
-	    std::allocator_traits<Allocator>::is_always_equal::value) {
+	auto swap(floating_array& other) noexcept(
+	    std::allocator_traits<Allocator>::is_always_equal::value) -> void {
 		using std::swap;
 		swap(static_cast<BC&>(*this), static_cast<BC&>(other));
 		swap(offset, other.offset);
 	}
 
-	friend bool operator==(const floating_array&, const floating_array&);
+	[[nodiscard]] friend bool operator==(const floating_array& lhs,
+	                                     const floating_array& rhs) {
+		return (lhs.low() == rhs.low()) &&
+		       (static_cast<std::deque<T, Allocator>&>(lhs) ==
+		        static_cast<std::deque<T, Allocator>&>(rhs));
+	}
 
 	~floating_array() = default;
 
@@ -215,50 +237,44 @@ class floating_array : private std::deque<T, Allocator> {
 };
 
 template <typename T, typename Alloc>
-bool operator==(const floating_array<T, Alloc>& lhs,
-                const floating_array<T, Alloc>& rhs) {
-	return (lhs.low() == rhs.low()) &&
-	       (static_cast<std::deque<T, Alloc>&>(lhs) ==
-	        static_cast<std::deque<T, Alloc>&>(rhs));
-}
-
-template <typename T, typename Alloc>
-bool operator!=(const floating_array<T, Alloc>& lhs,
-                const floating_array<T, Alloc>& rhs) {
+[[nodiscard]] bool operator!=(const floating_array<T, Alloc>& lhs,
+                              const floating_array<T, Alloc>& rhs) {
 	return !(lhs == rhs);
 }
 
 template <typename T, typename Alloc>
-bool operator<(const floating_array<T, Alloc>& lhs,
-               const floating_array<T, Alloc>& rhs) {
+[[nodiscard]] bool operator<(const floating_array<T, Alloc>& lhs,
+                             const floating_array<T, Alloc>& rhs) {
 	return std::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(),
 	                                    rhs.end());
 }
 
 template <typename T, typename Alloc>
-bool operator<=(const floating_array<T, Alloc>& lhs,
-                const floating_array<T, Alloc>& rhs) {
+[[nodiscard]] bool operator<=(const floating_array<T, Alloc>& lhs,
+                              const floating_array<T, Alloc>& rhs) {
 	return (lhs == rhs) || std::lexicographical_compare(lhs.begin(), lhs.end(),
 	                                                    rhs.begin(), rhs.end());
 }
 
 template <typename T, typename Alloc>
-bool operator>(const floating_array<T, Alloc>& lhs,
-               const floating_array<T, Alloc>& rhs) {
+[[nodiscard]] bool operator>(const floating_array<T, Alloc>& lhs,
+                             const floating_array<T, Alloc>& rhs) {
 	return std::lexicographical_compare(rhs.begin(), rhs.end(), lhs.begin(),
 	                                    lhs.end());
 }
 
 template <typename T, typename Alloc>
-bool operator>=(const floating_array<T, Alloc>& lhs,
-                const floating_array<T, Alloc>& rhs) {
+[[nodiscard]] bool operator>=(const floating_array<T, Alloc>& lhs,
+                              const floating_array<T, Alloc>& rhs) {
 	return (lhs == rhs) || std::lexicographical_compare(rhs.begin(), rhs.end(),
 	                                                    lhs.begin(), lhs.end());
 }
 
 template <typename T, typename Alloc>
-void swap(floating_array<T, Alloc>& lhs, floating_array<T, Alloc>& rhs) {
+auto swap(floating_array<T, Alloc>& lhs, floating_array<T, Alloc>& rhs)
+    -> void {
 	lhs.swap(rhs);
 }
+} // namespace fl_a
 
 #endif // FLOATING_ARRAY_H_INCLUDED_

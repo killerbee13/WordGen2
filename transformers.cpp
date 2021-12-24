@@ -20,7 +20,7 @@ using kblib::coerce;
 using kblib::lexical_coerce;
 using kblib::pop;
 
-[[nodiscard]] std::string stringize(const arg_t& arg) {
+[[nodiscard]] auto stringize(const arg_t& arg) -> std::string {
 	return kblib::visit2(
 	    arg, [](const std::string& str) { return str; },
 	    [](const std::vector<std::string>& vec) {
@@ -30,14 +30,14 @@ using kblib::pop;
 		    return kblib::concat(n->name, std::string(n->declared_argc, '|'),
 		                         kblib::repeat("..."s, n->variadic));
 	    },
-	    [](const std::unique_ptr<node>&) -> std::string {
+	    [](const std::unique_ptr<node> & /*unused*/) -> std::string {
 		    throw wordgen_error(ec::node_bad_cvt, "", "", "");
 	    },
 	    [](const wordgen_error& e) -> std::string { throw e; });
 }
 
-[[nodiscard]] static std::string stringize(const arg_t& arg,
-                                           const std::string& joiner) {
+[[nodiscard]] static auto stringize(const arg_t& arg, const std::string& joiner)
+    -> std::string {
 	return kblib::visit2(
 	    arg, [](const std::string& str) { return str; },
 	    [&joiner](const std::vector<std::string>& vec) {
@@ -50,13 +50,13 @@ using kblib::pop;
 		    return kblib::concat(n->name, std::string(n->declared_argc, '|'),
 		                         kblib::repeat("..."s, n->variadic));
 	    },
-	    [](const std::unique_ptr<node>&) -> std::string {
+	    [](const std::unique_ptr<node> & /*unused*/) -> std::string {
 		    throw wordgen_error(ec::node_bad_cvt, "", "", "");
 	    },
 	    [](const wordgen_error& e) -> std::string { throw e; });
 }
 
-[[nodiscard]] std::string stringize(arg_t&& arg) {
+[[nodiscard]] auto stringize(arg_t&& arg) -> std::string {
 	return kblib::visit2(
 	    std::move(arg), [](std::string&& str) { return std::move(str); },
 	    [](std::vector<std::string>&& vec) {
@@ -66,14 +66,14 @@ using kblib::pop;
 		    return kblib::concat(n->name, std::string(n->declared_argc, '|'),
 		                         kblib::repeat("..."s, n->variadic));
 	    },
-	    [](const std::unique_ptr<node>&) -> std::string {
+	    [](const std::unique_ptr<node> & /*unused*/) -> std::string {
 		    throw wordgen_error(ec::node_bad_cvt, "", "", "");
 	    },
 	    [](const wordgen_error& e) -> std::string { throw e; });
 }
 
-[[nodiscard]] static std::string stringize(arg_t&& arg,
-                                           const std::string& joiner) {
+[[nodiscard]] static auto stringize(arg_t&& arg, const std::string& joiner)
+    -> std::string {
 	return kblib::visit2(
 	    std::move(arg), [](std::string&& str) { return std::move(str); },
 	    [&joiner](std::vector<std::string>&& vec) {
@@ -86,13 +86,13 @@ using kblib::pop;
 		    return kblib::concat(n->name, std::string(n->declared_argc, '|'),
 		                         kblib::repeat("..."s, n->variadic));
 	    },
-	    [](const std::unique_ptr<node>&) -> std::string {
+	    [](const std::unique_ptr<node> & /*unused*/) -> std::string {
 		    throw wordgen_error(ec::node_bad_cvt, "", "", "");
 	    },
 	    [](const wordgen_error& e) -> std::string { throw e; });
 }
 
-[[nodiscard, maybe_unused]] static arg_t to_string(const arg_t& arg) {
+[[nodiscard, maybe_unused]] static auto to_string(const arg_t& arg) -> arg_t {
 	return kblib::visit2(
 	    arg, [](const std::string& str) -> arg_t { return str; },
 	    [](const std::vector<std::string>& vec) -> arg_t {
@@ -102,13 +102,13 @@ using kblib::pop;
 		    return kblib::concat(n->name, std::string(n->declared_argc, '|'),
 		                         kblib::repeat("..."s, n->variadic));
 	    },
-	    [](const std::unique_ptr<node>&) -> arg_t {
+	    [](const std::unique_ptr<node> & /*unused*/) -> arg_t {
 		    return wordgen_error(ec::node_bad_cvt, "", "", "");
 	    },
 	    [](const wordgen_error& e) -> arg_t { return e; });
 }
 
-[[nodiscard, maybe_unused]] static arg_t to_string(arg_t&& arg) {
+[[nodiscard, maybe_unused]] static auto to_string(arg_t&& arg) -> arg_t {
 	return kblib::visit2(
 	    std::move(arg),
 	    [](std::string&& str) -> arg_t { return std::move(str); },
@@ -127,7 +127,7 @@ using kblib::pop;
 		    return kblib::concat(n->name, std::string(n->declared_argc, '|'),
 		                         kblib::repeat("..."s, n->variadic));
 	    },
-	    [](const std::unique_ptr<node>&) -> arg_t {
+	    [](const std::unique_ptr<node> & /*unused*/) -> arg_t {
 		    return wordgen_error(ec::node_bad_cvt, "", "", "");
 	    },
 	    [](const wordgen_error& e) -> arg_t { return e; });
@@ -149,7 +149,8 @@ using kblib::pop;
 // });
 // }
 
-[[nodiscard]] static std::vector<std::string> flatten_impl(argslist args) {
+[[nodiscard]] static auto flatten_impl(argslist args)
+    -> std::vector<std::string> {
 	return std::accumulate(
 	    args.begin(), args.end(), std::vector<std::string>{},
 	    [](std::vector<std::string> vec, const arg_t& a) {
@@ -159,7 +160,7 @@ using kblib::pop;
 			        vec.insert(vec.end(), v.begin(), v.end());
 		        },
 		        [&](const node* n) { vec.push_back(stringize(n)); },
-		        [](const std::unique_ptr<node>&) {
+		        [](const std::unique_ptr<node>& /*unused*/) {
 			        throw wordgen_error(ec::node_bad_cvt, "", "", "");
 		        },
 		        [](const wordgen_error& e) { throw e; });
@@ -167,7 +168,7 @@ using kblib::pop;
 	    });
 }
 
-[[nodiscard]] static arg_t flatten(argslist args) {
+[[nodiscard]] static auto flatten(argslist args) -> arg_t {
 	try {
 		return flatten_impl(std::move(args));
 	} catch (const wordgen_error& e) {
@@ -175,7 +176,7 @@ using kblib::pop;
 	}
 }
 
-[[nodiscard]] static std::vector<std::string> listize(arg_t arg) {
+[[nodiscard]] static auto listize(arg_t arg) -> std::vector<std::string> {
 	return kblib::visit2(
 	    std::move(arg),
 	    [](std::string&& s) -> std::vector<std::string> {
@@ -189,13 +190,14 @@ using kblib::pop;
 	    [](const node* n) -> std::vector<std::string> {
 		    return std::vector<std::string>{stringize(n)};
 	    },
-	    [](const std::unique_ptr<node>&) -> std::vector<std::string> {
+	    [](const std::unique_ptr<node> &
+	       /*unused*/) -> std::vector<std::string> {
 		    throw wordgen_error(ec::node_bad_cvt, "", "", "");
 	    },
 	    [](const wordgen_error& e) -> std::vector<std::string> { throw e; });
 }
 
-[[nodiscard]] arg_t Echo::operator()(argslist v) const {
+[[nodiscard]] auto Echo::operator()(argslist v) const -> arg_t {
 	try {
 		std::string ret;
 		std::copy(v.begin(), v.end(), kblib::consumer([&](arg_t& a) {
@@ -207,7 +209,7 @@ using kblib::pop;
 	}
 }
 
-[[nodiscard]] arg_t Evaluator::operator()(argslist v) const {
+[[nodiscard]] auto Evaluator::operator()(argslist v) const -> arg_t {
 	if (v.empty()) {
 		return wordgen_error(ec::invoke_null, "", "", "");
 	}
@@ -230,7 +232,7 @@ using kblib::pop;
 	}
 }
 
-[[nodiscard]] static arg_t concat(argslist v) {
+[[nodiscard]] static auto concat(argslist v) -> arg_t {
 	try {
 		return std::accumulate(
 		    v.begin(), v.end(), std::string{},
@@ -240,7 +242,7 @@ using kblib::pop;
 	}
 }
 
-[[nodiscard]] static arg_t repeat(argslist args) {
+[[nodiscard]] static auto repeat(argslist args) -> arg_t {
 	if (args.size() % 2) {
 		args.push_back("1"s); // handle odd lists by adding the last element once
 	}
@@ -262,7 +264,7 @@ using kblib::pop;
 	return out;
 }
 
-[[nodiscard]] static arg_t len(argslist args) {
+[[nodiscard]] static auto len(argslist args) -> arg_t {
 	if (args.size() > 1) {
 		return wordgen_error(ec::too_many_args, "len",
 		                     std::to_string(args.size()), "");
@@ -271,7 +273,7 @@ using kblib::pop;
 		                     std::to_string(args.size()), "");
 	}
 	return kblib::visit2(
-	    args[0], [](const std::string&) -> arg_t { return "1"s; },
+	    args[0], [](const std::string & /*unused*/) -> arg_t { return "1"s; },
 	    [](const std::vector<std::string>& vec) -> arg_t {
 		    return std::to_string(vec.size());
 	    },
@@ -284,12 +286,14 @@ using kblib::pop;
 
 template <typename T>
 struct power {
-	[[nodiscard]] T operator()(const T& l, const T& r) { return std::pow(l, r); }
+	[[nodiscard]] auto operator()(const T& l, const T& r) -> T {
+		return std::pow(l, r);
+	}
 };
 
 // left fold
 template <typename op, int init>
-[[nodiscard]] arg_t left_fold(argslist args) {
+[[nodiscard]] auto left_fold(argslist args) -> arg_t {
 	try {
 		auto flat = flatten_impl(std::move(args));
 		return kblib::toStr(
@@ -325,7 +329,7 @@ template <typename op, int init>
 }
 
 template <typename op>
-[[nodiscard]] arg_t left_fold(argslist args) {
+[[nodiscard]] auto left_fold(argslist args) -> arg_t {
 	try {
 		auto flat = flatten_impl(std::move(args));
 		return kblib::toStr(std::accumulate(
@@ -338,7 +342,7 @@ template <typename op>
 	}
 }
 
-[[nodiscard]] static arg_t select_(argslist args) {
+[[nodiscard]] static auto select_(argslist args) -> arg_t {
 	try {
 		return std::move(
 		    args.at(1 + pFromStr(unsigned, stringize(std::move(args.at(0))))));
@@ -352,12 +356,12 @@ template <typename op>
 	}
 }
 
-[[nodiscard]] static arg_t which(argslist args) {
+[[nodiscard]] static auto which(argslist args) -> arg_t {
 	return std::to_string(
 	    kblib::find_in(args.begin() + 1, args.end(), args.at(0)));
 }
 
-[[nodiscard]] static arg_t normalizeNum(argslist args) {
+[[nodiscard]] static auto normalizeNum(argslist args) -> arg_t {
 	if (args.size() > 1) {
 		return wordgen_error(ec::too_many_args, "num",
 		                     std::to_string(args.size()), "");
@@ -365,7 +369,7 @@ template <typename op>
 	return kblib::toStr(pFromStr(double, stringize(args[0])));
 }
 
-[[nodiscard]] static arg_t greater(argslist args) {
+[[nodiscard]] static auto greater(argslist args) -> arg_t {
 	if (args.size() > 4) {
 		return wordgen_error(ec::too_many_args, "gt", std::to_string(args.size()),
 		                     "");
@@ -380,7 +384,7 @@ template <typename op>
 		return std::move(args[3]);
 	}
 }
-[[nodiscard]] static arg_t lesser(argslist args) {
+[[nodiscard]] static auto lesser(argslist args) -> arg_t {
 	if (args.size() > 4) {
 		return wordgen_error(ec::too_many_args, "lt", std::to_string(args.size()),
 		                     "");
@@ -395,7 +399,7 @@ template <typename op>
 		return std::move(args[3]);
 	}
 }
-[[nodiscard]] static arg_t equal(argslist args) {
+[[nodiscard]] static auto equal(argslist args) -> arg_t {
 	if (args.size() > 4) {
 		return wordgen_error(ec::too_many_args, "eq", std::to_string(args.size()),
 		                     "");
@@ -409,7 +413,7 @@ template <typename op>
 		return std::move(args[3]);
 	}
 }
-[[nodiscard]] static arg_t nequal(argslist args) {
+[[nodiscard]] static auto nequal(argslist args) -> arg_t {
 	if (args.size() > 4) {
 		return wordgen_error(ec::too_many_args, "ne", std::to_string(args.size()),
 		                     "");
@@ -480,36 +484,42 @@ static icu::UnicodeString math(const std::vector<param>& p, int s, const ArgsTyp
 // variant value type
 using math_type = std::variant<double, std::string>;
 
-[[nodiscard]] static bool is_operator(char c) {
+[[nodiscard]] static auto is_operator(char c) -> bool {
 	static const std::string ops = "+-*/^.";
 	return ops.find(c) != std::string::npos;
 }
 
-[[nodiscard]] static math_type plus(const math_type& v1, const math_type& v2) {
+[[nodiscard]] static auto plus(const math_type& v1, const math_type& v2)
+    -> math_type {
 	return lexical_coerce<double>(v1) + lexical_coerce<double>(v2);
 }
-[[nodiscard]] static math_type minus(const math_type& v1, const math_type& v2) {
+[[nodiscard]] static auto minus(const math_type& v1, const math_type& v2)
+    -> math_type {
 	return lexical_coerce<double>(v1) - lexical_coerce<double>(v2);
 }
-[[nodiscard]] static math_type mul(const math_type& v1, const math_type& v2) {
+[[nodiscard]] static auto mul(const math_type& v1, const math_type& v2)
+    -> math_type {
 	return lexical_coerce<double>(v1) * lexical_coerce<double>(v2);
 }
-[[nodiscard]] static math_type div(const math_type& v1, const math_type& v2) {
+[[nodiscard]] static auto div(const math_type& v1, const math_type& v2)
+    -> math_type {
 	auto rhs = lexical_coerce<double>(v2);
 	if (rhs == 0) {
 		throw wordgen_error(ec::m_divzero, "", "", "");
 	}
 	return lexical_coerce<double>(v1) / rhs;
 }
-[[nodiscard]] static math_type pow(const math_type& v1, const math_type& v2) {
+[[nodiscard]] static auto pow(const math_type& v1, const math_type& v2)
+    -> math_type {
 	return std::pow(lexical_coerce<double>(v1), lexical_coerce<double>(v2));
 }
-[[nodiscard]] static math_type cat(const math_type& v1, const math_type& v2) {
+[[nodiscard]] static auto cat(const math_type& v1, const math_type& v2)
+    -> math_type {
 	return lexical_coerce<std::string>(v1) + lexical_coerce<std::string>(v2);
 }
 
-[[nodiscard]] static arg_t pn(argslist args) {
-	auto check_pn = [](const std::vector<std::string> tokens) {
+[[nodiscard]] static auto pn(argslist args) -> arg_t {
+	auto check_pn = [](std::vector<std::string> tokens) {
 		int expected_vals = 1;
 		for (const auto& tok : tokens) {
 			if (expected_vals == 0) {
@@ -600,7 +610,7 @@ using math_type = std::variant<double, std::string>;
 	}
 }
 
-[[nodiscard]] static arg_t rpn(argslist args) {
+[[nodiscard]] static auto rpn(argslist args) -> arg_t {
 	vstack<math_type> valstack;
 	try {
 		for (const auto& a : flatten_impl(std::move(args))) {
@@ -639,7 +649,7 @@ using math_type = std::variant<double, std::string>;
 	}
 }
 
-[[nodiscard]] static bool truthy(const arg_t& arg) {
+[[nodiscard]] static auto truthy(const arg_t& arg) -> bool {
 	auto str = stringize(arg);
 	if (str.empty())
 		return false;
@@ -652,7 +662,7 @@ using math_type = std::variant<double, std::string>;
 	return true;
 }
 
-[[nodiscard]] static arg_t if_(argslist args) {
+[[nodiscard]] static auto if_(argslist args) -> arg_t {
 	if (args.size() > 3) {
 		return wordgen_error(ec::too_many_args, "if", std::to_string(args.size()),
 		                     "");
@@ -663,7 +673,7 @@ using math_type = std::variant<double, std::string>;
 	return std::move(truthy(args[0]) ? args[1] : args[2]);
 }
 
-[[nodiscard]] static arg_t ifn(argslist args) {
+[[nodiscard]] static auto ifn(argslist args) -> arg_t {
 	if (args.size() > 3) {
 		return wordgen_error(ec::too_many_args, "ifn",
 		                     std::to_string(args.size()), "");
@@ -674,7 +684,7 @@ using math_type = std::variant<double, std::string>;
 	return std::move((!truthy(args[0])) ? args[1] : args[2]);
 }
 
-[[nodiscard]] static arg_t negate(argslist args) {
+[[nodiscard]] static auto negate(argslist args) -> arg_t {
 
 	if (args.size() > 1) {
 		return wordgen_error(ec::too_many_args, "not",
@@ -686,7 +696,7 @@ using math_type = std::variant<double, std::string>;
 	return (!truthy(args[0])) ? "1" : "0";
 }
 
-[[nodiscard, maybe_unused]] static arg_t subscript(argslist args) {
+[[nodiscard, maybe_unused]] static auto subscript(argslist args) -> arg_t {
 	if (args.size() < 2) {
 		return wordgen_error(ec::not_enough_args, "[]",
 		                     std::to_string(args.size()), "");
@@ -702,18 +712,19 @@ using math_type = std::variant<double, std::string>;
 	    },
 	    [&](const std::vector<std::string>& idxs) -> arg_t {
 		    std::vector<std::string> retvals;
-		    for (auto idx : idxs) {
+		    retvals.reserve(idxs.size());
+		    for (const auto& idx : idxs) {
 			    retvals.push_back(list.at(pFromStr(unsigned, idx)));
 		    }
 		    return retvals;
 	    },
-	    [&](const node*) -> arg_t {
+	    [&](const node * /*unused*/) -> arg_t {
 		    return wordgen_error(ec::bad_arg_type, "[]", "", "");
 	    },
 	    [](wordgen_error& e) -> arg_t { return std::move(e); });
 }
 
-[[nodiscard]] static arg_t replacer(argslist args) {
+[[nodiscard]] static auto replacer(argslist args) -> arg_t {
 	if (!(args.size() % 2)) {
 		return wordgen_error(ec::unpaired_args, "replace",
 		                     std::to_string(args.size()),
@@ -730,7 +741,8 @@ using math_type = std::variant<double, std::string>;
 	return str;
 }
 
-[[nodiscard, maybe_unused]] static arg_t polychannel_literal(argslist args) {
+[[nodiscard, maybe_unused]] static auto polychannel_literal(argslist args)
+    -> arg_t {
 	// Replace literal nodes with an inline syntax, using template-strings.
 	// ex: <lit(val|a|ipa|a)>
 	// These control characters will be interpreted by the noderef layer.
@@ -751,9 +763,10 @@ using math_type = std::variant<double, std::string>;
 	return out;
 }
 
-[[nodiscard]] tmap<std::string, std::unique_ptr<transformer>>
-default_transformers(bytecode_machine* owner, [[maybe_unused]] datafile* df,
-                     RandomGenerator& rng) {
+[[nodiscard]] auto default_transformers(bytecode_machine* owner,
+                                        [[maybe_unused]] datafile* df,
+                                        RandomGenerator& rng)
+    -> tmap<std::string, std::unique_ptr<transformer>> {
 	tmap<std::string, std::unique_ptr<transformer>> transformers;
 
 	transformers.emplace("cat", make_transformer(concat));
@@ -1014,20 +1027,21 @@ default_transformers(bytecode_machine* owner, [[maybe_unused]] datafile* df,
 	return transformers;
 }
 
-[[nodiscard]] std::vector<std::pair<std::string, int>> default_names() {
+[[nodiscard]] auto default_names() -> std::vector<std::pair<std::string, int>> {
 	return {{"lb", -15}, {"rb", -14}, {"b", -13}, {"p", -12}, {"lt", -11},
 	        {"gt", -10}, {"d", -9},   {"D", -8},  {"e", -7},  {"E", -6},
 	        {"c", -5},   {"C", -4},   {"a", -3},  {"A", -2},  {"...", -1}};
 }
 
-[[nodiscard]] int bytecode_machine::min_argument() const {
+[[nodiscard]] auto bytecode_machine::min_argument() const -> int {
 	assert(!arg_names.empty());
 	return std::min_element(arg_names.begin(), arg_names.end(),
 	                        [](auto& l, auto& r) { return l.second < r.second; })
 	    ->second;
 }
 
-ArgsType copy(const ArgsType& special, const std::vector<std::string>& vals) {
+auto copy(const ArgsType& special, const std::vector<std::string>& vals)
+    -> ArgsType {
 	ArgsType ret{origin_tag{special.low()}};
 	for (auto i = special.low(); i < 0; ++i) {
 		ret.push_back(special[i]);
@@ -1038,8 +1052,8 @@ ArgsType copy(const ArgsType& special, const std::vector<std::string>& vals) {
 
 template <typename InputIt1, typename InputIt2, typename OutputIt1,
           typename OutputIt2>
-void set_sieve(InputIt1 first1, InputIt1 last1, InputIt2 first2, InputIt2 last2,
-               OutputIt1 out1, OutputIt2 out2) {
+auto set_sieve(InputIt1 first1, InputIt1 last1, InputIt2 first2, InputIt2 last2,
+               OutputIt1 out1, OutputIt2 out2) -> void {
 	while (first1 != last1) {
 		if (first2 == last2) {
 			std::copy(first1, last1, out1);
@@ -1059,9 +1073,9 @@ void set_sieve(InputIt1 first1, InputIt1 last1, InputIt2 first2, InputIt2 last2,
 
 template <typename InputIt1, typename InputIt2, typename OutputIt1,
           typename OutputIt2, typename Compare>
-void set_copy_and_difference(InputIt1 first1, InputIt1 last1, InputIt2 first2,
+auto set_copy_and_difference(InputIt1 first1, InputIt1 last1, InputIt2 first2,
                              InputIt2 last2, OutputIt1 out1, OutputIt2 out2,
-                             Compare comp) {
+                             Compare comp) -> void {
 	while (first1 != last1) {
 		if (first2 == last2) {
 			std::copy(first1, last1, out1);
@@ -1081,7 +1095,7 @@ void set_copy_and_difference(InputIt1 first1, InputIt1 last1, InputIt2 first2,
 	std::copy(first2, last2, out2);
 }
 
-Word ReplaceStage::operator()(const Word& word) const {
+auto ReplaceStage::operator()(const Word& word) const -> Word {
 	Word ret = word;
 	for (auto& [ch, act] : actions) {
 		auto& chname = datafile::ch_db()[ch];
@@ -1125,8 +1139,8 @@ Word ReplaceStage::operator()(const Word& word) const {
 	return ret;
 }
 
-Word datafile::transform(Word word, [[maybe_unused]] bool keephist,
-                         [[maybe_unused]] std::string_view sep) const {
+auto datafile::transform(Word word, [[maybe_unused]] bool keephist,
+                         [[maybe_unused]] std::string_view sep) const -> Word {
 	// The 'freq' channel is special during generation, but not during
 	// formatting, so we stringize it here.
 	word.data.insert_or_assign("freq"_ch, std::to_string(word.freq));

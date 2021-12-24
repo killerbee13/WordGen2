@@ -70,7 +70,7 @@ using namespace std::string_literals;
  *
  */
 
-void printHelpText() {
+auto printHelpText() -> void {
 #include "helptext.inc"
 	std::cout << "Extended help for wordgen v" << vnum << '\n'
 	          << std::string_view{help_text, sizeof(help_text)};
@@ -95,11 +95,11 @@ class ParserConstraint : public TCLAP::Constraint<string> {
 	    : _parser(std::move(par)), _usage(std::move(usage)),
 	      _desc(std::move(desc)) {}
 
-	auto parse(const std::string& val) const -> decltype(auto) {
+	[[nodiscard]] auto parse(const std::string& val) const -> decltype(auto) {
 		return _parser(val);
 	}
 
-	auto check(const std::string& val) const -> bool override {
+	[[nodiscard]] auto check(const std::string& val) const -> bool override {
 		try {
 			auto result = _parser(val);
 
@@ -129,9 +129,11 @@ class ParserConstraint : public TCLAP::Constraint<string> {
 		}
 	}
 
-	auto shortID() const -> std::string override { return _usage; }
+	[[nodiscard]] auto shortID() const -> std::string override { return _usage; }
 
-	auto description() const -> std::string override { return _desc; }
+	[[nodiscard]] auto description() const -> std::string override {
+		return _desc;
+	}
 
  private:
 	Parser _parser;
@@ -143,7 +145,7 @@ struct none {};
 STRONG_TYPE(percent, double);
 using seconds = std::chrono::duration<double>;
 
-int main(int argc, char** argv) {
+auto main(int argc, char** argv) -> int {
 	// c_test_func();
 
 	try {
@@ -153,46 +155,47 @@ int main(int argc, char** argv) {
 		                   " a context-free grammar",
 		                   ' ', vnum);
 
-		TCLAP::UnlabeledValueArg<string> file(
+		const TCLAP::UnlabeledValueArg<string> file(
 		    "file",
 		    "The datafile to use, or 'help', which will print extended "
 		    "information.",
 		    true, "", "filename|help", cmd);
-		TCLAP::UnlabeledValueArg<string> root("root", "Root node", true, "",
-		                                      "root", cmd);
+		const TCLAP::UnlabeledValueArg<string> root("root", "Root node", true, "",
+		                                            "root", cmd);
 		std::vector<std::string> commands_allowed{"gen", "list", "diag", "show",
 		                                          "xform"};
 		TCLAP::ValuesConstraint<string> commands(commands_allowed);
-		TCLAP::UnlabeledValueArg<string> command("command", "command", false,
-		                                         "gen", &commands, cmd);
+		const TCLAP::UnlabeledValueArg<string> command(
+		    "command", "command", false, "gen", &commands, cmd);
 
-		TCLAP::MultiArg<string> channels("c", "channel", "print CHANNEL", false,
-		                                 "CHANNEL", cmd);
-		TCLAP::SwitchArg ipaMode("p", "ipa", "print IPA transcriptions (-c ipa)",
-		                         cmd);
-		TCLAP::SwitchArg showFreqs("f", "freqs",
-		                           "print calculated frequencies (-c freq)", cmd);
-		TCLAP::SwitchArg allChannels(
+		const TCLAP::MultiArg<string> channels("c", "channel", "print CHANNEL",
+		                                       false, "CHANNEL", cmd);
+		const TCLAP::SwitchArg ipaMode("p", "ipa",
+		                               "print IPA transcriptions (-c ipa)", cmd);
+		const TCLAP::SwitchArg showFreqs(
+		    "f", "freqs", "print calculated frequencies (-c freq)", cmd);
+		const TCLAP::SwitchArg allChannels(
 		    "C", "printAll",
 		    "print all channels present (overrides -c, -p, -f, -V, -F)", cmd);
-		TCLAP::ValueArg<int> depth(
+		const TCLAP::ValueArg<int> depth(
 		    "d", "depth",
 		    "maximum recursion depth (defaults to 24, or equal to expansion "
 		    "limit if -e is used without -d.)",
 		    false, -1, "int", cmd);
-		TCLAP::ValueArg<int> expansions(
+		const TCLAP::ValueArg<int> expansions(
 		    "e", "expansions",
 		    "maximum number of expansions (implies "
 		    "-d equal to -e if used alone) (defaults to depth^2)",
 		    false, -1, "int", cmd);
-		TCLAP::SwitchArg HTMLMode("H", "html", "write output as HTML table", cmd);
-		TCLAP::ValueArg<int> num("n", "num", "number of words to generate", false,
-		                         1, "int", cmd);
-		TCLAP::SwitchArg noVal("V", "noVal", "suppress implicit 'val' printing",
-		                       cmd);
-		TCLAP::SwitchArg quiet("q", "quiet", "don't print the header", cmd);
-		TCLAP::SwitchArg silent("Q", "silent",
-		                        "don't print anything except diagnostics", cmd);
+		const TCLAP::SwitchArg HTMLMode("H", "html", "write output as HTML table",
+		                                cmd);
+		const TCLAP::ValueArg<int> num("n", "num", "number of words to generate",
+		                               false, 1, "int", cmd);
+		const TCLAP::SwitchArg noVal("V", "noVal",
+		                             "suppress implicit 'val' printing", cmd);
+		const TCLAP::SwitchArg quiet("q", "quiet", "don't print the header", cmd);
+		const TCLAP::SwitchArg silent(
+		    "Q", "silent", "don't print anything except diagnostics", cmd);
 
 		auto progress_parser = ParserConstraint{
 		    [](std::string_view val)
@@ -242,59 +245,61 @@ int main(int argc, char** argv) {
 		assert(not progress_parser.check(""));
 		assert(not progress_parser.check("2"));
 
-		TCLAP::ValueArg<string> progress(
+		const TCLAP::ValueArg<string> progress(
 		    "i", "progress",
 		    "print periodic progress updates (works best with -Q)", false, "none",
 		    &progress_parser, cmd);
 
-		TCLAP::ValueArg<string> fstr("F", "fmt",
-		                             "format string for printing words", false,
-		                             "", "fmt_str", cmd);
-		TCLAP::ValueArg<string> hfstr("", "hfmt", "format string for the header",
-		                              false, "", "fmt_str", cmd);
+		const TCLAP::ValueArg<string> fstr("F", "fmt",
+		                                   "format string for printing words",
+		                                   false, "", "fmt_str", cmd);
+		const TCLAP::ValueArg<string> hfstr("", "hfmt",
+		                                    "format string for the header", false,
+		                                    "", "fmt_str", cmd);
 		std::vector<std::string> loglevels_allowed{
 		    "none", "err", "error", "warn", "notice", "info", "debug"};
 		TCLAP::ValuesConstraint<string> loglevels(loglevels_allowed);
-		TCLAP::ValueArg<string> loglevel(
+		const TCLAP::ValueArg<string> loglevel(
 		    "l", "loglevel", "Set the logging level. Defaults to 'notice'.",
 		    false, "notice", &loglevels, cmd);
 
-		TCLAP::SwitchArg listZeros("0", "listZeros",
-		                           "list: include 0-frequency values. NYI", cmd);
+		const TCLAP::SwitchArg listZeros(
+		    "0", "listZeros", "list: include 0-frequency values. NYI", cmd);
 
-		TCLAP::SwitchArg dumpREs("", "regex",
-		                         "diag: Dump regular expressions. NYI", cmd);
-		TCLAP::SwitchArg dumpNodes("", "nodes", "diag: Dump switching nodes. NYI",
-		                           cmd);
-		TCLAP::SwitchArg testREs(
+		const TCLAP::SwitchArg dumpREs(
+		    "", "regex", "diag: Dump regular expressions. NYI", cmd);
+		const TCLAP::SwitchArg dumpNodes("", "nodes",
+		                                 "diag: Dump switching nodes. NYI", cmd);
+		const TCLAP::SwitchArg testREs(
 		    "", "retest", "diag: Apply tranformations from CHANNELS to input",
 		    cmd);
-		TCLAP::ValueArg<string> check_REs(
+		const TCLAP::ValueArg<string> check_REs(
 		    "", "checktokens",
 		    "diag: Check the regexes used for tokenization for correctness",
 		    false, "", "filename", cmd);
-		TCLAP::MultiArg<string> testParser(
+		const TCLAP::MultiArg<string> testParser(
 		    "", "tstr", "diag: Test template parser with file(s)", false,
 		    "filename", cmd);
 
-		TCLAP::SwitchArg EbnfExport("", "bnf",
-		                            "diag: Export to EBNF (val only). NYI", cmd);
-		TCLAP::SwitchArg dumpfmt("", "dumpfmt",
-		                         "diag: Show the effective format string.", cmd);
+		const TCLAP::SwitchArg EbnfExport(
+		    "", "bnf", "diag: Export to EBNF (val only). NYI", cmd);
+		const TCLAP::SwitchArg dumpfmt(
+		    "", "dumpfmt", "diag: Show the effective format string.", cmd);
 
-		TCLAP::SwitchArg showPaths("P", "path", "Print paths (-c path)", cmd);
-		TCLAP::SwitchArg keepHistory(
+		const TCLAP::SwitchArg showPaths("P", "path", "Print paths (-c path)",
+		                                 cmd);
+		const TCLAP::SwitchArg keepHistory(
 		    "K", "keepHistory",
 		    "Print intermediate tranformations (may be hard to read)", cmd);
-		TCLAP::ValueArg<string> KHSep("", "KHSep",
-		                              "Separator between transformation stages",
-		                              false, " → ", "string", cmd);
-		TCLAP::ValueArg<string> seed("r", "seed", "Random seed", false, "",
-		                             "seed", cmd);
+		const TCLAP::ValueArg<string> KHSep(
+		    "", "KHSep", "Separator between transformation stages", false, " → ",
+		    "string", cmd);
+		const TCLAP::ValueArg<string> seed("r", "seed", "Random seed", false, "",
+		                                   "seed", cmd);
 
 		cmd.parse(argc, argv);
 
-		boost::locale::generator gen;
+		const boost::locale::generator gen;
 		std::locale::global(gen(""));
 
 		if (file.getValue() == "help") {
@@ -302,7 +307,7 @@ int main(int argc, char** argv) {
 			return EXIT_SUCCESS;
 		}
 
-		bool noheader = quiet or silent;
+		const bool noheader = quiet or silent;
 
 		std::vector<std::string> printChannels;
 		if (!noVal.getValue()) {
@@ -431,8 +436,8 @@ int main(int argc, char** argv) {
 				}
 				return out;
 			};
-			string fmt = gen_format(fstr.getValue(), false);
-			string hfmt = gen_format(hfstr.getValue(), true);
+			const string fmt = gen_format(fstr.getValue(), false);
+			const string hfmt = gen_format(hfstr.getValue(), true);
 			// cout << "Using format " << kblib::quoted(fmt) << '\n';
 			if (command.getValue() == "gen"s) {
 				RandomGenerator rng(seed_data);
@@ -444,6 +449,7 @@ int main(int argc, char** argv) {
 				}
 				datafile Data{d_file, rng};
 				node* rootnode;
+				std::vector<std::string> p_args;
 				if (direct_ref) {
 					rootnode = Data.find_node(rootname);
 					if (!rootnode) {
@@ -455,6 +461,8 @@ int main(int argc, char** argv) {
 							     << '\n';
 						}
 						return 1;
+					}
+					if (kblib::contains_any(rootname, "|:!")) {
 					}
 				} else {
 					rootnode = Data.find_node(":cmdline:");
@@ -495,7 +503,7 @@ int main(int argc, char** argv) {
 					if (percentage == 0) {
 						return kblib::max;
 					} else {
-						return num.getValue() * percentage / 100;
+						return static_cast<int>(num.getValue() * percentage / 100);
 					}
 				}();
 
@@ -531,7 +539,7 @@ int main(int argc, char** argv) {
 				}
 
 				using std::chrono::duration_cast;
-				auto t_begin = clock::now();
+				const auto t_begin = clock::now();
 				auto t_last_updated = clock::now();
 
 				auto print_update = [&](const auto n, const auto t_now) {
@@ -539,7 +547,7 @@ int main(int argc, char** argv) {
 					          << std::setfill(' ') << std::right << n << " / "
 					          << num.getValue() << " words [ " << std::fixed
 					          << std::setprecision(percent_precision);
-					auto current_percent = 100. * n / num.getValue();
+					const auto current_percent = 100. * n / num.getValue();
 					if (percentage != 0 and n != num.getValue()) {
 						std::cout << ' ';
 					}
@@ -562,7 +570,7 @@ int main(int argc, char** argv) {
 
 					try {
 						int e{};
-						auto w = format(
+						const auto w = format(
 						    Data.generate(rng, counters{cdepth, cexps, &e}, *rootnode,
 						                  {}, {}, keepHistory.getValue(),
 						                  KHSep.getValue()),
@@ -588,7 +596,7 @@ int main(int argc, char** argv) {
 
 			} else if (command.getValue() == "list"s) {
 				RandomGenerator rng(seed_data);
-				datafile Data{YAML::LoadFile(file.getValue()), rng};
+				const datafile Data{YAML::LoadFile(file.getValue()), rng};
 				auto* node = Data.find_node(root.getValue());
 				if (!node) {
 					cerr << "Could not find node named "
@@ -611,8 +619,9 @@ int main(int argc, char** argv) {
 				}
 
 				int e{};
-				for (auto word : enumerate(Data, counters{cdepth, cexps, &e}, *node,
-				                           {}, {}, listZeros.getValue())) {
+				for (const auto& word :
+				     enumerate(Data, counters{cdepth, cexps, &e}, *node, {}, {},
+				               listZeros.getValue())) {
 					auto w = format(Data.transform(word, keepHistory.getValue(),
 					                               KHSep.getValue()),
 					                fmt);
@@ -627,7 +636,7 @@ int main(int argc, char** argv) {
 
 			} else if (command.getValue() == "diag"s) {
 				RandomGenerator rng;
-				bytecode_machine BM(nullptr, rng);
+				const bytecode_machine BM(nullptr, rng);
 				if (auto& tests = testParser.getValue(); !tests.empty()) {
 					for (auto& t : tests) {
 						try {

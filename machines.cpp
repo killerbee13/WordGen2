@@ -7,8 +7,8 @@
 
 namespace fsm {
 
-std::string defaultPlaceholder(std::string_view pattern,
-                               std::string_view fill) {
+auto defaultPlaceholder(std::string_view pattern, std::string_view fill)
+    -> std::string {
 	using namespace std::literals;
 	enum { start, backslash, lbe, rbe, lb, backslashlb } s = start;
 	std::string out;
@@ -73,7 +73,7 @@ std::string defaultPlaceholder(std::string_view pattern,
 	return out;
 }
 
-std::string toStr(char32_t c) {
+auto toStr(char32_t c) -> std::string {
 	std::string c_asStr;
 	utf8::append(c, std::back_inserter(c_asStr));
 	return c_asStr;
@@ -91,7 +91,7 @@ auto utf8_end(std::string_view input)
 	                                                  input.end());
 }
 
-[[nodiscard]] std::string unicode_reverse(std::string_view input) {
+[[nodiscard]] auto unicode_reverse(std::string_view input) -> std::string {
 	std::string ret;
 	ret.reserve(input.size());
 	std::copy(utf8_begin(input), utf8_end(input),
@@ -99,7 +99,7 @@ auto utf8_end(std::string_view input)
 	return ret;
 }
 
-word_data_t state_machine::operator()(Word w, channelID ch) const {
+auto state_machine::operator()(Word w, channelID ch) const -> word_data_t {
 	std::string& input = w.data[ch];
 	log_debug("transform: fsm");
 	std::u32string ustr;
@@ -131,11 +131,11 @@ word_data_t state_machine::operator()(Word w, channelID ch) const {
 	return std::move(w.data);
 }
 
-std::pair<std::string, const state*> state::step(char32_t c) const {
+auto state::step(char32_t c) const -> std::pair<std::string, const state*> {
 	std::string c_asStr = toStr(c);
 	auto dest = [&](const state* dest) { return dest ? dest : this; };
 	auto act =
-	    [&](const state::action_t act) -> std::pair<std::string, const state*> {
+	    [&](const state::action_t& act) -> std::pair<std::string, const state*> {
 		return {defaultPlaceholder(act.format, c_asStr), dest(act.dest)};
 	};
 	if (auto [it, f] = kblib::get_check(cmap, c); f) {

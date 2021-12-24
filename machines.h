@@ -16,8 +16,8 @@ namespace fsm {
 
 class state {
  public:
-	std::pair<std::string, const state*> step(char32_t c) const;
-	const std::string& suf() const { return end; }
+	auto step(char32_t c) const -> std::pair<std::string, const state*>;
+	auto suf() const -> const std::string& { return end; }
 
  private:
 	struct action_t {
@@ -48,9 +48,9 @@ class state {
  public:
 	std::string_view name;
 
-	friend std::optional<state> toState(const YAML::Node&);
-	friend bool set_dests(std::map<std::string, state>& states, std::string name,
-	                      const YAML::Node& data);
+	friend auto toState(const YAML::Node&) -> std::optional<state>;
+	friend auto set_dests(std::map<std::string, state>& states, std::string name,
+	                      const YAML::Node& data) -> bool;
 };
 
 class state_machine {
@@ -63,7 +63,7 @@ class state_machine {
 	};
 
 	// be a valid string_transformer
-	word_data_t operator()(Word, channelID) const;
+	auto operator()(Word, channelID) const -> word_data_t;
 
  private:
 	// using std::map for reference stability
@@ -79,12 +79,12 @@ namespace YAML {
 
 template <>
 struct convert<fsm::state_machine> {
-	static bool decode(const Node& node, fsm::state_machine& sm);
+	static auto decode(const Node& node, fsm::state_machine& sm) -> bool;
 };
 
 template <>
 struct convert<fsm::state> {
-	static bool decode(const Node& node, fsm::state& s);
+	static auto decode(const Node& node, fsm::state& s) -> bool;
 };
 
 } // namespace YAML

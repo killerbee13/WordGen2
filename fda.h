@@ -110,17 +110,19 @@ enum class fda_policy : unsigned {
 	DenyIteration = 2,
 };
 
-[[nodiscard]] constexpr fda_policy operator|(fda_policy l,
-                                             fda_policy r) noexcept {
+[[nodiscard]] constexpr auto operator|(fda_policy l, fda_policy r) noexcept
+    -> fda_policy {
 	using kblib::etoi;
 	return static_cast<fda_policy>(etoi(l) | etoi(r));
 }
 
-[[nodiscard]] constexpr fda_policy operator&(fda_policy l,
-                                             fda_policy r) noexcept {
+[[nodiscard]] constexpr auto operator&(fda_policy l, fda_policy r) noexcept
+    -> fda_policy {
 	using kblib::etoi;
 	return static_cast<fda_policy>(etoi(l) & etoi(r));
 }
+
+inline namespace comp {}
 
 template <typename T, typename BI>
 class f_iterator {
@@ -137,20 +139,24 @@ class f_iterator {
 	f_iterator() = default;
 	explicit f_iterator(BI p) noexcept : _p(p) {}
 
-	[[nodiscard]] reference operator*() { return std::get<live_type>(*_p).val; }
-	[[nodiscard]] pointer operator->() { return &std::get<live_type>(*_p).val; }
+	[[nodiscard]] auto operator*() -> reference {
+		return std::get<live_type>(*_p).val;
+	}
+	[[nodiscard]] auto operator->() -> pointer {
+		return &std::get<live_type>(*_p).val;
+	}
 
-	f_iterator& operator++() {
+	auto operator++() -> f_iterator& {
 		_p += std::get<live_type>(*_p).next;
 		return *this;
 	}
-	const f_iterator operator++(int) {
+	[[nodiscard]] auto operator++(int) -> const f_iterator {
 		auto tmp = *this;
 		operator++();
 		return tmp;
 	}
 
-	f_iterator& operator--() {
+	auto operator--() -> f_iterator& {
 		--_p;
 		_p -= kblib::visit2(
 		    *_p, [](tombstone_t t) { return t.dist; },
@@ -158,22 +164,25 @@ class f_iterator {
 		    [](backref_t d) { return d.dist_nvar; });
 		return *this;
 	}
-	const f_iterator operator--(int) {
+	[[nodiscard]] auto operator--(int) -> const f_iterator {
 		auto tmp = *this;
 		operator--();
 		return tmp;
 	}
 
 	template <typename T1, typename BI1>
-	friend void swap(f_iterator& a, f_iterator& b) noexcept {
+	friend auto swap(f_iterator& a, f_iterator& b) noexcept -> void {
 		std::swap(a._p, b._p);
 	}
 
-	template <typename T1, typename BI1>
-	friend bool operator==(f_iterator<T1, BI1> a,
-	                       f_iterator<T1, BI1> b) noexcept;
-	template <typename T1, typename BI1>
-	friend bool operator<(f_iterator<T1, BI1> a, f_iterator<T1, BI1> b) noexcept;
+	[[nodiscard]] friend auto operator==(f_iterator a, f_iterator b) noexcept
+	    -> bool {
+		return a._p == b._p;
+	}
+	[[nodiscard]] friend auto operator<(f_iterator a, f_iterator b) noexcept
+	    -> bool {
+		return a._p < b._p;
+	}
 
 	[[nodiscard]] auto get() const noexcept {
 		return &static_cast<const std::decay_t<decltype(*_p)>&>(*_p);
@@ -188,21 +197,9 @@ class f_iterator {
 inline namespace comp {
 
 	template <typename T1, typename BI1>
-	[[nodiscard]] bool operator==(const f_iterator<T1, BI1> a,
-	                              const f_iterator<T1, BI1> b) noexcept {
-		return a._p == b._p;
-	}
-
-	template <typename T1, typename BI1>
-	[[nodiscard]] bool operator!=(const f_iterator<T1, BI1> a,
-	                              const f_iterator<T1, BI1> b) noexcept {
+	[[nodiscard]] auto operator!=(const f_iterator<T1, BI1> a,
+	                              const f_iterator<T1, BI1> b) noexcept -> bool {
 		return !(a == b);
-	}
-
-	template <typename T1, typename BI1>
-	[[nodiscard]] bool operator<(const f_iterator<T1, BI1> a,
-	                             const f_iterator<T1, BI1> b) noexcept {
-		return a._p < b._p;
 	}
 
 	template <typename T1, typename BI1>
@@ -233,7 +230,7 @@ struct info_t {
 	operator bool() const noexcept { return ptr; }
 };
 template <typename P>
-std::ostream& operator<<(std::ostream& os, const info_t<P>& i) {
+auto operator<<(std::ostream& os, const info_t<P>& i) -> std::ostream& {
 	return os << "{ptr: " << i.ptr << ", idx: " << i.idx
 	          << ", variadic: " << i.variadic << "}";
 }
@@ -308,9 +305,11 @@ class falldown_array {
 	falldown_array& operator=(falldown_array&&) noexcept = default;
 	falldown_array& operator=(std::initializer_list<el_val> v) { assign(v); }
 
-	allocator_type get_allocator() const { return backing.get_allocator(); }
+	auto get_allocator() const -> allocator_type {
+		return backing.get_allocator();
+	}
 
-	void assign(std::initializer_list<el_val> v) {
+	auto assign(std::initializer_list<el_val> v) -> void {
 		clear();
 		for (auto& e : v) {
 			set(e.idx, e.var, e.val);
@@ -365,32 +364,35 @@ class falldown_array {
 		}
 	}
 
-	[[nodiscard]] size_type size() const noexcept { return _size; }
-	[[nodiscard]] size_type capacity() const noexcept {
+	[[nodiscard]] auto size() const noexcept -> size_type { return _size; }
+	[[nodiscard]] auto capacity() const noexcept -> size_type {
 		return backing.capacity();
 	}
-	[[nodiscard]] size_type empty() const noexcept { return backing.empty(); }
-	[[nodiscard]] size_type max_size() const noexcept {
+	[[nodiscard]] auto empty() const noexcept -> size_type {
+		return backing.empty();
+	}
+	[[nodiscard]] auto max_size() const noexcept -> size_type {
 		return std::min(backing.max_size(), static_cast<size_type>(npos) - 1);
 	}
 
-	void reserve(size_type s) { backing.reserve(s); }
-	void shrink_to_fit() { backing.shrink_to_fit(); }
+	auto reserve(size_type s) -> void { backing.reserve(s); }
+	auto shrink_to_fit() -> void { backing.shrink_to_fit(); }
 
-	void clear() noexcept {
+	auto clear() noexcept -> void {
 		backing = {{tombstone_t{}}};
 		_first = npos;
 		_size = 0;
 	}
 
-	const_reference operator[](index_type idx) const noexcept(false) {
+	[[nodiscard]] auto operator[](index_type idx) const noexcept(false)
+	    -> const_reference {
 		// throws std::out_of_range on hitting tombstone
 		const auto pos = adjust_down<false>(
 		    backing.begin() +
 		    std::min(idx, static_cast<index_type>(backing.size()) - 1));
 		return std::get<live_type>(*pos).val;
 	}
-	reference operator[](index_type idx) noexcept(false) {
+	[[nodiscard]] auto operator[](index_type idx) noexcept(false) -> reference {
 		// throws std::out_of_range on hitting tombstone
 		const auto pos = adjust_down<false>(
 		    backing.begin() +
@@ -398,7 +400,7 @@ class falldown_array {
 		return std::get<live_type>(*pos).val;
 	}
 
-	info_t<pointer> info(index_type idx) noexcept {
+	[[nodiscard]] auto info(index_type idx) noexcept -> info_t<pointer> {
 		const auto pos = adjust_down<true>(
 		    backing.begin() +
 		    std::min(idx, static_cast<index_type>(backing.size()) - 1));
@@ -409,7 +411,8 @@ class falldown_array {
 		}
 	}
 
-	info_t<const_pointer> info(index_type idx) const noexcept {
+	[[nodiscard]] auto info(index_type idx) const noexcept
+	    -> info_t<const_pointer> {
 		const auto pos = adjust_down<true>(
 		    backing.begin() +
 		    std::min(idx, static_cast<index_type>(backing.size()) - 1));
@@ -420,47 +423,54 @@ class falldown_array {
 		}
 	}
 
-	pointer get(index_type idx) noexcept { return info(idx).ptr; }
+	[[nodiscard]] auto get(index_type idx) noexcept -> pointer {
+		return info(idx).ptr;
+	}
 
-	const_pointer get(index_type idx) const noexcept { return info(idx).ptr; }
+	[[nodiscard]] auto get(index_type idx) const noexcept -> const_pointer {
+		return info(idx).ptr;
+	}
 
-	iterator begin() noexcept { return iterator{backing.begin() + _first}; }
-	iterator end() noexcept { return iterator{backing.end()}; }
-	const_iterator begin() const noexcept {
+	[[nodiscard]] auto begin() noexcept -> iterator {
 		return iterator{backing.begin() + _first};
 	}
-	const_iterator end() const noexcept { return iterator{backing.end()}; }
-
-	reverse_iterator rbegin() noexcept {
-		return std::make_reverse_iterator(iterator{backing.end()});
+	[[nodiscard]] auto end() noexcept -> iterator {
+		return iterator{backing.end()};
 	}
-	reverse_iterator rend() noexcept {
-		return std::make_reverse_iterator(iterator{backing.begin() + _first});
-	}
-	const_reverse_iterator rbegin() const noexcept {
-		return std::make_reverse_iterator(iterator{backing.end()});
-	}
-	const_reverse_iterator rend() const noexcept {
-		return std::make_reverse_iterator(iterator{backing.begin() + _first});
-	}
-
-	const_iterator cbegin() const noexcept {
+	[[nodiscard]] auto begin() const noexcept -> const_iterator {
 		return const_iterator{backing.begin() + _first};
 	}
-	const_iterator cend() const noexcept {
+	[[nodiscard]] auto end() const noexcept -> const_iterator {
 		return const_iterator{backing.end()};
 	}
-	const_reverse_iterator crbegin() const noexcept {
-		return std::make_reverse_iterator(const_iterator{backing.end()});
+
+	[[nodiscard]] auto rbegin() noexcept -> reverse_iterator {
+		return std::make_reverse_iterator(end());
 	}
-	const_reverse_iterator crend() const noexcept {
-		return std::make_reverse_iterator(
-		    const_iterator{backing.begin() + _first});
+	[[nodiscard]] auto rend() noexcept -> reverse_iterator {
+		return std::make_reverse_iterator(begin());
+	}
+	[[nodiscard]] auto rbegin() const noexcept -> const_reverse_iterator {
+		return std::make_reverse_iterator(end());
+	}
+	[[nodiscard]] auto rend() const noexcept -> const_reverse_iterator {
+		return std::make_reverse_iterator(begin());
+	}
+
+	[[nodiscard]] auto cbegin() const noexcept -> const_iterator {
+		return begin();
+	}
+	[[nodiscard]] auto cend() const noexcept -> const_iterator { return end(); }
+	[[nodiscard]] auto crbegin() const noexcept -> const_reverse_iterator {
+		return rbegin();
+	}
+	[[nodiscard]] auto crend() const noexcept -> const_reverse_iterator {
+		return rend();
 	}
 
 	// template <typename _T, fda_policy _policy, typename _Alloc>
-	friend void swap(falldown_array<T, policy, Alloc>& a,
-	                 falldown_array<T, policy, Alloc>& b) {
+	friend auto swap(falldown_array<T, policy, Alloc>& a,
+	                 falldown_array<T, policy, Alloc>& b) -> void {
 		using std::swap;
 		swap(a.backing, b.backing);
 		swap(a._first, b._first);
@@ -495,13 +505,13 @@ class falldown_array {
 	struct Funs<F> {
 		using arg = typename extract_arg_from<F>::type;
 		using ret = typename extract_ret_from<F>::type;
-		ret operator()(arg a) { return f(a); }
+		auto operator()(arg a) noexcept(noexcept(f(a))) -> ret { return f(a); }
 		F f;
 	};
 
 	template <bool nothrow>
-	static typename BC::iterator
-	adjust_down(typename BC::iterator pos) noexcept(nothrow) {
+	static auto adjust_down(typename BC::iterator pos) noexcept(nothrow) ->
+	    typename BC::iterator {
 		static_assert(std::is_invocable_v<Funs<void (*)(int)>, int>);
 		static_assert(kblib::detail::v_invocable_with_all_v<
 		              Funs<void (*)(tombstone_t), void (*)(live_type),
@@ -522,7 +532,7 @@ class falldown_array {
 
 	// Starting from the previous live value, adjusts all back- and
 	// forward-references until it reaches the start position.
-	void propagate_ref_end(index_type start) noexcept {
+	auto propagate_ref_end(index_type start) noexcept -> void {
 		const auto start_pos = backing.begin() + start;
 		const auto end = backing.end();
 		auto [count, variadic] = scan_backward_for_last_var(start + 1);
@@ -541,7 +551,7 @@ class falldown_array {
 	// Repairs the structure of the falldown_array after a middle-insert. This
 	// entails scanning forward to set backreferences, and backward to set next
 	// indices.
-	void propagate_ref_mid(index_type start) noexcept {
+	auto propagate_ref_mid(index_type start) noexcept -> void {
 		const typename BC::iterator pos = backing.begin() + start;
 
 		assert(start >= 0 and kblib::to_unsigned(start) < backing.size());
@@ -570,8 +580,8 @@ class falldown_array {
 	// element, return the distance to the nearest nonvariadic live element, and
 	// false. Else, the search reached the beginning. Return the distance to the
 	// beginning, and false.
-	std::pair<difference_type, bool>
-	scan_backward_for_last_var(index_type start) const noexcept {
+	auto scan_backward_for_last_var(index_type start) const noexcept
+	    -> std::pair<difference_type, bool> {
 		const typename BC::const_iterator pos = backing.begin() + start,
 		                                  begin = backing.begin();
 		std::optional<difference_type> nvar_pos;
@@ -608,7 +618,8 @@ class falldown_array {
 		}
 	}
 	// Return the index of the next live value, starting at start.
-	index_type scan_forward_for_next_entry(index_type start) const noexcept {
+	auto scan_forward_for_next_entry(index_type start) const noexcept
+	    -> index_type {
 		return kblib::find_in_if(backing.begin() + start, backing.end(),
 		                         [](const element_type& el) {
 			                         return std::holds_alternative<live_type>(el);
@@ -616,7 +627,8 @@ class falldown_array {
 		       start;
 	}
 	// Return the index of the previous live value, starting at start.
-	index_type scan_backward_for_last_entry(index_type start) const noexcept {
+	auto scan_backward_for_last_entry(index_type start) const noexcept
+	    -> index_type {
 		// Naive search:
 		return kblib::find_last_in_if(
 		    backing.begin(), backing.begin() + start + 1,
@@ -641,7 +653,7 @@ class falldown_array {
 		// return start;
 	}
 
-	void assert_conditions() noexcept {
+	auto assert_conditions() noexcept -> void {
 		using namespace std::literals;
 		std::cerr << "--------\n";
 		if (!backing.empty()) {
@@ -698,6 +710,6 @@ class falldown_array {
 };
 } // namespace wg_containers
 
-void c_test_func();
+auto c_test_func() -> void;
 
 #endif // FDA_H_INCLUDED

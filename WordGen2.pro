@@ -8,8 +8,8 @@ TARGET = wordgen
 
 INCLUDEPATH += /mnt/Vers1/include
 
-LIBS += -L/usr/local/lib -L/mnt/Vers1/libs/libc++10 -L/mnt/Vers1/libs -lyaml-cpp -lcppcoro -ltinyutf8 \
-    -lboost_system -lboost_locale
+LIBS += -L/usr/local/lib -L/mnt/Vers1/libs/libc++10 -L/mnt/Vers1/libs \
+    -lyaml-cpp -lcppcoro -ltinyutf8 -lboost_system -lboost_locale
 
 SOURCES += main.cpp \
     tstrings.cpp \

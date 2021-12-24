@@ -11,8 +11,8 @@
 
 using namespace std::literals;
 
-std::tuple<std::string, int, bool>
-datafile::parse_nodename(std::string_view name) {
+auto datafile::parse_nodename(std::string_view name)
+    -> std::tuple<std::string, int, bool> {
 	using Ret = std::tuple<std::string, int, bool>;
 	auto split = name.find('|');
 	if (split == std::string_view::npos) {
@@ -25,7 +25,7 @@ datafile::parse_nodename(std::string_view name) {
 	           kblib::ends_with(name, "..."sv)};
 }
 
-node* datafile::find_node(std::string_view name) {
+auto datafile::find_node(std::string_view name) -> node* {
 	try {
 		auto split = name.find('|');
 		if (split == std::string_view::npos) {
@@ -55,7 +55,7 @@ node* datafile::find_node(std::string_view name) {
 	}
 }
 
-const node* datafile::find_node(std::string_view name) const {
+auto datafile::find_node(std::string_view name) const -> const node* {
 	try {
 		auto split = name.find('|');
 		if (split == std::string_view::npos) {
@@ -72,7 +72,7 @@ const node* datafile::find_node(std::string_view name) const {
 	}
 }
 
-void format_path_impl(const path_t& path, std::string& out) {
+auto format_path_impl(const path_t& path, std::string& out) -> void {
 	out.push_back('[');
 	out += kblib::to_string<62>(path.branch);
 	for (const path_t& c : path.children) {
@@ -81,7 +81,7 @@ void format_path_impl(const path_t& path, std::string& out) {
 	out.push_back(']');
 }
 
-std::string format_path(const path_t& path) {
+auto format_path(const path_t& path) -> std::string {
 	std::string out = "+"s + kblib::to_string<62>(path.branch);
 	for (const path_t& c : path.children) {
 		format_path_impl(c, out);
@@ -89,7 +89,8 @@ std::string format_path(const path_t& path) {
 	return out;
 }
 
-static std::string mod_string(std::string_view in, std::string_view mods) {
+static auto mod_string(std::string_view in, std::string_view mods)
+    -> std::string {
 	using namespace kblib::literals;
 	switch (kblib::FNV32a(mods)) {
 	case ""_fnv32:
@@ -110,8 +111,8 @@ static std::string mod_string(std::string_view in, std::string_view mods) {
 	}
 }
 
-std::string format(const word_data_t& data, std::string_view fmt,
-                   const path_t* path) {
+auto format(const word_data_t& data, std::string_view fmt, const path_t* path)
+    -> std::string {
 	std::string out;
 	for (const auto& [text, spec, mods] : basic_parser(fmt)) {
 		if (!text.empty()) {
@@ -150,9 +151,9 @@ std::string format(const word_data_t& data, std::string_view fmt,
 	return out;
 }
 
-small_vector<double, 16> freqs_of(const bytecode_machine& bm, const node& n,
-                                  const std::vector<std::string>& args,
-                                  const counters& c, int argc) {
+auto freqs_of(const bytecode_machine& bm, const node& n,
+              const std::vector<std::string>& args, const counters& c, int argc)
+    -> small_vector<double, 16> {
 	return kblib::build<small_vector<double, 16>>(
 	    n.freqs.begin(), n.freqs.end(), [&](auto v) {
 		    return kblib::visit2(
@@ -173,10 +174,9 @@ struct fixed_branch {
 	vmap<channelID, std::string> other_channels;
 };
 
-fixed_branch apply_args_lazy(const bytecode_machine& bm, const node& n,
-                             const std::vector<std::string>& args,
-                             const counters& c, int argc,
-                             std::size_t selection) {
+auto apply_args_lazy(const bytecode_machine& bm, const node& n,
+                     const std::vector<std::string>& args, const counters& c,
+                     int argc, std::size_t selection) -> fixed_branch {
 	const auto& valsel = n.vals[selection];
 	const auto& ocsel = n.other_channels[selection];
 	return fixed_branch{
@@ -197,10 +197,11 @@ fixed_branch apply_args_lazy(const bytecode_machine& bm, const node& n,
 	    }()};
 }
 
-Word chooseFrom(
+auto chooseFrom(
     const datafile& data, RandomGenerator& rng, counters c, const node& n,
     const std::vector<std::string>& args,
-    const std::variant<std::monostate, flist_t, ilist_t>& freq_override) {
+    const std::variant<std::monostate, flist_t, ilist_t>& freq_override)
+    -> Word {
 	// Algorithm:
 	// 1. Determine branch to take
 	//  1. Apply args to node frequencies
@@ -222,7 +223,7 @@ Word chooseFrom(
 	auto computed_freqs = [&] {
 		auto raw_freqs = freqs_of(data.bm, n, args, c, n.declared_argc);
 		return kblib::visit2(
-		    freq_override, [&](std::monostate) { return raw_freqs; },
+		    freq_override, [&](std::monostate /*unused*/) { return raw_freqs; },
 		    [&](const flist_t& fl) {
 			    std::copy_n(fl.begin(), std::min(fl.size(), raw_freqs.size()),
 			                raw_freqs.begin());
@@ -297,7 +298,7 @@ Word chooseFrom(
 			    auto tmp = chooseFrom(**nr.source, rng, incr(c), *onode, nr.args,
 			                          nr.freq_override);
 			    for (auto&& [ch, val] : tmp.data) {
-				    ret.data[ch] += std::move(val);
+				    ret.data[ch] += val;
 			    }
 			    ret.freq *= tmp.freq;
 			    ret.path.children.push_back(tmp.path);
@@ -307,17 +308,16 @@ Word chooseFrom(
 	return ret;
 }
 
-static void include_ocs(const fixed_branch& branch, Word& ret) {
+static auto include_ocs(const fixed_branch& branch, Word& ret) -> void {
 	for (const auto& ch : branch.other_channels) {
 		ret.data[ch.first] += ch.second;
 	}
 };
 
-static cppcoro::generator<Word> enumerate_helper(const datafile& data,
-                                                 counters c, bool include_zeros,
-                                                 Word so_far, const node& node,
-                                                 const fixed_branch& branch,
-                                                 std::size_t skip_to) {
+static auto enumerate_helper(const datafile& data, counters c,
+                             bool include_zeros, Word so_far, const node& node,
+                             const fixed_branch& branch, std::size_t skip_to)
+    -> cppcoro::generator<Word> {
 	std::size_t pos{};
 	for (auto&& e : fparse(data, branch.val)) {
 		if (pos < skip_to) {
@@ -342,11 +342,12 @@ static cppcoro::generator<Word> enumerate_helper(const datafile& data,
 			}
 			log_info("Building on[B]: ", kblib::quoted(so_far.val()));
 			log_info("Recursing at position ", pos);
-			for (auto word : enumerate(**nr.source, incr(c), *onode, nr.args,
-			                           nr.freq_override, include_zeros)) {
+			for (const auto& word :
+			     enumerate(**nr.source, incr(c), *onode, nr.args, nr.freq_override,
+			               include_zeros)) {
 				Word ret = so_far;
 				for (auto&& [ch, val] : word.data) {
-					ret.data[ch] += std::move(val);
+					ret.data[ch] += val;
 				}
 				ret.freq *= word.freq;
 				ret.path.children.push_back(word.path);
@@ -368,11 +369,11 @@ static cppcoro::generator<Word> enumerate_helper(const datafile& data,
 	co_yield so_far;
 }
 
-cppcoro::generator<Word>
-enumerate(const datafile& data, counters c, const node& n,
-          std::vector<std::string> args,
-          const std::variant<std::monostate, flist_t, ilist_t> freq_override,
-          bool include_zeros) {
+auto enumerate(
+    const datafile& data, counters c, const node& n,
+    std::vector<std::string> args,
+    const std::variant<std::monostate, flist_t, ilist_t> freq_override,
+    bool include_zeros) -> cppcoro::generator<Word> {
 	// Algorithm:
 	// 1. Calculate branch frequencies:
 	//  1. Apply args to node frequencies
@@ -396,7 +397,7 @@ enumerate(const datafile& data, counters c, const node& n,
 	auto computed_freqs = [&] {
 		auto raw_freqs = freqs_of(data.bm, n, args, c, n.declared_argc);
 		return kblib::visit2(
-		    freq_override, [&](std::monostate) { return raw_freqs; },
+		    freq_override, [&](std::monostate /*unused*/) { return raw_freqs; },
 		    [&](const flist_t& fl) {
 			    std::copy_n(fl.begin(), std::min(fl.size(), raw_freqs.size()),
 			                raw_freqs.begin());
@@ -460,7 +461,8 @@ enumerate(const datafile& data, counters c, const node& n,
 	}
 }
 
-cppcoro::generator<basic_parse_token> basic_parser(std::string_view input) {
+auto basic_parser(std::string_view input)
+    -> cppcoro::generator<basic_parse_token> {
 	using namespace std::literals;
 	enum {
 		start,
@@ -616,12 +618,11 @@ struct parse_result {
 	std::string domain;
 };
 
-cppcoro::generator<parse_result> refParseSM(std::string refstr);
-cppcoro::generator<parse_result> refParseRE(std::string refstr);
+auto refParseSM(std::string refstr) -> cppcoro::generator<parse_result>;
+auto refParseRE(std::string refstr) -> cppcoro::generator<parse_result>;
 
-[[nodiscard]] cppcoro::generator<
-    std::variant<std::string, noderef, wordgen_error>>
-fparse(const datafile& domain, const std::string& s) {
+[[nodiscard]] auto fparse(const datafile& domain, const std::string& s)
+    -> cppcoro::generator<std::variant<std::string, noderef, wordgen_error>> {
 	/*
 	   format:
 	      string(escape('{}', '\\', '{', '{', '}', '}'))
@@ -667,7 +668,7 @@ fparse(const datafile& domain, const std::string& s) {
 	}
 }
 
-flist_t scan_flist(const std::string& input) {
+auto scan_flist(const std::string& input) -> flist_t {
 	log_debug("flist: ", input);
 
 	const static thread_local srell::regex fsep{
@@ -701,7 +702,7 @@ flist_t scan_flist(const std::string& input) {
 #endif
 }
 
-ilist_t scan_ilist(const std::string& input) {
+auto scan_ilist(const std::string& input) -> ilist_t {
 	log_debug("ilist: ", input);
 
 	const static thread_local srell::regex isep{
@@ -756,7 +757,7 @@ ilist_t scan_ilist(const std::string& input) {
 
 // The two functions in this file should be equivalent in behavior.
 
-cppcoro::generator<parse_result> refParseSM(std::string refstr) {
+auto refParseSM(std::string refstr) -> cppcoro::generator<parse_result> {
 
 	log_debug(refstr);
 
@@ -1018,7 +1019,7 @@ cppcoro::generator<parse_result> refParseSM(std::string refstr) {
 
 // TODO(killerbee): error handling
 // bug: includes | in arguments after expansion
-cppcoro::generator<parse_result> refParseRE(std::string refstr) {
+auto refParseRE(std::string refstr) -> cppcoro::generator<parse_result> {
 	const static thread_local srell::regex ref{
 	    R"__((?=.)((?:[^{}]|\\[{}]|\{\{|\}\})*)(?:\{([^%{}|:!]%)?((?:[^{}|:!]|\\[{}|:!])*)((?:\|(?:[^{}|:!]|\\[{}|:!])*)*)((:[^{}|\d.+*=]*(?:\+|\*|=)?[^{}|\d.-]*[\d.-]+(?:[^{}|\d.-]+[\d.-]+)*[^{}|\d.-]*)|(![^{}|\d.:+=-]*\d+(?::[\d.-]+)?(?:[^{}|\d.:+=-]+\d+(?::[\d.-]+))*[^{}|\d.:+=-]*))?(\}))?)__",
 	    srell::regex_constants::dotall};
@@ -1049,11 +1050,12 @@ cppcoro::generator<parse_result> refParseRE(std::string refstr) {
 	}
 }
 
-bool test_parser(std::vector<std::pair<std::string, parse_result>> tests) {
+auto test_parser(std::vector<std::pair<std::string, parse_result>> tests)
+    -> bool {
 	throw tests;
 }
 
-std::unordered_map<channelID, std::string>& datafile::ch_db() {
+auto datafile::ch_db() -> std::unordered_map<channelID, std::string>& {
 	static std::unordered_map<channelID, std::string> db;
 	return db;
 }

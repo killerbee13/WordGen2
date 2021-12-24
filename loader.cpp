@@ -8,7 +8,7 @@
 #include "srell/srell.hpp"
 #include <iomanip>
 
-channelID l_ch(std::string_view name) {
+auto l_ch(std::string_view name) -> channelID {
 	auto ch_id = ch(name);
 	auto& ch_db = datafile::ch_db();
 	if (auto it = ch_db.find(ch_id); it != ch_db.end()) {
@@ -24,7 +24,7 @@ channelID l_ch(std::string_view name) {
 	return ch_id;
 }
 
-std::pair<int, bool> argsDeclared(std::string_view name) {
+auto argsDeclared(std::string_view name) -> std::pair<int, bool> {
 	auto args_pos = name.find('|');
 	if (args_pos == std::string_view::npos) {
 		return {0, kblib::ends_with(name, "...")};
@@ -48,8 +48,9 @@ enum class r {
 	dollar,
 };
 
-replace_sequence extractTransforms(const YAML::Node& data,
-                                   const r match_format = r::backslash) {
+auto extractTransforms(const YAML::Node& data,
+                       const r match_format = r::backslash)
+    -> replace_sequence {
 	auto translate_r = [match_format](std::string s) {
 		if (match_format == r::backslash) {
 			std::string ret;
@@ -134,7 +135,7 @@ replace_sequence extractTransforms(const YAML::Node& data,
 			ret.emplace_back([steps = std::move(steps)](Word w, channelID ch) {
 				log_debug("transform: regex");
 				for (const auto& [m, r] : steps) {
-					w.data[ch] = srell::regex_replace(std::move(w.data[ch]), m, r);
+					w.data[ch] = srell::regex_replace(w.data[ch], m, r);
 				}
 				return std::move(w.data);
 			});
@@ -294,7 +295,7 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng)
 			data.remove("replaceIPA");
 		}
 	}
-	auto isDouble = [](auto) { return false; };
+	auto isDouble = [](auto /*unused*/) { return false; };
 	for (auto&& n : data) {
 		node tmp;
 		auto nodename = n.first.as<std::string>();
@@ -344,14 +345,16 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng)
 			}
 		}
 		const auto& [name, argc, var] = parse_nodename(nodename);
-		if (argc >= static_cast<unsigned short>(kblib::max)) {
+		if (constexpr auto limit =
+		        static_cast<decltype(tmp.declared_argc)>(kblib::max);
+		    argc >= limit) {
 			log_err("Node template arguments are limited to ",
 			        static_cast<unsigned short>(kblib::max));
 			throw wordgen_error(
 			    ec::too_many_tnode_args, name, "\n",
 			    kblib::concat("declared with ", argc, " arguments."));
 		}
-		tmp.declared_argc = static_cast<unsigned short>(argc);
+		tmp.declared_argc = static_cast<decltype(tmp.declared_argc)>(argc);
 		tmp.variadic = var;
 		auto& matching_nodes = nodes[name];
 		auto pos = std::lower_bound(matching_nodes.begin(), matching_nodes.end(),
@@ -367,7 +370,7 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng)
 namespace fsm {
 
 // Cannot get state*s out of the node
-std::optional<state> toState(const YAML::Node& node) {
+auto toState(const YAML::Node& node) -> std::optional<state> {
 	state output;
 	output.ret = nullptr;
 	for (const auto& rule : node) {
@@ -486,8 +489,8 @@ std::optional<state> toState(const YAML::Node& node) {
 	return output;
 }
 
-bool set_dests(std::map<std::string, state>& states, std::string sname,
-               const YAML::Node& data) {
+auto set_dests(std::map<std::string, state>& states, std::string sname,
+               const YAML::Node& data) -> bool {
 	using kblib::to_signed;
 	auto& cstate = states[sname];
 	for (const auto& rule : data) {
@@ -601,8 +604,8 @@ bool set_dests(std::map<std::string, state>& states, std::string sname,
 
 namespace YAML {
 
-bool convert<fsm::state_machine>::decode(const Node& node,
-                                         fsm::state_machine& sm) {
+auto convert<fsm::state_machine>::decode(const Node& node,
+                                         fsm::state_machine& sm) -> bool {
 	if (!node.IsMap() || !node["S"]) {
 		log_err(
 		    "State machines must be a mapping and must include an \"S\" state.");

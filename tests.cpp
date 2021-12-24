@@ -10,7 +10,7 @@ using std::cerr;
 using std::cout;
 using std::string;
 
-bool test_file(std::istream& tfile, const bytecode_machine& BM) {
+auto test_file(std::istream& tfile, const bytecode_machine& BM) -> bool {
 	std::string cTestCase;
 	std::string cToken;
 	while (tfile) {
@@ -98,7 +98,7 @@ bool test_file(std::istream& tfile, const bytecode_machine& BM) {
 	return true;
 }
 
-void testRE(std::istream& tfile) {
+auto testRE(std::istream& tfile) -> void {
 	std::string line;
 	const auto flag = srell::regex_constants::dotall;
 	while (tfile) {
@@ -112,7 +112,7 @@ void testRE(std::istream& tfile) {
 	}
 }
 
-void check_tokenizer(std::istream& data) {
+auto check_tokenizer(std::istream& data) -> void {
 	auto err_count = 0;
 	auto lines = 0;
 	while (data) {

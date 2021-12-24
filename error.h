@@ -147,7 +147,7 @@ const std::map<ec, std::string> err_strs{
     {ec::t_internal, "Internal error in transformation processor"},
 };
 
-inline std::string format_err(ec err) {
+inline auto format_err(ec err) -> std::string {
 	std::ostringstream out;
 	out << 'E' << std::setw(3) << std::setfill('0') << static_cast<int>(err)
 	    << ": " << kblib::get_or(err_strs, err, err_strs.at(ec::unknown))
@@ -170,20 +170,23 @@ class wordgen_error final {
 	      l4(std::make_shared<std::string>(std::move(info))), c(err) {}
 	std::shared_ptr<std::string> l1, l2, l3, l4;
 	ec c;
-	ec code() const { return c; }
-	std::string what() const { return kblib::concat(*l1, *l2, *l3, *l4); }
+	auto code() const -> ec { return c; }
+	auto what() const -> std::string {
+		return kblib::concat(*l1, *l2, *l3, *l4);
+	}
 };
 
-inline bool operator==(const wordgen_error& l, const wordgen_error& r) {
+inline auto operator==(const wordgen_error& l, const wordgen_error& r) -> bool {
 	return l.what() == r.what();
 }
 
-inline bool operator!=(const wordgen_error& l, const wordgen_error& r) {
+inline auto operator!=(const wordgen_error& l, const wordgen_error& r) -> bool {
 	return l.what() != r.what();
 }
 
-[[noreturn]] inline void parse_error(ec err, std::string_view str,
-                                     const char* epos, std::string msg = "") {
+[[noreturn]] inline auto parse_error(ec err, std::string_view str,
+                                     const char* epos, std::string msg = "")
+    -> void {
 	auto printable = kblib::escapify(str);
 	auto index = kblib::calculate_translated_index(str, epos);
 	throw wordgen_error(err, kblib::concat("\"", printable, "\"\n"),
@@ -191,8 +194,9 @@ inline bool operator!=(const wordgen_error& l, const wordgen_error& r) {
 	                    std::move(msg));
 }
 
-[[noreturn]] inline void parse_error(ec err, std::string_view str,
-                                     long long epos, std::string msg = "") {
+[[noreturn]] inline auto parse_error(ec err, std::string_view str,
+                                     long long epos, std::string msg = "")
+    -> void {
 	parse_error(err, str, str.data() + epos, std::move(msg));
 }
 

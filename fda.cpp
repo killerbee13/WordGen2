@@ -9,7 +9,7 @@ namespace C = wg_containers;
 void c_test_func() {
 
 	{
-		C::falldown_array<long long, C::fda_policy::NV_Shadow_V> arr;
+		C::falldown_array<std::int64_t, C::fda_policy::NV_Shadow_V> arr;
 
 		arr.set(1, false, 0);
 		arr.set(4, true, 2);
@@ -27,13 +27,13 @@ void c_test_func() {
 				std::cout << idx++ << ": "
 				          << std::visit(
 				                 kblib::visitor{
-				                     [](C::tombstone_t) { return "X"s; },
-				                     [](C::el_impl<long long, true> val) {
-				                        return '[' + std::to_string(val.val) + ',' +
-				                               (val.variadic ? "T"s : "F"s) + ']';
+				                     [](C::tombstone_t /*unused*/) { return "X"s; },
+				                     [](C::el_impl<std::int64_t, true> val) {
+					                     return '[' + std::to_string(val.val) + ',' +
+					                            (val.variadic ? "T"s : "F"s) + ']';
 				                     },
 				                     [](C::backref_t b) {
-				                        return "b " + std::to_string(-b.dist_var);
+					                     return "b " + std::to_string(-b.dist_var);
 				                     }},
 				                 *begin)
 				          << ' ';
@@ -53,7 +53,7 @@ void c_test_func() {
 		assert(arr[16] == 5);
 		try {
 			std::cerr << "[3]  == " << arr[3] << '\n';
-		} catch (const std::out_of_range& e) {
+		} catch (const std::out_of_range&) {
 			std::cerr << "illegal lookup\n";
 		} catch (...) {
 			assert(false);
@@ -69,7 +69,7 @@ void c_test_func() {
 		std::cout << "info(7) == " << arr.info(7) << '\n';
 	}
 	{
-		C::falldown_array<long long> arr;
+		C::falldown_array<std::int64_t> arr;
 
 		arr.set(1, false, 0);
 		arr.set(4, true, 2);
@@ -88,13 +88,13 @@ void c_test_func() {
 				std::cout << idx++ << ": "
 				          << std::visit(
 				                 kblib::visitor{
-				                     [](C::tombstone_t) { return "X"s; },
-				                     [](C::el_impl<long long, true> val) {
-				                        return '[' + std::to_string(val.val) + ',' +
-				                               (val.variadic ? "T"s : "F"s) + ']';
+				                     [](C::tombstone_t /*unused*/) { return "X"s; },
+				                     [](C::el_impl<std::int64_t, true> val) {
+					                     return '[' + std::to_string(val.val) + ',' +
+					                            (val.variadic ? "T"s : "F"s) + ']';
 				                     },
 				                     [](C::backref_t b) {
-				                        return "b " + std::to_string(-b.dist_var);
+					                     return "b " + std::to_string(-b.dist_var);
 				                     }},
 				                 *begin)
 				          << ' ';

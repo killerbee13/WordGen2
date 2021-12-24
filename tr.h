@@ -7,31 +7,31 @@
 
 namespace tr {
 
-std::u32string expand_set(std::u32string_view set);
+auto expand_set(std::u32string_view set) -> std::u32string;
 
-std::string filter(std::string whitelist, std::string_view input);
+auto filter(std::string whitelist, std::string_view input) -> std::string;
 std::string translate(std::string_view set1, std::string set2,
                       std::string_view input);
 
-inline std::u32string widen(std::string_view str) {
+inline auto widen(std::string_view str) -> std::u32string {
 	std::u32string ret;
 	utf8::utf8to32(str.begin(), str.end(), std::back_inserter(ret));
 	return ret;
 }
 
-inline std::string narrow(std::u32string_view str) {
+inline auto narrow(std::u32string_view str) -> std::string {
 	std::string ret;
 	utf8::utf32to8(str.begin(), str.end(), std::back_inserter(ret));
 	return ret;
 }
 
-inline bool match(std::string_view whitelist, std::string_view input) {
+inline auto match(std::string_view whitelist, std::string_view input) -> bool {
 	// if every character in the input is present in the whitelist
 	return widen(input).find_first_not_of(expand_set(widen(whitelist))) ==
 	       std::u32string::npos;
 }
 
-inline bool find(std::u32string_view set, char32_t c) {
+inline auto find(std::u32string_view set, char32_t c) -> bool {
 	auto p = std::find(set.begin(), set.end(), c);
 	return p != set.end();
 }

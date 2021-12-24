@@ -4,7 +4,7 @@
 #include "kblib/stringops.h"
 
 namespace detail {
-void log(std::string_view str);
+auto log(std::string_view str) -> void;
 } // namespace detail
 
 enum class log_level {
@@ -16,41 +16,41 @@ enum class log_level {
 	debug = 5,
 };
 
-void set_log_level(log_level);
-log_level get_log_level();
+auto set_log_level(log_level) -> void;
+auto get_log_level() -> log_level;
 
-void set_log_output(std::ostream&);
+auto set_log_output(std::ostream&) -> void;
 
 template <typename... Strings>
-void log_debug(Strings&&... strings) {
+auto log_debug(Strings&&... strings) -> void {
 	if (get_log_level() >= log_level::debug) {
 		detail::log(kblib::concat("DEBUG: ", strings...));
 	}
 }
 
 template <typename... Strings>
-void log_info(Strings&&... strings) {
+auto log_info(Strings&&... strings) -> void {
 	if (get_log_level() >= log_level::info) {
 		detail::log(kblib::concat("INFO: ", strings...));
 	}
 }
 
 template <typename... Strings>
-void log_notice(Strings&&... strings) {
+auto log_notice(Strings&&... strings) -> void {
 	if (get_log_level() >= log_level::notice) {
 		detail::log(kblib::concat("NOTICE: ", strings...));
 	}
 }
 
 template <typename... Strings>
-void log_warn(Strings&&... strings) {
+auto log_warn(Strings&&... strings) -> void {
 	if (get_log_level() >= log_level::warn) {
 		detail::log(kblib::concat("WARN: ", strings...));
 	}
 }
 
 template <typename... Strings>
-void log_err(Strings&&... strings) {
+auto log_err(Strings&&... strings) -> void {
 	if (get_log_level() >= log_level::err) {
 		detail::log(kblib::concat("ERROR: ", strings...));
 	}

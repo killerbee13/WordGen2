@@ -38,7 +38,7 @@ using min_unsigned_t = typename details::min_unsigned<V, uint8_t, uint16_t,
 } // namespace details
 
 template <std::size_t N>
-struct str_prefix {
+struct [[nodiscard]] str_prefix {
 	static_assert(N > 0, "str_prefix of size zero is disallowed");
 	char str[N];
 
@@ -48,7 +48,7 @@ struct str_prefix {
 		kblib::copy_n(s.begin(), std::min(s.size(), N), &str[0]);
 	}
 
-	constexpr str_prefix reverse() const {
+	constexpr auto reverse() const->str_prefix {
 		str_prefix reversed;
 		for (std::size_t i = 0; i < N; ++i) {
 			reversed.str[N - i - 1] = str[i];
@@ -58,9 +58,9 @@ struct str_prefix {
 
 	// I checked already and compilers can't inline this code, but it's needed
 	// for constexpr capability.
-	template <std::size_t shift = std::numeric_limits<unsigned char>::digits*(N -
-	                                                                          1)>
-	constexpr auto to_uint() const {
+	template <std::size_t shift =
+	              std::numeric_limits<unsigned char>::digits*(N - 1)>
+	constexpr auto to_uint() const noexcept {
 		using To = details::min_unsigned_t<N + shift / CHAR_BIT>;
 		static_assert(N <= sizeof(To));
 		if constexpr (N >= 2) {
@@ -76,7 +76,7 @@ struct str_prefix {
 	}
 
 	// This function is much faster than the above but is not constexpr.
-	auto to_uint_fast() const {
+	auto to_uint_fast() const noexcept {
 		using To = details::min_unsigned_t<N>;
 		static_assert(N <= sizeof(To));
 		To x;
@@ -89,26 +89,37 @@ struct str_prefix {
 		return x;
 	}
 
-	constexpr char& operator[](std::size_t n) { return str[n]; }
-	constexpr const char& operator[](std::size_t n) const { return str[n]; }
+	[[nodiscard]] constexpr auto operator[](std::size_t n) noexcept->char& {
+		return str[n];
+	}
+	[[nodiscard]] constexpr auto operator[](std::size_t n)
+	    const noexcept->const char& {
+		return str[n];
+	}
 
-	constexpr friend bool operator==(str_prefix lhs, str_prefix rhs) {
+	[[nodiscard]] constexpr friend auto operator==(
+	    str_prefix lhs, str_prefix rhs) noexcept->bool {
 		return kblib::equal(&lhs[0], &lhs[N - 1], &rhs[0]);
 	}
-	constexpr friend bool operator!=(str_prefix lhs, str_prefix rhs) {
+	[[nodiscard]] constexpr friend auto operator!=(
+	    str_prefix lhs, str_prefix rhs) noexcept->bool {
 		return !(lhs == rhs);
 	}
-	constexpr friend bool operator<(str_prefix lesser, str_prefix greater) {
+	[[nodiscard]] constexpr friend auto operator<(
+	    str_prefix lesser, str_prefix greater) noexcept->bool {
 		return kblib::lexicographical_compare(&lesser[0], &lesser[N - 1],
 		                                      &greater[0], &greater[N - 1]);
 	}
-	constexpr friend bool operator>(str_prefix greater, str_prefix lesser) {
+	[[nodiscard]] constexpr friend auto operator>(
+	    str_prefix greater, str_prefix lesser) noexcept->bool {
 		return lesser < greater;
 	}
-	constexpr friend bool operator<=(str_prefix lesser, str_prefix greater) {
+	[[nodiscard]] constexpr friend auto operator<=(
+	    str_prefix lesser, str_prefix greater) noexcept->bool {
 		return !(greater < lesser);
 	}
-	constexpr friend bool operator>=(str_prefix greater, str_prefix lesser) {
+	[[nodiscard]] constexpr friend auto operator>=(
+	    str_prefix greater, str_prefix lesser) noexcept->bool {
 		return !(greater < lesser);
 	}
 };
@@ -119,12 +130,13 @@ struct str_prefix {
 // names, this is astronomically unlikely.
 using channelID = uint64_t;
 
-constexpr inline channelID ch(std::string_view s) {
+constexpr inline auto ch(std::string_view s) noexcept -> channelID {
 	return (static_cast<uint64_t>(str_prefix<4>(s).to_uint_fast()) << 32u |
 	        kblib::FNVa<std::uint32_t>(s));
 }
 
-constexpr channelID operator""_ch(const char* s, std::size_t len) {
+constexpr auto operator""_ch(const char* s, std::size_t len) noexcept
+    -> channelID {
 	return (static_cast<uint64_t>(str_prefix<4>({s, len}).to_uint()) << 32u |
 	        kblib::FNVa<std::uint32_t>(std::string_view{s, len}));
 }
@@ -141,20 +153,21 @@ struct Word {
 	double freq;
 	path_t path;
 
-	std::string& val() { return data["val"_ch]; }
-	const std::string& val() const { return data.at("val"_ch); }
+	auto val() -> std::string& { return data["val"_ch]; }
+	auto val() const -> const std::string& { return data.at("val"_ch); }
 };
 
-inline auto word_from_val(std::string v) -> word_data_t {
+[[nodiscard]] inline auto word_from_val(std::string v) -> word_data_t {
 	word_data_t ret;
 	ret.emplace("val"_ch, std::move(v));
 	return ret;
 }
 
-std::string format(const word_data_t& data, std::string_view fmt,
-                   const path_t* path = nullptr);
+[[nodiscard]] auto format(const word_data_t& data, std::string_view fmt,
+                          const path_t* path = nullptr) -> std::string;
 
-inline std::string format(Word word, std::string_view fmt) {
+[[nodiscard]] inline auto format(Word word, std::string_view fmt)
+    -> std::string {
 	// word.data.insert_or_assign("freq"_ch, std::to_string(word.freq));
 	word.data.insert_or_assign("freq"_ch, kblib::toStr(word.freq));
 	return format(word.data, fmt, &word.path);
@@ -176,7 +189,7 @@ struct node {
 
 struct ReplaceStage {
 	vmap<channelID, replace_sequence> actions;
-	Word operator()(const Word&) const;
+	[[nodiscard]] auto operator()(const Word&) const -> Word;
 };
 
 class datafile;
@@ -184,31 +197,32 @@ class datafile;
 using flist_t = std::vector<double>;
 using ilist_t = std::vector<std::pair<std::size_t, std::optional<double>>>;
 
-Word chooseFrom(
-    const datafile& data, RandomGenerator& rng, counters c, const node& n,
-    const std::vector<std::string>& args,
-    const std::variant<std::monostate, flist_t, ilist_t>& freq_override);
+[[nodiscard]] auto
+chooseFrom(const datafile& data, RandomGenerator& rng, counters c,
+           const node& n, const std::vector<std::string>& args,
+           const std::variant<std::monostate, flist_t, ilist_t>& freq_override)
+    -> Word;
 
-cppcoro::generator<Word>
+[[nodiscard]] auto
 enumerate(const datafile& data, counters c, const node& n,
           std::vector<std::string> args,
           std::variant<std::monostate, flist_t, ilist_t> freq_override,
-          bool include_zeros);
+          bool include_zeros) -> cppcoro::generator<Word>;
 
 class datafile {
  public:
 	datafile(YAML::Node data, RandomGenerator&);
 
-	Word transform(Word, bool keephist, std::string_view hist_sep) const;
+	[[nodiscard]] auto transform(Word, bool keephist,
+	                             std::string_view hist_sep) const -> Word;
 
-	Word
+	[[nodiscard]] auto
 	generate(RandomGenerator& rng, counters c, const node& node,
 	         const std::vector<std::string>& args,
 	         const std::variant<std::monostate, flist_t, ilist_t>& freq_override,
-	         bool keephist, std::string_view sep) {
-		auto w = transform(
-		    chooseFrom(*this, rng, c, node, args, std::move(freq_override)),
-		    keephist, sep);
+	         bool keephist, std::string_view sep) -> Word {
+		auto w = transform(chooseFrom(*this, rng, c, node, args, freq_override),
+		                   keephist, sep);
 		bm.variables.clear();
 		return w;
 	}
@@ -217,9 +231,11 @@ class datafile {
 
 	bytecode_machine bm;
 
-	static std::tuple<std::string, int, bool> parse_nodename(std::string_view);
+	[[nodiscard]] static auto parse_nodename(std::string_view)
+	    -> std::tuple<std::string, int, bool>;
 
-	static std::unordered_map<channelID, std::string>& ch_db();
+	[[nodiscard]] static auto ch_db()
+	    -> std::unordered_map<channelID, std::string>&;
 
 	word_data_t channelNames;
 	vmap<channelID, std::shared_ptr<datafile>> externFiles;
@@ -229,9 +245,11 @@ class datafile {
 	vmap<std::string, std::vector<node>, 1> nodes;
 
 	template <typename Datafile>
-	static auto find_node_impl(Datafile& This, std::string_view name);
+	[[nodiscard]] static auto find_node_impl(Datafile& This,
+	                                         std::string_view name);
 	template <typename Map>
-	static auto find_node_impl(Map& nodes, std::string_view name, int argc)
+	[[nodiscard]] static auto find_node_impl(Map& nodes, std::string_view name,
+	                                         int argc)
 	    -> kblib::copy_const_t<Map, node>* {
 		auto nlist = nodes.find(name);
 
@@ -247,16 +265,18 @@ class datafile {
 		return nullptr;
 	}
 
-	node* find_node(std::string_view name);
-	const node* find_node(std::string_view name) const;
-	node* find_node(std::string_view name, int argc) {
+	[[nodiscard]] auto find_node(std::string_view name) -> node*;
+	[[nodiscard]] auto find_node(std::string_view name) const -> const node*;
+	[[nodiscard]] auto find_node(std::string_view name, int argc) -> node* {
 		return find_node_impl(nodes, name, argc);
 	}
-	const node* find_node(std::string_view name, int argc) const {
+	[[nodiscard]] auto find_node(std::string_view name, int argc) const
+	    -> const node* {
 		return find_node_impl(nodes, name, argc);
 	}
 
-	datafile* lookup_domain(std::string_view name) {
+	[[nodiscard]] auto lookup_domain(std::string_view name) noexcept
+	    -> datafile* {
 		if (name.empty()) {
 			return this;
 		}
@@ -272,7 +292,8 @@ class datafile {
 		// }
 		// return it->second.get();
 	}
-	const datafile* lookup_domain(std::string_view name) const {
+	[[nodiscard]] auto lookup_domain(std::string_view name) const noexcept
+	    -> const datafile* {
 		if (name.empty()) {
 			return this;
 		}
@@ -296,13 +317,13 @@ struct noderef {
 };
 
 // After eval
-[[nodiscard]] cppcoro::generator<
-    std::variant<std::string, noderef, wordgen_error>>
-fparse(const datafile&, const std::string& s);
+[[nodiscard]] auto fparse(const datafile&, const std::string& s)
+    -> cppcoro::generator<std::variant<std::string, noderef, wordgen_error>>;
 
-small_vector<double, 16> freqs_of(const bytecode_machine& bm, const node& n,
-                                  const std::vector<std::string>& args,
-                                  const counters& c, int argc);
+[[nodiscard]] auto freqs_of(const bytecode_machine& bm, const node& n,
+                            const std::vector<std::string>& args,
+                            const counters& c, int argc)
+    -> small_vector<double, 16>;
 
 struct basic_parse_token {
 	std::string pre_text;
@@ -310,6 +331,7 @@ struct basic_parse_token {
 	std::string mods;
 };
 
-cppcoro::generator<basic_parse_token> basic_parser(std::string_view input);
+[[nodiscard]] auto basic_parser(std::string_view input)
+    -> cppcoro::generator<basic_parse_token>;
 
 #endif // INTERPOLATE_H_INCLUDED_

@@ -58,7 +58,7 @@ namespace AST {
 
 	struct String : ASTNode {
 		template <typename... Ts>
-		std::tuple<std::optional<Ts>...> refine() const;
+		auto refine() const -> std::tuple<std::optional<Ts>...>;
 		static constexpr std::size_t max_derived_size =
 		    sizeof(ASTNode) + sizeof(std::vector<int>);
 	};

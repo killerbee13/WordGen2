@@ -6,11 +6,11 @@
 #include <gsl/span>
 #include <kblib/poly_obj.h>
 
-#if 0
 struct eval_context {
 	argslist args;
 };
 
+#if 0
 struct Expr {
 	std::vector<kblib::poly_obj<Expr, 64>> children;
 
@@ -19,7 +19,7 @@ struct Expr {
 		return eval(bm, c);
 	}
 
-	virtual arg_t eval(const bytecode_machine& bm, eval_context c) const;
+	virtual auto eval(const bytecode_machine& bm, eval_context c) const -> arg_t;
 
 	Expr() noexcept = default;
 	Expr(const Expr& e) = default;
@@ -134,7 +134,7 @@ using index_type = gsl::span<bytecode_op>::index_type;
 
 auto do_lookup(std::string_view) -> Expr_t (*)();
 #if 0
-Expr_t parse_expr(gsl::span<bytecode_op> in, index_type& consumed) {
+auto parse_expr(gsl::span<bytecode_op> in, index_type& consumed) -> Expr_t {
 	assert(!in.empty());
 	++consumed;
 	literal_expr l{std::get<std::string>(in[0].data)};
@@ -174,7 +174,7 @@ Expr_t parse_expr(gsl::span<bytecode_op> in, index_type& consumed) {
 	}
 }
 
-Expr_t parse_tokens(gsl::span<bytecode_op> in) {
+auto parse_tokens(gsl::span<bytecode_op> in) -> Expr_t {
 
 	Expr_t e(std::in_place);
 

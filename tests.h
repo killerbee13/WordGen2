@@ -5,10 +5,10 @@
 #include <istream>
 #include <string>
 
-bool test_file(std::istream& tfile, const bytecode_machine& BM);
+auto test_file(std::istream& tfile, const bytecode_machine& BM) -> bool;
 
-void testRE(std::istream& tfile);
+auto testRE(std::istream& tfile) -> void;
 
-void check_tokenizer(std::istream& data);
+auto check_tokenizer(std::istream& data) -> void;
 
 #endif // TESTS_H

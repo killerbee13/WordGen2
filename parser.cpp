@@ -6,7 +6,7 @@
 #include <deco/list.h>
 #include <deco/types/array.h>
 
-static void a() {
+static auto a() -> void {
 	const std::array<std::string, 5> val{
 	    "1", "2", "3", "4", "5",
 	};
@@ -51,35 +51,35 @@ namespace {
 		digit = 1024,
 		xdigit = 2048,
 	};
-	[[nodiscard]] constexpr c operator|(c l, c r) {
+	[[nodiscard]] constexpr auto operator|(c l, c r) -> c {
 		return static_cast<c>(static_cast<int>(l) | static_cast<int>(r));
 	}
-	[[nodiscard, maybe_unused]] constexpr c operator*(bool l, c r) {
+	[[nodiscard, maybe_unused]] constexpr auto operator*(bool l, c r) -> c {
 		return l ? r : c::none;
 	}
-	[[nodiscard, maybe_unused]] constexpr c operator*(c l, bool r) {
+	[[nodiscard, maybe_unused]] constexpr auto operator*(c l, bool r) -> c {
 		return r ? l : c::none;
 	}
 
-	[[nodiscard]] constexpr bool in(int v, int min, int max) {
+	[[nodiscard]] constexpr auto in(int v, int min, int max) -> bool {
 		return v >= min && v <= max;
 	}
 
-	[[nodiscard]] constexpr c classify_r(int c) {
-		return c::cntrl * (in(c, '\x0', '\x1F') || c == '\x7F') |
-		       c::print * (in(c, ' ', '~')) |
-		       c::space * (in(c, '\t', '\r') || c == ' ') |
-		       c::blank * (c == '\t' || c == ' ') | c::graph * (in(c, '!', '~')) |
-		       c::punct * (in(c, '!', '/') || in(c, ':', '@') ||
-		                   in(c, '[', '`') || in(c, '{', '~')) |
+	[[nodiscard]] constexpr auto classify_r(int C) -> c {
+		return c::cntrl * (in(C, '\x0', '\x1F') || C == '\x7F') |
+		       c::print * (in(C, ' ', '~')) |
+		       c::space * (in(C, '\t', '\r') || C == ' ') |
+		       c::blank * (C == '\t' || C == ' ') | c::graph * (in(C, '!', '~')) |
+		       c::punct * (in(C, '!', '/') || in(C, ':', '@') ||
+		                   in(C, '[', '`') || in(C, '{', '~')) |
 		       c::alnum *
-		           (in(c, 'A', 'Z') || in(c, 'a', 'z') || in(c, '0', '9')) |
-		       c::alpha * (in(c, 'A', 'Z') || in(c, 'a', 'z')) |
-		       c::upper * (in(c, 'A', 'Z')) | c::lower * (in(c, 'a', 'z')) |
-		       c::digit * (in(c, '0', '9')) | c::xdigit * (in(c, '0', '9'));
+		           (in(C, 'A', 'Z') || in(C, 'a', 'z') || in(C, '0', '9')) |
+		       c::alpha * (in(C, 'A', 'Z') || in(C, 'a', 'z')) |
+		       c::upper * (in(C, 'A', 'Z')) | c::lower * (in(C, 'a', 'z')) |
+		       c::digit * (in(C, '0', '9')) | c::xdigit * (in(C, '0', '9'));
 	}
 
-	[[nodiscard]] constexpr std::array<c, 256> make_char_table() {
+	[[nodiscard]] constexpr auto make_char_table() -> std::array<c, 256> {
 		std::array<c, 256> a{};
 		for (auto ch : kblib::range(256)) {
 			a[kblib::signed_cast<unsigned>(ch)] = classify_r(ch);
@@ -87,7 +87,7 @@ namespace {
 		return a;
 	}
 
-	[[nodiscard, maybe_unused]] constexpr c classify(char ch) {
+	[[nodiscard, maybe_unused]] constexpr auto classify(char ch) -> c {
 		constexpr std::array<c, 256> table = make_char_table();
 		return table[kblib::signed_cast<unsigned>(+ch)];
 	}

@@ -24,7 +24,7 @@
 
 // move to grammar file header
 // translate old-style doubled-character escapes into backslash escapes
-inline std::string compat_filter(std::string_view in) {
+inline auto compat_filter(std::string_view in) -> std::string {
 	std::string ret;
 	bool esc = false;
 	for (auto [c, i] : kblib::enumerate(in)) {
@@ -46,7 +46,7 @@ inline std::string compat_filter(std::string_view in) {
 	return ret;
 }
 // remove backslash-escape sequences
-[[nodiscard]] inline std::string unescape(std::string_view in) {
+[[nodiscard]] inline auto unescape(std::string_view in) -> std::string {
 	bool b_esc = false;
 	bool d_esc = false;
 	std::string ret;
@@ -77,7 +77,7 @@ inline std::string compat_filter(std::string_view in) {
 	return ret;
 }
 
-std::pair<int, bool> argsDeclared(std::string_view in);
+auto argsDeclared(std::string_view name) -> std::pair<int, bool>;
 
 struct node;
 
@@ -85,8 +85,8 @@ using arg_t = std::variant<std::string, std::vector<std::string>, const node*,
                            wordgen_error /*, std::unique_ptr<node>*/>;
 using argslist = std::vector<arg_t>;
 
-[[nodiscard]] std::string stringize(const arg_t& arg);
-[[nodiscard]] std::string stringize(arg_t&& arg);
+[[nodiscard]] auto stringize(const arg_t& arg) -> std::string;
+[[nodiscard]] auto stringize(arg_t&& arg) -> std::string;
 
 class transformer {
  public:
@@ -178,7 +178,7 @@ struct counters {
 	int* expansions{nullptr};
 	int depth{0};
 };
-inline counters incr(counters& c) {
+inline auto incr(counters& c) -> counters {
 	++(*c.expansions);
 	return {c.depthLimit, c.expansionsLimit, c.expansions, c.depth + 1};
 }
@@ -186,11 +186,12 @@ inline counters incr(counters& c) {
 using ArgsType =
     floating_array<std::variant<std::string, std::vector<std::string>>>;
 
-ArgsType copy(const ArgsType& special, const std::vector<std::string>& vals);
+auto copy(const ArgsType& special, const std::vector<std::string>& vals)
+    -> ArgsType;
 
 [[nodiscard]] tmap<std::string, std::unique_ptr<transformer>>
 default_transformers(bytecode_machine*, datafile*, RandomGenerator&);
-[[nodiscard]] std::vector<std::pair<std::string, int>> default_names();
+[[nodiscard]] auto default_names() -> std::vector<std::pair<std::string, int>>;
 
 // One per data file
 class bytecode_machine {
@@ -210,9 +211,9 @@ class bytecode_machine {
 		transformers["."] = std::make_unique<Echo>();
 	}
 
-	[[nodiscard]] bytecodes compile(const std::string&) const;
-	[[nodiscard]] cppcoro::generator<std::string>
-	    to_bytes_test(std::string_view) const;
+	[[nodiscard]] auto compile(const std::string&) const -> bytecodes;
+	[[nodiscard]] auto to_bytes_test(std::string_view) const
+	    -> cppcoro::generator<std::string>;
 	[[nodiscard]] std::string eval(const bytecodes&,
 	                               const std::vector<std::string>&,
 	                               const counters&, int argc) const;
@@ -242,12 +243,12 @@ class bytecode_machine {
 	 * #A: the concatenation of #a and ...
 	 *
 	 */
-	[[nodiscard]] int special_argument(std::string_view) const;
-	[[nodiscard]] int min_argument() const;
+	[[nodiscard]] auto special_argument(std::string_view) const -> int;
+	[[nodiscard]] auto min_argument() const -> int;
 
 	// Returns the transformer with the given name
-	[[nodiscard]] const transformer& lookup(const std::string& name) const
-	    noexcept(false) {
+	[[nodiscard]] auto lookup(const std::string& name) const noexcept(false)
+	    -> const transformer& {
 		return *transformers.at(name);
 	}
 
@@ -262,17 +263,18 @@ class bytecode_machine {
 	// given: const transformer *t;
 	// &lookup(reverse_lookup(*t)) == t
 	// is guaranteed
-	[[nodiscard]] const std::string& reverse_lookup(const transformer& t) const
-	    noexcept(false);
+	[[nodiscard]] auto reverse_lookup(const transformer& t) const noexcept(false)
+	    -> const std::string&;
 
 	// register a new transformer by name
 	// returns false if a transformer with that name already exists
-	bool set(std::string key, std::unique_ptr<transformer> val) {
+	auto set(std::string key, std::unique_ptr<transformer> val) -> bool {
 		return transformers.emplace(std::move(key), std::move(val)).second;
 	}
 	// re-assign a name to a new transformer (key must already be associated with
 	// a transformer)
-	void reset(const std::string& key, std::unique_ptr<transformer> val) {
+	auto reset(const std::string& key, std::unique_ptr<transformer> val)
+	    -> void {
 		using namespace std::literals;
 		// . is an invariant function
 		assert(key != "."sv);
@@ -282,7 +284,7 @@ class bytecode_machine {
 		it->second = std::move(val);
 	}
 	// clears a key
-	void unset(const std::string& key) {
+	auto unset(const std::string& key) -> void {
 		using namespace std::literals;
 		assert(key != "."sv);
 		auto it = transformers.find(key);
@@ -291,14 +293,15 @@ class bytecode_machine {
 	}
 
  private:
-	friend bytecode_op token_to_bytecode(token in, const bytecode_machine& b);
+	friend auto token_to_bytecode(token in, const bytecode_machine& b)
+	    -> bytecode_op;
 };
 
-[[nodiscard]] std::string to_string(const bytecode_op& op,
-                                    const bytecode_machine& b);
-[[nodiscard]] std::string to_string(const op_data& op,
-                                    const bytecode_machine& b);
-[[nodiscard]] std::string serialize(const bytecode_op& op,
-                                    const bytecode_machine& b);
+[[nodiscard]] auto to_string(const bytecode_op& op, const bytecode_machine& b)
+    -> std::string;
+[[nodiscard]] auto to_string(const op_data& op, const bytecode_machine& b)
+    -> std::string;
+[[nodiscard]] auto serialize(const bytecode_op& op, const bytecode_machine& b)
+    -> std::string;
 
 #endif // TSTRINGS_H_INCLUDED_

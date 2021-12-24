@@ -18,7 +18,7 @@ template <
         // &&
         // std::has_unique_object_representations<decltype(*std::declval<it>())>::value
         >>
-constexpr uint32_t FNV32a(it begin, it end) {
+constexpr auto FNV32a(it begin, it end) -> uint32_t {
 	const uint32_t FNV_32_PRIME = 16777619;
 	uint32_t hval = 2166136261;
 	for (it p = begin; p != end; ++p) {

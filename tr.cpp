@@ -4,7 +4,7 @@
 
 namespace tr {
 
-std::string filter(std::string whitelist, std::string_view input) {
+auto filter(std::string whitelist, std::string_view input) -> std::string {
 	if (whitelist.empty()) {
 		return {};
 	}
@@ -54,7 +54,8 @@ std::string filter(std::string whitelist, std::string_view input) {
 namespace {
 
 	template <typename To, typename str>
-	std::array<To, 256> ascii_buildmap(std::string_view set1, const str& set2) {
+	auto ascii_buildmap(std::string_view set1, const str& set2)
+	    -> std::array<To, 256> {
 		// by default, each character maps to itself
 		auto map = kblib::buildiota<std::array<To, 256>>('\0');
 		// fill in mappings
@@ -65,8 +66,8 @@ namespace {
 
 } // namespace
 
-std::string translate(std::string_view set1, std::string set2,
-                      std::string_view input) {
+auto translate(std::string_view set1, std::string set2, std::string_view input)
+    -> std::string {
 	if (set1.empty()) {
 		return std::string(input);
 	}
@@ -93,8 +94,8 @@ std::string translate(std::string_view set1, std::string set2,
 	} else { // unicode to unicode
 		auto uset1 = utf8_string(set1.data(), set1.size());
 		auto uset2 = utf8_string(set2.data(), set2.size());
-		auto limit =
-		    static_cast<std::size_t>(*std::max_element(set1.begin(), set1.end()));
+		auto limit = static_cast<std::size_t>(
+		    kblib::to_unsigned(*std::max_element(set1.begin(), set1.end())));
 
 		auto map = kblib::buildiota<std::vector<char32_t>>(limit, U'\0');
 		kblib::for_each(
@@ -112,7 +113,7 @@ std::string translate(std::string_view set1, std::string set2,
 // Algorithm adapted from python-tr make_char_list.
 // This does not support all features of POSIX tr; to be replaced later by the
 // algorithm used in the heirloom toolchest's tr.
-std::u32string expand_set(std::u32string_view set) {
+auto expand_set(std::u32string_view set) -> std::u32string {
 	std::u32string list;
 	bool escape{false};
 	bool hyphen{false};
