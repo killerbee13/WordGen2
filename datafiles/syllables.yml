@@ -636,7 +636,7 @@ Verb:
   # Verb(Pi)
   - val: "{VerbStem|i!1}"
 iVerb:
-  # Verb(Ai)
+  # Verb(Ai), Verb(Pi)
   - val: "{VerbStem|i!0 1}"
     freq: 2
   # APV Verb(Pt)
