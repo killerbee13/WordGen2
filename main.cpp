@@ -87,13 +87,17 @@ class ParserConstraint : public TCLAP::Constraint<string> {
 
  public:
 	ParserConstraint(Parser par)
-	    : _parser(std::move(par)), _usage(_parser.usage()),
-	      _desc(_parser.desc()) {}
+	    : _parser(std::move(par))
+	    , _usage(_parser.usage())
+	    , _desc(_parser.desc()) {}
 	ParserConstraint(Parser par, std::string usage)
-	    : _parser(std::move(par)), _usage(usage), _desc(std::move(usage)) {}
+	    : _parser(std::move(par))
+	    , _usage(usage)
+	    , _desc(std::move(usage)) {}
 	ParserConstraint(Parser par, std::string usage, std::string desc)
-	    : _parser(std::move(par)), _usage(std::move(usage)),
-	      _desc(std::move(desc)) {}
+	    : _parser(std::move(par))
+	    , _usage(std::move(usage))
+	    , _desc(std::move(desc)) {}
 
 	[[nodiscard]] auto parse(const std::string& val) const -> decltype(auto) {
 		return _parser(val);
@@ -310,7 +314,7 @@ auto main(int argc, char** argv) -> int {
 		const bool noheader = quiet or silent;
 
 		std::vector<std::string> printChannels;
-		if (!noVal.getValue()) {
+		if (! noVal.getValue()) {
 			printChannels.emplace_back("val");
 		}
 		if (ipaMode.getValue()) {
@@ -328,7 +332,7 @@ auto main(int argc, char** argv) -> int {
 
 		randutils::seed_seq_fe128 seed_data{{0}};
 
-		if (!seed.getValue().empty()) {
+		if (! seed.getValue().empty()) {
 			seed_data.seed(seed.getValue().begin(), seed.getValue().end());
 		} else {
 			[&](auto& seed) {
@@ -372,9 +376,6 @@ auto main(int argc, char** argv) -> int {
 			cdepth = cexps = expansions.getValue();
 		}
 
-		constexpr const std::array<char const* const, 5> files = {
-		    "grammar.cpp", "loader.cpp", "word.cpp", "path.cpp", "transform.cpp",
-		};
 		// std::ifstream retest(file.getValue());
 		// testRE(retest);
 		try {
@@ -384,19 +385,19 @@ auto main(int argc, char** argv) -> int {
 					if (HTMLMode.getValue()) {
 						out = "<tr>";
 						if (header) {
-							if (!noVal.getValue()) {
+							if (! noVal.getValue()) {
 								out += "{val!H}"s;
 							}
 							out += "{%all%!H}{path!H}"s;
 						} else {
-							if (!noVal.getValue()) {
+							if (! noVal.getValue()) {
 								out += "{val!h}"s;
 							}
 							out += "{%all%!h}{path!h}"s;
 						}
 						out += "</tr>";
 					} else {
-						if (!noVal.getValue()) {
+						if (! noVal.getValue()) {
 							out = "{val}\t";
 						}
 						out += "{%all%}\t{path}";
@@ -452,7 +453,7 @@ auto main(int argc, char** argv) -> int {
 				std::vector<std::string> p_args;
 				if (direct_ref) {
 					rootnode = Data.find_node(rootname);
-					if (!rootnode) {
+					if (! rootnode) {
 						cerr << "Could not find node with no arguments named "
 						     << kblib::quoted(root.getValue()) << '\n';
 						cerr << "List of all nodes:\n";
@@ -472,15 +473,15 @@ auto main(int argc, char** argv) -> int {
 				if (HTMLMode.getValue()) {
 					std::cout << "<table>";
 				}
-				if (!noheader) {
+				if (! noheader) {
 					std::cout << format(Data.channelNames, hfmt) << '\n';
-					if (!HTMLMode.getValue()) {
+					if (! HTMLMode.getValue()) {
 						std::cout << kblib::repeat('-', 40) << '\n';
 					}
 				}
 
-				const auto [percentage_binding,
-				            time] = [&]() -> std::pair<double, seconds> {
+				const auto [percentage_binding, time]
+				    = [&]() -> std::pair<double, seconds> {
 					using namespace std::chrono_literals;
 					if (progress.getValue() != "none") {
 						auto result = progress_parser.parse(progress.getValue());
@@ -495,8 +496,8 @@ auto main(int argc, char** argv) -> int {
 						return {0, 0s};
 					}
 				}();
-				const auto percentage =
-				    percentage_binding; // work around lambda capture rules
+				const auto percentage
+				    = percentage_binding; // work around lambda capture rules
 
 				using clock = std::chrono::steady_clock;
 				auto iterations_per_update = [&]() -> int {
@@ -517,8 +518,8 @@ auto main(int argc, char** argv) -> int {
 					if (dot_position == std::string::npos) {
 						percent_precision = 0;
 					} else {
-						percent_precision =
-						    percent_specified.length() - dot_position - 1;
+						percent_precision
+						    = percent_specified.length() - dot_position - 1;
 					}
 					percent_precision = std::min(
 					    static_cast<int>(std::lrint(std::log10(num.getValue())) - 2),
@@ -562,8 +563,8 @@ auto main(int argc, char** argv) -> int {
 				};
 				for (const auto n : kblib::range(1, num.getValue() + 1)) {
 					const auto t_now = clock::now();
-					if ((n % iterations_per_update) == 0 or
-					    (time.count() != 0 and t_now - t_last_updated >= time)) {
+					if ((n % iterations_per_update) == 0
+					    or (time.count() != 0 and t_now - t_last_updated >= time)) {
 						t_last_updated = t_now;
 						print_update(n, t_now);
 					}
@@ -581,7 +582,7 @@ auto main(int argc, char** argv) -> int {
 						                              *node, {}, {}),
 						                   keepHistory.getValue(), KHSep.getValue()),
 						    fmt);*/
-						if (!silent.getValue()) {
+						if (! silent.getValue()) {
 							std::cout << w << '\n';
 						}
 					} catch (int e) {
@@ -598,7 +599,7 @@ auto main(int argc, char** argv) -> int {
 				RandomGenerator rng(seed_data);
 				const datafile Data{YAML::LoadFile(file.getValue()), rng};
 				auto* node = Data.find_node(root.getValue());
-				if (!node) {
+				if (! node) {
 					cerr << "Could not find node named "
 					     << kblib::quoted(root.getValue()) << '\n';
 					cerr << "List of all nodes:\n";
@@ -611,9 +612,9 @@ auto main(int argc, char** argv) -> int {
 				if (HTMLMode.getValue()) {
 					std::cout << "<table>";
 				}
-				if (!noheader) {
+				if (! noheader) {
 					std::cout << format(Data.channelNames, hfmt) << '\n';
-					if (!HTMLMode.getValue()) {
+					if (! HTMLMode.getValue()) {
 						std::cout << kblib::repeat('-', 40) << '\n';
 					}
 				}
@@ -625,7 +626,7 @@ auto main(int argc, char** argv) -> int {
 					auto w = format(Data.transform(word, keepHistory.getValue(),
 					                               KHSep.getValue()),
 					                fmt);
-					if (!silent.getValue()) {
+					if (! silent.getValue()) {
 						std::cout << w << '\n';
 					}
 					e = 0;
@@ -637,16 +638,16 @@ auto main(int argc, char** argv) -> int {
 			} else if (command.getValue() == "diag"s) {
 				RandomGenerator rng;
 				const bytecode_machine BM(nullptr, rng);
-				if (auto& tests = testParser.getValue(); !tests.empty()) {
+				if (auto& tests = testParser.getValue(); ! tests.empty()) {
 					for (auto& t : tests) {
 						try {
 							std::ifstream tfile(t);
-							if (!tfile) {
+							if (! tfile) {
 								cerr << "Could not open file " << std::quoted(t)
 								     << '\n';
 							}
 							tfile.exceptions(std::ios_base::badbit);
-							if (!test_file(tfile, BM)) {
+							if (! test_file(tfile, BM)) {
 								cout << "Test failure, stopping.\n";
 								break;
 							}
@@ -683,10 +684,6 @@ auto main(int argc, char** argv) -> int {
 			     << e.mark.column << '\n';
 		} catch (wordgen_error& e) {
 			cerr << *e.l1 << *e.l2 << *e.l3 << *e.l4;
-		} catch (int e) {
-			cerr << "\nThrew at " << files[e / 10000] << ":" << e % 10000
-			     << " while loading grammar\n";
-			return 1;
 		}
 	} catch (TCLAP::ArgException& e) {
 		cerr << "error: " << e.error() << " for arg " << e.argId() << '\n';
