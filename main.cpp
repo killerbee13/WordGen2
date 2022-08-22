@@ -569,26 +569,20 @@ auto main(int argc, char** argv) -> int {
 						print_update(n, t_now);
 					}
 
-					try {
-						int e{};
-						const auto w = format(
-						    Data.generate(rng, counters{cdepth, cexps, &e}, *rootnode,
-						                  {}, {}, keepHistory.getValue(),
-						                  KHSep.getValue()),
-						    fmt);
-						/*auto w = format(
-						    Data.transform(chooseFrom(Data, rng,
-						                              counters{cdepth, cexps, &e},
-						                              *node, {}, {}),
-						                   keepHistory.getValue(), KHSep.getValue()),
-						    fmt);*/
-						if (! silent.getValue()) {
-							std::cout << w << '\n';
-						}
-					} catch (int e) {
-						cerr << "\nThrew at " << files[e / 10000] << ":" << e % 10000
-						     << " while generating word #" << n + 1 << '\n';
-						return 1;
+					int e{};
+					const auto w
+					    = format(Data.generate(
+					                 rng, counters{cdepth, cexps, &e}, *rootnode, {},
+					                 {}, keepHistory.getValue(), KHSep.getValue()),
+					             fmt);
+					/*auto w = format(
+					    Data.transform(chooseFrom(Data, rng,
+					                              counters{cdepth, cexps, &e},
+					                              *node, {}, {}),
+					                   keepHistory.getValue(), KHSep.getValue()),
+					    fmt);*/
+					if (! silent.getValue()) {
+						std::cout << w << '\n';
 					}
 				}
 				if (HTMLMode.getValue()) {
@@ -638,7 +632,7 @@ auto main(int argc, char** argv) -> int {
 			} else if (command.getValue() == "diag"s) {
 				RandomGenerator rng;
 				const bytecode_machine BM(nullptr, rng);
-				if (auto& tests = testParser.getValue(); ! tests.empty()) {
+				if (auto& tests = testParser.getValue(); not tests.empty()) {
 					for (auto& t : tests) {
 						try {
 							std::ifstream tfile(t);
@@ -647,7 +641,7 @@ auto main(int argc, char** argv) -> int {
 								     << '\n';
 							}
 							tfile.exceptions(std::ios_base::badbit);
-							if (! test_file(tfile, BM)) {
+							if (not test_file(tfile, BM)) {
 								cout << "Test failure, stopping.\n";
 								break;
 							}

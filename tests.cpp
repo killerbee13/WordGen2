@@ -15,8 +15,13 @@ auto test_file(std::istream& tfile, const bytecode_machine& BM) -> bool {
 	std::string cToken;
 	while (tfile) {
 		std::getline(tfile, cTestCase);
-		cout << kblib::quoted(cTestCase) << '\n';
+		cout << kblib::quoted(cTestCase);
 		try {
+			auto n = parse_tstring(BM, cTestCase);
+			print_texpr(n, std::cout);
+			std::cout << '\n';
+			continue;
+
 			for (const auto& tok : BM.compile(cTestCase)) {
 				auto got = serialize(tok, BM);
 				std::getline(tfile, cToken);
@@ -43,7 +48,7 @@ auto test_file(std::istream& tfile, const bytecode_machine& BM) -> bool {
 				// success
 			}
 			std::getline(tfile, cToken);
-			if (!cToken.empty()) {
+			if (! cToken.empty()) {
 				cerr << "Test case failed: (mode 4)"
 				     << "\nCase: " << cTestCase << "\nParsed:   end of tokens"
 				     << "\nExpected: " << cToken << "\n";
@@ -87,7 +92,7 @@ auto test_file(std::istream& tfile, const bytecode_machine& BM) -> bool {
 				}
 				// success
 				std::getline(tfile, cToken);
-				if (!cToken.empty()) {
+				if (! cToken.empty()) {
 					std::cerr << "Malformed test file.\n" << cToken << '\n';
 					return false;
 				}
@@ -124,8 +129,8 @@ auto check_tokenizer(std::istream& data) -> void {
 			continue;
 		} else if (data) {
 			++lines;
-			data >> kblib::unformatted_expect('\t') >>
-			    kblib::get_line(value, '\t') >> kblib::get_line(regex);
+			data >> kblib::unformatted_expect('\t') >> kblib::get_line(value, '\t')
+			    >> kblib::get_line(regex);
 			try {
 				(void)srell::regex{regex, srell::regex_constants::dotall};
 				log_debug(type, '\t', value, '\t', regex);

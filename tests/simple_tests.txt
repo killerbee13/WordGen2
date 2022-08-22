@@ -1,0 +1,35 @@
+{NounStem:1 1.5 0 0}{Noun/Inf}{Noun/Case}
+
+<0>
+<...>
+<<
+<<>>
+>>
+>><<
+\<
+\<\>
+\>
+\>\<
+{NounStem:1 1.5 0 0}{Noun/Inf!<1>}{Noun/Case!<0>}
+{Pronoun/3|<1>}{Noun/Case!<0>}
+<+(#0|4)>
+{Pronoun!<+(#0|4)>}
+{Verb/Agreements/<?(#0|Agent|Patient)>!0 1}
+<=(#0|0|0|/(*(#d|4)|^(#d|2)))>
+{Noun/p|d}
+<1>{repeat|<+(#0|-1)>|<1>}
+<.*(.({|#0|})|#1)>
+{or|<...>}
+<len(...)>
+<.(\()>
+<.(a\()>
+<.(\#)>
+<.(\...)>
+fdaf7<<05>>A<78>2-<90>4=zLh<=(#342|=(...)|3q\<53\>,Zg*GZbS|.(#3|...||W"AE)|9paJ\<4\>g|?(...|#7|Y,PVU=Mmw|#40|MD|math(#99|...)|len(#4|...|#9)|9|#01|#24)|OwN_@3g=s,c*U-6g1\<0\>eWiQH0P^*\<5\>vz)>m_C8UCB<6>t{$ETbQs<calc(|T5kP*'Sv|.(...))>|9UjhI'6S&l3vvoF6|HYES7AX53JFfEoNfIq.o?e&lya:.72 6.26}yMG?7+iy{tcw+b?"Od&QJ-vuP!1923}
+<raw(some|text)>
+<raw(some|text\)>
+<raw(some|text(<>\)>
+<.(raw(some|text(<>)|\))>
+<+(+(+()))>
+\\U{hex-quad}{hex-quad}
+<+(raw(>))>

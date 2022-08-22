@@ -60,6 +60,7 @@ DISTFILES += \
     datafiles/recursive.yml \
     datafiles/sajemtan.yml \
     datafiles/jafren.yml \
+    tests/simple_tests.txt \
     wordgen.py \
     .clang_tidy \
     tests/nodetests.txt \

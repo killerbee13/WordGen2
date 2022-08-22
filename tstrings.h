@@ -103,7 +103,8 @@ class bytecode_machine;
 
 class Evaluator final : public transformer {
  public:
-	Evaluator(bytecode_machine* owner) : owner(owner) {}
+	Evaluator(bytecode_machine* owner)
+	    : owner(owner) {}
 	[[nodiscard]] arg_t operator()(argslist v) const override;
 
  private:
@@ -112,12 +113,13 @@ class Evaluator final : public transformer {
 
 namespace helpers {
 template <typename T>
-using _t_h =
-    std::is_convertible<decltype(std::declval<T>()(std::declval<argslist>())),
-                        arg_t>;
+using _t_h
+    = std::is_convertible<decltype(std::declval<T>()(std::declval<argslist>())),
+                          arg_t>;
 
 template <typename T, typename = std::void_t<>>
-struct is_transformer :
+struct is_transformer
+    :
     // can't find is_invocable
     // std::is_invocable<arg_t, T, argslist>
     public std::false_type {};
@@ -129,12 +131,12 @@ template <typename T>
 constexpr bool is_transformer_v = is_transformer<T>::value;
 }; // namespace helpers
 
-template <typename Callable,
-          typename std::enable_if_t<helpers::is_transformer_v<Callable>, int> =
-              0>
+template <typename Callable, typename std::enable_if_t<
+                                 helpers::is_transformer_v<Callable>, int> = 0>
 class dynamic_transformer final : public transformer {
  public:
-	dynamic_transformer(Callable _c) : c(std::move(_c)) {}
+	dynamic_transformer(Callable _c)
+	    : c(std::move(_c)) {}
 	[[nodiscard]] arg_t operator()(argslist v) const override {
 		return c(std::move(v));
 	}
@@ -160,8 +162,8 @@ enum class op : unsigned char {
 	ellipsis,         // string
 };
 
-using op_data =
-    std::variant<std::monostate, int, std::string, const transformer*>;
+using op_data
+    = std::variant<std::monostate, int, std::string, const transformer*>;
 
 struct bytecode_op {
 	op type;
@@ -169,7 +171,11 @@ struct bytecode_op {
 };
 using bytecodes = boost::container::small_vector<bytecode_op, 16>;
 
-struct token;
+struct token {
+	op type = op::null;
+	std::string o_val;
+};
+
 class datafile;
 
 struct counters {
@@ -183,8 +189,8 @@ inline auto incr(counters& c) -> counters {
 	return {c.depthLimit, c.expansionsLimit, c.expansions, c.depth + 1};
 }
 
-using ArgsType =
-    floating_array<std::variant<std::string, std::vector<std::string>>>;
+using ArgsType
+    = floating_array<std::variant<std::string, std::vector<std::string>>>;
 
 auto copy(const ArgsType& special, const std::vector<std::string>& vals)
     -> ArgsType;
@@ -201,13 +207,14 @@ class bytecode_machine {
 
  public:
 	bytecode_machine(datafile* owner, RandomGenerator& rng)
-	    : transformers(default_transformers(this, owner, rng)),
-	      arg_names(default_names()) {
+	    : transformers(default_transformers(this, owner, rng))
+	    , arg_names(default_names()) {
 		transformers["."] = std::make_unique<Echo>();
 	}
 	// t must map to a contiguous sequence of negative numbers ending at -1
 	bytecode_machine(decltype(transformers) t, decltype(arg_names) a)
-	    : transformers(std::move(t)), arg_names(std::move(a)) {
+	    : transformers(std::move(t))
+	    , arg_names(std::move(a)) {
 		transformers["."] = std::make_unique<Echo>();
 	}
 
@@ -279,8 +286,8 @@ class bytecode_machine {
 		// . is an invariant function
 		assert(key != "."sv);
 		auto it = transformers.find(key);
-		assert(it !=
-		       transformers.end()); // reset does not register new transformers
+		assert(it
+		       != transformers.end()); // reset does not register new transformers
 		it->second = std::move(val);
 	}
 	// clears a key
@@ -303,5 +310,54 @@ class bytecode_machine {
     -> std::string;
 [[nodiscard]] auto serialize(const bytecode_op& op, const bytecode_machine& b)
     -> std::string;
+
+struct eval_context {
+	argslist args;
+};
+
+struct t_func {
+	t_func() = default;
+	t_func(const bytecode_machine& /*bm*/, std::string name)
+	    : name(name) {}
+
+	std::string name;
+};
+
+enum class expr_e {
+	ellipsis,         // monostate
+	argument,         // int
+	text,             // string
+	func,             // t_func
+	special_argument, // string
+};
+using tnode_v
+    = std::variant<std::monostate, int, std::string, t_func, std::string>;
+
+struct tnode {
+	tnode_v data;
+	tnode* parent;
+
+	tnode(const tnode_v& d, tnode* p)
+	    : data(d)
+	    , parent(p) {}
+	tnode(tnode_v&& d, tnode* p)
+	    : data(std::move(d))
+	    , parent(p) {}
+
+	std::vector<std::unique_ptr<tnode>> children;
+};
+
+auto parse_tstring(const bytecode_machine& bm, std::string_view) -> tnode;
+
+template <typename F>
+auto r_visit(const tnode& expr, F&& visitor) -> void {
+	kblib::visit_indexed(expr.data, visitor);
+	for (auto& ch : expr.children) {
+		r_visit(ch, visitor);
+	}
+}
+auto eval(const tnode& expr) -> arg_t;
+
+auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream&;
 
 #endif // TSTRINGS_H_INCLUDED_
