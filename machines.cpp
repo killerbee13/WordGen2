@@ -117,7 +117,7 @@ auto state_machine::operator()(Word w, channelID ch) const -> word_data_t {
 		auto&& [out, dest] = s->step(c);
 		output += out;
 		log_debug("Mapped ", kblib::quoted(toStr(c)), " to ", kblib::quoted(out));
-		if (!dest) {
+		if (not dest) {
 			log_err(+c);
 			std::terminate();
 		}
@@ -142,7 +142,7 @@ auto state::step(char32_t c) const -> std::pair<std::string, const state*> {
 		log_debug("character rule");
 		return act(it->second);
 	}
-	if (!set.empty()) {
+	if (not set.empty()) {
 		for (const auto& r : set) {
 			if (tr::find({r.matches.data(), r.matches.size()}, c)) {
 				// if (auto p = std::find(r.matches.begin(), r.matches.end(), c);
@@ -152,7 +152,7 @@ auto state::step(char32_t c) const -> std::pair<std::string, const state*> {
 			}
 		}
 	}
-	if (!map.empty()) {
+	if (not map.empty()) {
 		for (const auto& m : map) {
 			if (auto p = kblib::find_in(m.in_set.begin(), m.in_set.end(), c);
 			    p != m.in_set.size()) {
@@ -161,7 +161,7 @@ auto state::step(char32_t c) const -> std::pair<std::string, const state*> {
 			}
 		}
 	}
-	if (!match.empty()) {
+	if (not match.empty()) {
 		for (const auto& m : match) {
 			if (std::count(m.matches.begin(), m.matches.end(), c)) {
 				log_debug("match rule");

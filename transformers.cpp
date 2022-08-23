@@ -26,11 +26,12 @@ using kblib::pop;
 	    [](const std::vector<std::string>& vec) {
 		    return std::accumulate(vec.begin(), vec.end(), std::string{});
 	    },
+	    [](double x) -> std::string { return std::to_string(x); },
 	    [](const node* n) {
 		    return kblib::concat(n->name, std::string(n->declared_argc, '|'),
 		                         kblib::repeat("..."s, n->variadic));
 	    },
-	    [](const std::unique_ptr<node> & /*unused*/) -> std::string {
+	    [](const std::unique_ptr<node>& /*unused*/) -> std::string {
 		    throw wordgen_error(ec::node_bad_cvt, "", "", "");
 	    },
 	    [](const wordgen_error& e) -> std::string { throw e; });
@@ -46,11 +47,12 @@ using kblib::pop;
 			                      return (l += joiner) += r;
 		                      });
 	    },
+	    [](double x) -> std::string { return std::to_string(x); },
 	    [](const node* n) {
 		    return kblib::concat(n->name, std::string(n->declared_argc, '|'),
 		                         kblib::repeat("..."s, n->variadic));
 	    },
-	    [](const std::unique_ptr<node> & /*unused*/) -> std::string {
+	    [](const std::unique_ptr<node>& /*unused*/) -> std::string {
 		    throw wordgen_error(ec::node_bad_cvt, "", "", "");
 	    },
 	    [](const wordgen_error& e) -> std::string { throw e; });
@@ -62,11 +64,12 @@ using kblib::pop;
 	    [](std::vector<std::string>&& vec) {
 		    return std::accumulate(vec.begin(), vec.end(), std::string{});
 	    },
+	    [](double x) -> std::string { return std::to_string(x); },
 	    [](const node* n) {
 		    return kblib::concat(n->name, std::string(n->declared_argc, '|'),
 		                         kblib::repeat("..."s, n->variadic));
 	    },
-	    [](const std::unique_ptr<node> & /*unused*/) -> std::string {
+	    [](const std::unique_ptr<node>& /*unused*/) -> std::string {
 		    throw wordgen_error(ec::node_bad_cvt, "", "", "");
 	    },
 	    [](const wordgen_error& e) -> std::string { throw e; });
@@ -82,11 +85,12 @@ using kblib::pop;
 			                      return (l += joiner) += r;
 		                      });
 	    },
+	    [](double x) -> std::string { return std::to_string(x); },
 	    [](const node* n) {
 		    return kblib::concat(n->name, std::string(n->declared_argc, '|'),
 		                         kblib::repeat("..."s, n->variadic));
 	    },
-	    [](const std::unique_ptr<node> & /*unused*/) -> std::string {
+	    [](const std::unique_ptr<node>& /*unused*/) -> std::string {
 		    throw wordgen_error(ec::node_bad_cvt, "", "", "");
 	    },
 	    [](const wordgen_error& e) -> std::string { throw e; });
@@ -98,11 +102,12 @@ using kblib::pop;
 	    [](const std::vector<std::string>& vec) -> arg_t {
 		    return std::accumulate(vec.begin(), vec.end(), std::string{});
 	    },
+	    [](double x) -> arg_t { return std::to_string(x); },
 	    [](const node* n) -> arg_t {
 		    return kblib::concat(n->name, std::string(n->declared_argc, '|'),
 		                         kblib::repeat("..."s, n->variadic));
 	    },
-	    [](const std::unique_ptr<node> & /*unused*/) -> arg_t {
+	    [](const std::unique_ptr<node>& /*unused*/) -> arg_t {
 		    return wordgen_error(ec::node_bad_cvt, "", "", "");
 	    },
 	    [](const wordgen_error& e) -> arg_t { return e; });
@@ -123,14 +128,22 @@ using kblib::pop;
 		              kblib::consumer([&](const std::string& s) { out += s; }));
 		    return out;
 	    },
+	    [](double x) -> arg_t { return std::to_string(x); },
 	    [](const node* n) -> arg_t {
 		    return kblib::concat(n->name, std::string(n->declared_argc, '|'),
 		                         kblib::repeat("..."s, n->variadic));
 	    },
-	    [](const std::unique_ptr<node> & /*unused*/) -> arg_t {
+	    [](const std::unique_ptr<node>& /*unused*/) -> arg_t {
 		    return wordgen_error(ec::node_bad_cvt, "", "", "");
 	    },
 	    [](const wordgen_error& e) -> arg_t { return e; });
+}
+
+[[nodiscard]] static auto to_num(arg_t arg) -> double {
+	if (auto p = std::get_if<double>(&arg)) {
+		return *p;
+	}
+	return pFromStr(double, stringize(arg));
 }
 
 // std::vector<std::string> flatten(argslist args)
@@ -159,6 +172,7 @@ using kblib::pop;
 		        [&](const std::vector<std::string>& v) {
 			        vec.insert(vec.end(), v.begin(), v.end());
 		        },
+		        [&](double x) { vec.push_back(std::to_string(x)); },
 		        [&](const node* n) { vec.push_back(stringize(n)); },
 		        [](const std::unique_ptr<node>& /*unused*/) {
 			        throw wordgen_error(ec::node_bad_cvt, "", "", "");
@@ -187,10 +201,11 @@ using kblib::pop;
 	    [](std::vector<std::string>&& v) -> std::vector<std::string> {
 		    return {std::move(v)};
 	    },
+	    [](double x) -> std::vector<std::string> { return {std::to_string(x)}; },
 	    [](const node* n) -> std::vector<std::string> {
 		    return std::vector<std::string>{stringize(n)};
 	    },
-	    [](const std::unique_ptr<node> &
+	    [](const std::unique_ptr<node>&
 	       /*unused*/) -> std::vector<std::string> {
 		    throw wordgen_error(ec::node_bad_cvt, "", "", "");
 	    },
@@ -213,7 +228,7 @@ using kblib::pop;
 	if (v.empty()) {
 		return wordgen_error(ec::invoke_null, "", "", "");
 	}
-	if (!std::holds_alternative<std::string>(v.front())) {
+	if (not std::holds_alternative<std::string>(v.front())) {
 		return wordgen_error(ec::invoke_type, "", "", "");
 	}
 	try {
@@ -250,13 +265,13 @@ using kblib::pop;
 	auto pos = args.begin();
 	auto end = args.end();
 	for (; pos != end; pos += 2) {
-		if (!std::holds_alternative<std::string>(*std::next(pos))) {
+		if (not std::holds_alternative<std::string>(*std::next(pos))) {
 			return wordgen_error(ec::e_internal, "", "", "");
 		}
 		try {
-			out +=
-			    kblib::repeat(stringize(*pos, "|"),
-			                  std::stoi(std::get<std::string>(*std::next(pos))));
+			out += kblib::repeat(
+			    stringize(*pos, "|"),
+			    std::stoi(std::get<std::string>(*std::next(pos))));
 		} catch (const wordgen_error& e) {
 			return e;
 		}
@@ -273,10 +288,11 @@ using kblib::pop;
 		                     std::to_string(args.size()), "");
 	}
 	return kblib::visit2(
-	    args[0], [](const std::string & /*unused*/) -> arg_t { return "1"s; },
+	    args[0], [](const std::string& /*unused*/) -> arg_t { return "1"s; },
 	    [](const std::vector<std::string>& vec) -> arg_t {
 		    return std::to_string(vec.size());
 	    },
+	    [](double /*unused*/) -> arg_t { return "1"s; },
 	    [](const node* n) -> arg_t { return std::to_string(n->vals.size()); },
 	    [](const std::unique_ptr<node>& n) -> arg_t {
 		    return std::to_string(n->vals.size());
@@ -366,6 +382,9 @@ template <typename op>
 		return wordgen_error(ec::too_many_args, "num",
 		                     std::to_string(args.size()), "");
 	}
+	if (auto p = std::get_if<double>(&args[0])) {
+		return *p;
+	}
 	return kblib::toStr(pFromStr(double, stringize(args[0])));
 }
 
@@ -377,8 +396,8 @@ template <typename op>
 		return wordgen_error(ec::not_enough_args, "gt",
 		                     std::to_string(args.size()), "");
 	}
-	if (pFromStr(unsigned, stringize(args[0])) >
-	    pFromStr(unsigned, stringize(args[1]))) {
+	if (pFromStr(unsigned, stringize(args[0]))
+	    > pFromStr(unsigned, stringize(args[1]))) {
 		return std::move(args[2]);
 	} else {
 		return std::move(args[3]);
@@ -392,8 +411,8 @@ template <typename op>
 		return wordgen_error(ec::not_enough_args, "lt",
 		                     std::to_string(args.size()), "");
 	}
-	if (pFromStr(unsigned, stringize(args[0])) <
-	    pFromStr(unsigned, stringize(args[1]))) {
+	if (pFromStr(unsigned, stringize(args[0]))
+	    < pFromStr(unsigned, stringize(args[1]))) {
 		return std::move(args[2]);
 	} else {
 		return std::move(args[3]);
@@ -455,7 +474,7 @@ static icu::UnicodeString math(const std::vector<param>& p, int s, const ArgsTyp
 	for (auto& p : pvals) {
 		decltype(&ops[0]) op;
 		if (p.countChar32() == 1
-			&& (op = std::find(ops.begin(), ops.end(),
+			and (op = std::find(ops.begin(), ops.end(),
 				p.char32At(0))) != ops.end()) {
 			opstack.push(*op);
 		} else {
@@ -463,8 +482,8 @@ static icu::UnicodeString math(const std::vector<param>& p, int s, const ArgsTyp
 				while(valstack.size()) {
 					auto v1 = pop(valstack);
 					auto op = pop(opstack);
-#define APPLYOP(OP) \
-	p = fromUTF8(toStr(pFromStr(double, v1) OP pFromStr(double, p)))
+#	define APPLYOP(OP) \
+		p = fromUTF8(toStr(pFromStr(double, v1) OP pFromStr(double, p)))
 					if (op == '+') APPLYOP(+);
 					else if (op == '-') APPLYOP(-);
 					else if (op == '*') APPLYOP(*);
@@ -526,7 +545,7 @@ using math_type = std::variant<double, std::string>;
 				throw wordgen_error(ec::bad_math, "validation failure\n",
 				                    kblib::quoted(tok), "");
 			}
-			if (tok.size() == 1 && is_operator(tok[0])) {
+			if (tok.size() == 1 and is_operator(tok[0])) {
 				++expected_vals;
 			} else {
 				--expected_vals;
@@ -542,7 +561,7 @@ using math_type = std::variant<double, std::string>;
 	bool pending = false;
 	// auto print_state = [&](const math_type& curr, bool nested = false){
 	// using std::clog;
-	// if (!nested) clog<<"---";
+	// if (not nested) clog<<"---";
 	// clog<<"---\n"
 	// <<"current token: "<<kblib::lexical_coerce<std::string>(curr)<<'\n'
 	// <<"pending: "<<std::boolalpha<<pending<<'\n'
@@ -563,13 +582,13 @@ using math_type = std::variant<double, std::string>;
 	try {
 		for (const std::string& a : check_pn(flatten_impl(std::move(args)))) {
 			// print_state(a);
-			if (a.size() == 1 && is_operator(a[0])) {
+			if (a.size() == 1 and is_operator(a[0])) {
 				opstack.push(a[0]);
 				pending = false;
 			} else {
 				math_type v2 = a;
 				if (pending) {
-					while (!valstack.empty()) {
+					while (not valstack.empty()) {
 						// print_state(v1, true);
 						if (opstack.empty()) {
 							throw wordgen_error(ec::bad_math, "pn",
@@ -601,7 +620,7 @@ using math_type = std::variant<double, std::string>;
 				pending = true;
 			}
 		}
-		if (!pending || !opstack.empty() || valstack.size() != 1) {
+		if (not pending or not opstack.empty() or valstack.size() != 1) {
 			return wordgen_error(ec::bad_math, "pn", "", "");
 		}
 		return kblib::lexical_coerce<std::string>(pop(valstack));
@@ -614,7 +633,7 @@ using math_type = std::variant<double, std::string>;
 	vstack<math_type> valstack;
 	try {
 		for (const auto& a : flatten_impl(std::move(args))) {
-			if (a.size() == 1 && is_operator(a[0])) {
+			if (a.size() == 1 and is_operator(a[0])) {
 				auto v2 = pop(valstack);
 				auto v1 = pop(valstack);
 				switch (a[0]) {
@@ -681,7 +700,7 @@ using math_type = std::variant<double, std::string>;
 		return wordgen_error(ec::not_enough_args, "ifn",
 		                     std::to_string(args.size()), "");
 	}
-	return std::move((!truthy(args[0])) ? args[1] : args[2]);
+	return std::move((not truthy(args[0])) ? args[1] : args[2]);
 }
 
 [[nodiscard]] static auto negate(argslist args) -> arg_t {
@@ -693,7 +712,7 @@ using math_type = std::variant<double, std::string>;
 		return wordgen_error(ec::not_enough_args, "not",
 		                     std::to_string(args.size()), "");
 	}
-	return (!truthy(args[0])) ? "1" : "0";
+	return (not truthy(args[0])) ? "1" : "0";
 }
 
 [[nodiscard, maybe_unused]] static auto subscript(argslist args) -> arg_t {
@@ -718,14 +737,15 @@ using math_type = std::variant<double, std::string>;
 		    }
 		    return retvals;
 	    },
-	    [&](const node * /*unused*/) -> arg_t {
+	    [&](double x) -> arg_t { return list.at(static_cast<unsigned>(x)); },
+	    [&](const node* /*unused*/) -> arg_t {
 		    return wordgen_error(ec::bad_arg_type, "[]", "", "");
 	    },
 	    [](wordgen_error& e) -> arg_t { return std::move(e); });
 }
 
 [[nodiscard]] static auto replacer(argslist args) -> arg_t {
-	if (!(args.size() % 2)) {
+	if (not (args.size() % 2)) {
 		return wordgen_error(ec::unpaired_args, "replace",
 		                     std::to_string(args.size()),
 		                     "Even number of arguments expected.");
@@ -746,7 +766,7 @@ using math_type = std::variant<double, std::string>;
 	// Replace literal nodes with an inline syntax, using template-strings.
 	// ex: <lit(val|a|ipa|a)>
 	// These control characters will be interpreted by the noderef layer.
-	if (!(args.size() % 2)) {
+	if (not (args.size() % 2)) {
 		return wordgen_error(ec::unpaired_args, "_literal",
 		                     std::to_string(args.size()),
 		                     "Even number of arguments expected.");
@@ -763,7 +783,7 @@ using math_type = std::variant<double, std::string>;
 	return out;
 }
 
-[[nodiscard]] auto default_transformers(bytecode_machine* owner,
+[[nodiscard]] auto default_transformers(template_machine* owner,
                                         [[maybe_unused]] datafile* df,
                                         RandomGenerator& rng)
     -> tmap<std::string, std::unique_ptr<transformer>> {
@@ -959,6 +979,11 @@ using math_type = std::variant<double, std::string>;
 				        else
 					        throw wordgen_error(ec::e_nonode, vec[0], "", "");
 			        },
+			        [](double x) -> std::string {
+				        throw wordgen_error(
+				            ec::bad_arg_type, std::to_string(x), "",
+				            "'branches' expects either a node-name or a node.");
+			        },
 			        [](const wordgen_error& e) -> std::string { throw e; });
 		    } else {
 			    throw wordgen_error(
@@ -1023,7 +1048,349 @@ using math_type = std::variant<double, std::string>;
 	transformers.emplace("_literal", make_transformer(polychannel_literal));
 #endif
 
-	// transformers.emplace("rand", make_transformer(randint));
+	return transformers;
+}
+
+template <typename Callable>
+[[nodiscard]] static auto basic_transformer(Callable&& c) -> t_func::func_t {
+	return [c = std::forward<Callable>(c)](
+	           const template_machine& tm, const ArgsType& args,
+	           gsl::span<const std::unique_ptr<tnode>> t_args) -> arg_t {
+		argslist n_args;
+		std::transform(t_args.begin(), t_args.end(), std::back_inserter(n_args),
+		               [&](const auto& n) { return eval(tm, *n, args); });
+		return c(std::move(n_args));
+	};
+}
+template <auto (&c)(argslist)>
+[[nodiscard]] static auto basic_transformer() -> t_func::func_t {
+	return [](const template_machine& tm, const ArgsType& args,
+	          gsl::span<const std::unique_ptr<tnode>> t_args) -> arg_t {
+		argslist n_args;
+		std::transform(t_args.begin(), t_args.end(), std::back_inserter(n_args),
+		               [&](const auto& n) { return eval(tm, *n, args); });
+		return c(std::move(n_args));
+	};
+}
+
+[[nodiscard]] static auto t_if(const template_machine& tm,
+                               const ArgsType& n_args,
+                               gsl::span<const std::unique_ptr<tnode>> args)
+    -> arg_t {
+	if (args.size() > 3) {
+		return wordgen_error(ec::too_many_args, "if",
+		                     std::to_string(n_args.size()), "");
+	} else if (args.size() < 3) {
+		return wordgen_error(ec::not_enough_args, "if",
+		                     std::to_string(n_args.size()), "");
+	}
+	return eval(tm, truthy(eval(tm, *args[0], n_args)) ? *args[1] : *args[2],
+	            n_args);
+}
+
+[[nodiscard]] static auto t_ifn(const template_machine& tm,
+                                const ArgsType& n_args,
+                                gsl::span<const std::unique_ptr<tnode>> args)
+    -> arg_t {
+	if (args.size() > 3) {
+		return wordgen_error(ec::too_many_args, "if",
+		                     std::to_string(n_args.size()), "");
+	} else if (args.size() < 3) {
+		return wordgen_error(ec::not_enough_args, "if",
+		                     std::to_string(n_args.size()), "");
+	}
+	return eval(tm, not truthy(eval(tm, *args[0], n_args)) ? *args[1] : *args[2],
+	            n_args);
+}
+
+[[nodiscard]] static auto t_greater(
+    const template_machine& tm, const ArgsType& n_args,
+    gsl::span<const std::unique_ptr<tnode>> args) -> arg_t {
+	if (args.size() > 4) {
+		return wordgen_error(ec::too_many_args, "gt", std::to_string(args.size()),
+		                     "");
+	} else if (args.size() < 4) {
+		return wordgen_error(ec::not_enough_args, "gt",
+		                     std::to_string(args.size()), "");
+	}
+
+	if (to_num(eval(tm, *args[0], n_args))
+	    > to_num(eval(tm, *args[1], n_args))) {
+		return eval(tm, *args[2], n_args);
+	} else {
+		return eval(tm, *args[3], n_args);
+	}
+}
+[[nodiscard]] static auto t_lesser(const template_machine& tm,
+                                   const ArgsType& n_args,
+                                   gsl::span<const std::unique_ptr<tnode>> args)
+    -> arg_t {
+	if (args.size() > 4) {
+		return wordgen_error(ec::too_many_args, "lt", std::to_string(args.size()),
+		                     "");
+	} else if (args.size() < 4) {
+		return wordgen_error(ec::not_enough_args, "lt",
+		                     std::to_string(args.size()), "");
+	}
+
+	if (to_num(eval(tm, *args[0], n_args))
+	    < to_num(eval(tm, *args[1], n_args))) {
+		return eval(tm, *args[2], n_args);
+	} else {
+		return eval(tm, *args[3], n_args);
+	}
+}
+[[nodiscard]] static auto t_equal(const template_machine& tm,
+                                  const ArgsType& n_args,
+                                  gsl::span<const std::unique_ptr<tnode>> args)
+    -> arg_t {
+	if (args.size() > 4) {
+		return wordgen_error(ec::too_many_args, "eq", std::to_string(args.size()),
+		                     "");
+	} else if (args.size() < 4) {
+		return wordgen_error(ec::not_enough_args, "eq",
+		                     std::to_string(args.size()), "");
+	}
+
+	if (to_num(eval(tm, *args[0], n_args))
+	    == to_num(eval(tm, *args[1], n_args))) {
+		return eval(tm, *args[2], n_args);
+	} else {
+		return eval(tm, *args[3], n_args);
+	}
+}
+[[nodiscard]] static auto t_nequal(const template_machine& tm,
+                                   const ArgsType& n_args,
+                                   gsl::span<const std::unique_ptr<tnode>> args)
+    -> arg_t {
+	if (args.size() > 4) {
+		return wordgen_error(ec::too_many_args, "ne", std::to_string(args.size()),
+		                     "");
+	} else if (args.size() < 4) {
+		return wordgen_error(ec::not_enough_args, "ne",
+		                     std::to_string(args.size()), "");
+	}
+
+	if (to_num(eval(tm, *args[0], n_args))
+	    != to_num(eval(tm, *args[1], n_args))) {
+		return eval(tm, *args[2], n_args);
+	} else {
+		return eval(tm, *args[3], n_args);
+	}
+}
+
+[[nodiscard]] auto default_new_transformers(template_machine* owner,
+                                            [[maybe_unused]] datafile* df,
+                                            RandomGenerator& rng)
+    -> tmap<std::string, t_func> {
+	tmap<std::string, t_func> transformers;
+
+	auto emplace = [&](auto& name, auto&& f) {
+		transformers.emplace(name, t_func{name, std::forward<decltype(f)>(f)});
+	};
+
+	emplace("", basic_transformer(Evaluator(owner)));
+	emplace(".", basic_transformer(Evaluator(owner)));
+
+	emplace("cat", basic_transformer<concat>());
+	emplace(".*", basic_transformer<repeat>());
+	emplace("flatten", basic_transformer<flatten>());
+	emplace("list", basic_transformer<flatten>());
+
+	emplace("len", basic_transformer<len>());
+
+	emplace("+", basic_transformer(left_fold<std::plus<double>, 0>));
+	emplace("-", basic_transformer(left_fold<std::minus<double>>));
+	emplace("*", basic_transformer(left_fold<std::multiplies<double>, 1>));
+	emplace("/", basic_transformer(left_fold<std::divides<double>, 1>));
+	emplace("^", basic_transformer(left_fold<power<double>>));
+
+	emplace("not", basic_transformer<negate>());
+	emplace("if", t_if);
+	emplace("ifn", t_ifn);
+
+	emplace("?", basic_transformer<select_>());
+	emplace("which", basic_transformer<which>());
+	emplace("[]", basic_transformer<subscript>());
+
+	emplace("num", basic_transformer<normalizeNum>());
+
+	emplace("gt", t_greater);
+	emplace("lt", t_lesser);
+	emplace("=", t_equal);
+	emplace("eq", t_equal);
+	emplace("!=", t_nequal);
+	emplace("ne", t_nequal);
+
+	emplace("math", basic_transformer<pn>());
+	emplace("calc", basic_transformer<pn>());
+
+	emplace("pn", basic_transformer<pn>());
+	emplace("rpn", basic_transformer<rpn>());
+
+	emplace("replace", basic_transformer<replacer>());
+
+	emplace("set", basic_transformer([owner](argslist args) -> arg_t {
+		        if (args.size() == 2) {
+			        if (auto name = std::get_if<std::string>(&args[0])) {
+				        owner->variables.insert_or_assign(*name,
+				                                          std::move(args[1]));
+				        return args[1];
+			        } else {
+				        throw wordgen_error(ec::bad_arg_type, "expected name|value",
+				                            "", "");
+			        }
+		        } else if (args.size() < 2) {
+			        throw wordgen_error(ec::not_enough_args,
+			                            "Expected name|value.", "", "");
+		        } else {
+			        throw wordgen_error(ec::too_many_args, "Expected name|value.",
+			                            "", "");
+		        }
+	        }));
+	emplace("get", basic_transformer([owner](argslist args) -> arg_t {
+		        if (args.size() == 1) {
+			        if (auto name = std::get_if<std::string>(&args[0])) {
+				        if (auto it = owner->variables.find(*name);
+				            it != owner->variables.end()) {
+					        return it->second;
+				        } else {
+					        throw wordgen_error(ec::null_var, kblib::quoted(*name),
+					                            "", "");
+				        }
+			        } else {
+				        throw wordgen_error(ec::bad_arg_type,
+				                            "Variable name must be string", "", "");
+			        }
+		        } else if (args.empty()) {
+			        throw wordgen_error(ec::not_enough_args, "Expected name.", "",
+			                            "");
+		        } else {
+			        throw wordgen_error(ec::too_many_args, "Expected only name.",
+			                            "", "");
+		        }
+	        }));
+
+	emplace(
+	    "rand", basic_transformer([&rng](argslist argsin) -> arg_t {
+		    auto args = flatten_impl(std::move(argsin));
+		    if (args.empty()) {
+			    throw wordgen_error(
+			        ec::bad_randspec,
+			        "No arguments received. Expected either max or min|max.", "",
+			        "");
+		    } else if (args.size() == 1) {
+			    std::uniform_real_distribution dist(0.0, std::stod(args[0]));
+			    return std::to_string(dist(rng));
+		    } else if (args.size() == 2) {
+			    std::uniform_real_distribution dist(std::stod(args[0]),
+			                                        std::stod(args[1]));
+			    return std::to_string(dist(rng));
+		    } else {
+			    throw wordgen_error(
+			        ec::bad_randspec,
+			        "Too many arguments received. Expected either max or min|max.",
+			        "", "");
+		    }
+	    }));
+	emplace("randnorm", basic_transformer([&rng](argslist argsin) -> arg_t {
+		        auto args = flatten_impl(std::move(argsin));
+		        if (args.size() == 2) {
+			        std::normal_distribution dist(std::stod(args[0]),
+			                                      std::stod(args[1]));
+			        return std::to_string(dist(rng));
+		        } else {
+			        throw wordgen_error(ec::bad_randspec, "Expected avg|stddev.",
+			                            "", "");
+		        }
+	        }));
+	emplace(
+	    "randint", basic_transformer([&rng](argslist argsin) -> arg_t {
+		    auto args = flatten_impl(std::move(argsin));
+		    if (args.empty()) {
+			    throw wordgen_error(
+			        ec::bad_randspec,
+			        "No arguments received. Expected either max or min|max.", "",
+			        "");
+		    } else if (args.size() == 1) {
+			    return std::to_string(rng(std::stoi(args[0])));
+		    } else if (args.size() == 2) {
+			    std::uniform_int_distribution dist(std::stoll(args[0]),
+			                                       std::stoll(args[1]));
+			    return std::to_string(dist(rng));
+		    } else {
+			    throw wordgen_error(
+			        ec::bad_randspec,
+			        "Too many arguments received. Expected either max or min|max.",
+			        "", "");
+		    }
+	    }));
+	emplace(
+	    "randcat", basic_transformer([&rng](argslist argsin) -> arg_t {
+		    auto args = flatten_impl(std::move(argsin));
+		    auto freqs = kblib::build<std::vector<double>>(
+		        args.begin(), args.end(),
+		        [](const std::string& str) -> double { return std::stod(str); });
+		    std::discrete_distribution<std::size_t> dist(freqs.begin(),
+		                                                 freqs.end());
+		    return std::to_string(dist(rng));
+	    }));
+	emplace("oneof", basic_transformer([&rng](argslist args) -> arg_t {
+		        auto exparams = flatten(std::move(args));
+		        return kblib::visit(exparams)(
+		            [&](std::vector<std::string>& options) -> arg_t {
+			            if (options.empty()) {
+				            return wordgen_error(ec::not_enough_args, "oneof",
+				                                 std::to_string(options.size()),
+				                                 "(arguments have been flattened)");
+			            }
+			            std::uniform_int_distribution dist(std::size_t{},
+			                                               options.size() - 1);
+			            return std::move(options[dist(rng)]);
+		            },
+		            [](wordgen_error& e) -> arg_t { return std::move(e); },
+		            [](auto& x) -> arg_t { return std::move(x); });
+	        }));
+
+	// emplace("invoke", std::make_unique<Evaluator>(owner));
+	emplace(
+	    "branches", basic_transformer([df](argslist args) -> arg_t {
+		    assert(not args.empty());
+		    if (args.size() == 1) {
+			    return kblib::visit2(
+			        args.front(),
+			        [](const node* n) { return std::to_string(n->vals.size()); },
+			        [&](const std::string& str) {
+				        const node* n = df->find_node(str);
+				        if (n)
+					        return std::to_string(n->vals.size());
+				        else
+					        throw wordgen_error(ec::e_nonode, str, "", "");
+			        },
+			        [&](const std::vector<std::string>& vec) -> std::string {
+				        if (vec.size() != 1)
+					        throw wordgen_error(
+					            ec::bad_arg_rank, stringize(vec), "",
+					            "'branches' expects either a node-name or a node.");
+				        const node* n = df->find_node(vec[0]);
+				        if (n)
+					        return std::to_string(n->vals.size());
+				        else
+					        throw wordgen_error(ec::e_nonode, vec[0], "", "");
+			        },
+			        [](double x) -> std::string {
+				        throw wordgen_error(
+				            ec::bad_arg_type, std::to_string(x), "",
+				            "'branches' expects either a node-name or a node.");
+			        },
+			        [](const wordgen_error& e) -> std::string { throw e; });
+		    } else {
+			    throw wordgen_error(
+			        ec::bad_arg_rank, stringize(flatten(args)), "",
+			        "'branches' expects either a node-name or a node.");
+		    }
+	    }));
+
 	return transformers;
 }
 
@@ -1033,8 +1400,8 @@ using math_type = std::variant<double, std::string>;
 	        {"c", -5},   {"C", -4},   {"a", -3},  {"A", -2},  {"...", -1}};
 }
 
-[[nodiscard]] auto bytecode_machine::min_argument() const -> int {
-	assert(!arg_names.empty());
+[[nodiscard]] auto template_machine::min_argument() const -> int {
+	assert(not arg_names.empty());
 	return std::min_element(arg_names.begin(), arg_names.end(),
 	                        [](auto& l, auto& r) { return l.second < r.second; })
 	    ->second;
@@ -1063,7 +1430,7 @@ auto set_sieve(InputIt1 first1, InputIt1 last1, InputIt2 first2, InputIt2 last2,
 		if (*first1 < *first2) {
 			*out1++ = *first1++;
 		} else {
-			if (!(*first2 < *first1)) {
+			if (not (*first2 < *first1)) {
 				*out2++ = *first1++;
 			}
 			++first2;
@@ -1087,7 +1454,7 @@ auto set_copy_and_difference(InputIt1 first1, InputIt1 last1, InputIt2 first2,
 		} else {
 			*out1 = *first1;
 			++out1;
-			if (!comp(*first1, *first2))
+			if (not comp(*first1, *first2))
 				++first2;
 			++first1;
 		}

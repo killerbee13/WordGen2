@@ -52,32 +52,32 @@
 #include <typeinfo>
 
 #if __has_cpp_attribute(fallthrough)
-#define fallthrough fallthrough
+#	define fallthrough fallthrough
 #elif __has_cpp_attribute(clang::fallthrough)
-#define fallthrough clang::fallthrough
+#	define fallthrough clang::fallthrough
 #elif __has_cpp_attribute(gnu::fallthrough)
-#define fallthrough gnu::fallthrough
+#	define fallthrough gnu::fallthrough
 #else
-#define fallthrough fallthrough
+#	define fallthrough fallthrough
 #endif
 
 #if __has_cpp_attribute(maybe_unused)
-#define maybe_unused maybe_unused
+#	define maybe_unused maybe_unused
 #elif __has_cpp_attribute(gnu::unused)
-#define maybe_unused gnu::unused
+#	define maybe_unused gnu::unused
 #else // Just let the compiler show the warning
-#define maybe_unused maybe_unused
+#	define maybe_unused maybe_unused
 #endif
 
-#if !FRC_NO_CONVERT
-#include <sstream>
-#include <string>
+#if not FRC_NO_CONVERT
+#	include <sstream>
+#	include <string>
 // This is the only one that should throw an exception
 template <typename T>
 inline T fromStr(const std::string& val) {
 	std::stringstream ss(val);
 	T ret;
-	if (!(ss >> ret).fail())
+	if (not (ss >> ret).fail())
 		return ret;
 	else
 		throw std::runtime_error("\"" + val + "\" is not a " + typeid(T).name());
@@ -91,7 +91,7 @@ template <typename T>
 inline T fromStr(const std::string& val, const char* type) {
 	std::stringstream ss(val);
 	T ret;
-	if (!(ss >> ret).fail())
+	if (not (ss >> ret).fail())
 		return ret;
 	else
 		throw std::runtime_error("\"" + val + "\" is not a " + type);
@@ -101,7 +101,7 @@ inline std::string fromStr(const std::string& val,
                            [[maybe_unused]] const char* type) {
 	return val;
 }
-#define pFromStr(type, val) fromStr<type>((val), #type)
+#	define pFromStr(type, val) fromStr<type>((val), #   type)
 
 template <typename T>
 inline std::string toStr(T val) {
@@ -111,8 +111,8 @@ inline std::string toStr(T val) {
 }
 #endif
 
-#if !FRC_NO_ICU
-#include <unicode/unistr.h>
+#if not FRC_NO_ICU
+#	include <unicode/unistr.h>
 // For elegance
 template <typename string = std::string>
 inline string toUTF8(const icu::UnicodeString& s) {
@@ -151,7 +151,7 @@ inline std::string operator+(std::string lhs, const icu::UnicodeString& str) {
 	return str.toUTF8String(lhs);
 }
 
-#if !FRC_NO_CONVERT
+#	if not FRC_NO_CONVERT
 
 // For debugging
 std::string d_toUTF8(const icu::UnicodeString& s);
@@ -166,7 +166,7 @@ template <typename T>
 inline T fromStr(const icu::UnicodeString& val) {
 	return fromStr<T>(toUTF8(val));
 }
-#endif
+#	endif
 #endif
 
 #include <numeric>
@@ -211,7 +211,7 @@ inline std::vector<T> listToVec(std::string list) {
 	std::vector<T> ret;
 	std::stringstream ss(list);
 	std::string tmp;
-	while (!(ss >> tmp).fail()) {
+	while (not (ss >> tmp).fail()) {
 		ret.push_back(fromStr<T>(tmp));
 	}
 	/*
@@ -220,9 +220,9 @@ inline std::vector<T> listToVec(std::string list) {
 	 ret.push_back(fromStr<T>(entry));
 	 list = list.substr(entry.size());
 	 if (list.find_first_of(" ,") == std::string::npos) {
-		entry = list.substr(0, list.find_first_of(" ,"));
-		ret.push_back(fromStr<T>(entry));
-		list = list.substr(entry.size());
+	   entry = list.substr(0, list.find_first_of(" ,"));
+	   ret.push_back(fromStr<T>(entry));
+	   list = list.substr(entry.size());
 	 }
 	}*/
 	return ret;
@@ -241,9 +241,9 @@ inline std::string repeat(char val, int count) {
 	return std::string(count, val);
 }
 
-#if !FRC_NO_BUILD
-#include <algorithm>
-#include <iterator>
+#if not FRC_NO_BUILD
+#	include <algorithm>
+#	include <iterator>
 template <typename Container, typename InputIt, typename UnaryFunction>
 inline Container build(InputIt first, InputIt last, UnaryFunction f) {
 	Container out;
@@ -326,7 +326,7 @@ inline ostream_type& padList(ostream_type& os, ForwardIterator first,
 inline std::istream& eatWord(std::istream& is) {
 	do {
 		is.get();
-	} while (!isspace(is.peek()));
+	} while (not isspace(is.peek()));
 	return is;
 }
 
@@ -347,7 +347,7 @@ inline std::string url_encode(const std::string& value) {
 		std::string::value_type c = (*i);
 
 		// Keep alphanumeric and other accepted characters intact
-		if (isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~') {
+		if (isalnum(c) or c == '-' or c == '_' or c == '.' or c == '~') {
 			escaped << c;
 			continue;
 		}

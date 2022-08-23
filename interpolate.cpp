@@ -43,8 +43,8 @@ auto datafile::find_node(std::string_view name) -> node* {
 		auto argc = std::count(args_spec.begin(), args_spec.end(), '|');
 
 		for (auto&& n : nlist->second) {
-			if (n.declared_argc == argc ||
-			    (n.variadic && n.declared_argc <= argc)) {
+			if (n.declared_argc == argc
+			    or (n.variadic and n.declared_argc <= argc)) {
 				return &n;
 			}
 		}
@@ -115,7 +115,7 @@ auto format(const word_data_t& data, std::string_view fmt, const path_t* path)
     -> std::string {
 	std::string out;
 	for (const auto& [text, spec, mods] : basic_parser(fmt)) {
-		if (!text.empty()) {
+		if (not text.empty()) {
 			out += text;
 		}
 		if (spec) {
@@ -126,7 +126,7 @@ auto format(const word_data_t& data, std::string_view fmt, const path_t* path)
 				    [&, mods = mods](
 				        std::string out,
 				        const std::pair<channelID, std::string>& ch) mutable {
-					    if (ch.first == "val"_ch || ch.first == "path"_ch) {
+					    if (ch.first == "val"_ch or ch.first == "path"_ch) {
 						    return out;
 					    } else {
 						    if (htmlMode) {
@@ -151,7 +151,7 @@ auto format(const word_data_t& data, std::string_view fmt, const path_t* path)
 	return out;
 }
 
-auto freqs_of(const bytecode_machine& bm, const node& n,
+auto freqs_of(const template_machine& bm, const node& n,
               const std::vector<std::string>& args, const counters& c, int argc)
     -> small_vector<double, 16> {
 	return kblib::build<small_vector<double, 16>>(
@@ -160,7 +160,7 @@ auto freqs_of(const bytecode_machine& bm, const node& n,
 		        v,
 		        // Negative frequencies are set to zero
 		        [](double f) { return std::max(f, 0.); },
-		        [&](const bytecodes& v) {
+		        [&](const tstr_ops& v) {
 			        return std::max(
 			            kblib::lexical_cast<double>(bm.eval(v, args, c, argc)),
 			            0.);
@@ -174,7 +174,7 @@ struct fixed_branch {
 	vmap<channelID, std::string> other_channels;
 };
 
-auto apply_args_lazy(const bytecode_machine& bm, const node& n,
+auto apply_args_lazy(const template_machine& bm, const node& n,
                      const std::vector<std::string>& args, const counters& c,
                      int argc, std::size_t selection) -> fixed_branch {
 	const auto& valsel = n.vals[selection];
@@ -183,7 +183,7 @@ auto apply_args_lazy(const bytecode_machine& bm, const node& n,
 	    bm.eval(valsel, args, c, argc),
 	    kblib::visit2(
 	        n.freqs[selection], [](double f) { return std::max(f, 0.); },
-	        [&](const bytecodes& v) {
+	        [&](const tstr_ops& v) {
 		        return std::max(
 		            kblib::lexical_cast<double>(bm.eval(v, args, c, argc)), 0.);
 	        }),
@@ -210,8 +210,8 @@ auto chooseFrom(
 	// 2. Apply args to branch
 	// 3. Interpolate noderefs into branch's val
 
-	if (n.freqs.size() != n.vals.size() ||
-	    n.freqs.size() != n.other_channels.size()) {
+	if (n.freqs.size() != n.vals.size()
+	    or n.freqs.size() != n.other_channels.size()) {
 		log_err("Invariant failure: Node's raw and computed data disagree in "
 		        "number of branches.",
 		        "\nnode: ", n.name, "\nvalsize: ", n.vals.size(),
@@ -247,13 +247,13 @@ auto chooseFrom(
 	                                             computed_freqs.end());
 	auto selection = dist(rng);
 
-	auto branch =
-	    apply_args_lazy(data.bm, n, args, c, n.declared_argc, selection);
+	auto branch
+	    = apply_args_lazy(data.bm, n, args, c, n.declared_argc, selection);
 
-	double probability =
-	    computed_freqs[selection] /
-	    std::max(kblib::sum(computed_freqs.begin(), computed_freqs.end()),
-	             std::numeric_limits<double>::epsilon());
+	double probability
+	    = computed_freqs[selection]
+	      / std::max(kblib::sum(computed_freqs.begin(), computed_freqs.end()),
+	                 std::numeric_limits<double>::epsilon());
 
 	Word ret{{}, probability, {static_cast<int>(selection), {}}};
 	auto include_ocs = [&] {
@@ -284,12 +284,12 @@ auto chooseFrom(
 			    include_ocs();
 		    },
 		    [&](const noderef& nr) {
-			    if (!nr.source) {
+			    if (not nr.source) {
 				    assert(false);
 			    }
-			    const auto* onode =
-			        (*nr.source)->find_node(nr.name, nr.args.size());
-			    if (!onode) {
+			    const auto* onode
+			        = (*nr.source)->find_node(nr.name, nr.args.size());
+			    if (not onode) {
 				    log_err("Node not found: ", kblib::quoted(nr.name), " (with ",
 				            std::to_string(nr.args.size()), " arguments).");
 				    std::abort();
@@ -330,11 +330,11 @@ static auto enumerate_helper(const datafile& data, counters c,
 			include_ocs(branch, so_far);
 		} else if (auto* pnr = std::get_if<noderef>(&e)) {
 			auto& nr = *pnr;
-			if (!nr.source) {
+			if (not nr.source) {
 				assert(false);
 			}
 			const auto* onode = (*nr.source)->find_node(nr.name, nr.args.size());
-			if (!onode) {
+			if (not onode) {
 				log_err("Node not found: ", kblib::quoted(nr.name), " (with ",
 				        std::to_string(nr.args.size()), " arguments).");
 				std::abort();
@@ -385,8 +385,8 @@ auto enumerate(
 	//   2. else if noderef, recurse with helper
 	//   3. else if error, throw
 
-	if (n.freqs.size() != n.vals.size() ||
-	    n.freqs.size() != n.other_channels.size()) {
+	if (n.freqs.size() != n.vals.size()
+	    or n.freqs.size() != n.other_channels.size()) {
 		log_err("valsize: ", std::to_string(n.vals.size()),
 		        "\nfreqsize: ", std::to_string(n.freqs.size()),
 		        "\nocsize: ", n.other_channels.size());
@@ -422,18 +422,18 @@ auto enumerate(
 	log_info("Searching node ", kblib::quoted(n.name));
 
 	for (auto selection : kblib::range(computed_freqs.size())) {
-		if (!include_zeros && computed_freqs[selection] == 0) {
+		if (not include_zeros and computed_freqs[selection] == 0) {
 			continue;
 		}
-		auto branch =
-		    apply_args_lazy(data.bm, n, args, c, n.declared_argc, selection);
+		auto branch
+		    = apply_args_lazy(data.bm, n, args, c, n.declared_argc, selection);
 
 		log_info("Searching branch ", selection, ": ", kblib::quoted(branch.val));
 
-		double probability =
-		    computed_freqs[selection] /
-		    std::max(kblib::sum(computed_freqs.begin(), computed_freqs.end()),
-		             std::numeric_limits<double>::epsilon());
+		double probability
+		    = computed_freqs[selection]
+		      / std::max(kblib::sum(computed_freqs.begin(), computed_freqs.end()),
+		                 std::numeric_limits<double>::epsilon());
 
 		Word ret{{}, probability, {static_cast<int>(selection), {}}};
 
@@ -473,7 +473,8 @@ auto basic_parser(std::string_view input)
 		backslashlb,
 		mod,
 		backslashmod,
-	} s = start;
+	} s
+	    = start;
 	std::string text;
 	std::string spec;
 	std::string mods;
@@ -604,7 +605,7 @@ auto basic_parser(std::string_view input)
 			}
 		}
 	}
-	if (s == lb || s == backslash || s == backslashlb || s == rbe) {
+	if (s == lb or s == backslash or s == backslashlb or s == rbe) {
 		parse_error(ec::t_internal, input, input.end() - 1);
 	}
 	co_yield {text, std::nullopt, ""};
@@ -650,7 +651,7 @@ auto refParseRE(std::string refstr) -> cppcoro::generator<parse_result>;
 	std::optional<wordgen_error> r;
 	try {
 		for (const parse_result& val : refParseSM(s)) {
-			if (!val.literal.empty()) {
+			if (not val.literal.empty()) {
 				co_yield val.literal;
 			}
 			if (val.name) {
@@ -845,8 +846,8 @@ auto refParseSM(std::string refstr) -> cppcoro::generator<parse_result> {
 				} else {
 					throw wordgen_error(
 					    ec::lb_in_name, kblib::quoted(refstr), "\n",
-					    "state=" + std::to_string(kblib::etoi(state)) +
-					        " ostate=" + std::to_string(kblib::etoi(ostate)) + '\n');
+					    "state=" + std::to_string(kblib::etoi(state)) + " ostate="
+					        + std::to_string(kblib::etoi(ostate)) + '\n');
 				}
 			} else if (c == ':') {
 				state = s::flist;
@@ -887,8 +888,8 @@ auto refParseSM(std::string refstr) -> cppcoro::generator<parse_result> {
 				if (ostate == s::literal) {
 					throw wordgen_error(
 					    ec::extra_rb, kblib::quoted(refstr), "\n",
-					    "state=" + std::to_string(kblib::etoi(state)) +
-					        " ostate=" + std::to_string(kblib::etoi(ostate)) + '\n');
+					    "state=" + std::to_string(kblib::etoi(state)) + " ostate="
+					        + std::to_string(kblib::etoi(ostate)) + '\n');
 				} else if (c == '{') {
 					co_yield parse_result{lit, name, prep_fo(), args, domain};
 					state = s::lb;
@@ -1003,17 +1004,17 @@ auto refParseSM(std::string refstr) -> cppcoro::generator<parse_result> {
 		co_yield parse_result{lit, name, prep_fo(), args, domain};
 	} else if (state == s::rb and ostate == s::literal) {
 		throw wordgen_error(ec::extra_rb, kblib::quoted(refstr), "\n",
-		                    "state=" + std::to_string(kblib::etoi(state)) +
-		                        " ostate=" + std::to_string(kblib::etoi(ostate)) +
-		                        '\n');
+		                    "state=" + std::to_string(kblib::etoi(state))
+		                        + " ostate=" + std::to_string(kblib::etoi(ostate))
+		                        + '\n');
 	} else if (state == s::esc and ostate == s::literal) {
 		// If a string ends with \, just treat it as a normal character.
 		co_yield parse_result{lit + '\\', std::nullopt, prep_fo(), args, domain};
 	} else {
 		throw wordgen_error(ec::unterminated_noderef, kblib::quoted(refstr), "\n",
-		                    "state=" + std::to_string(kblib::etoi(state)) +
-		                        " ostate=" + std::to_string(kblib::etoi(ostate)) +
-		                        '\n');
+		                    "state=" + std::to_string(kblib::etoi(state))
+		                        + " ostate=" + std::to_string(kblib::etoi(ostate))
+		                        + '\n');
 	}
 }
 

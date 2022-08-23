@@ -42,13 +42,15 @@ struct [[nodiscard]] str_prefix {
 	static_assert(N > 0, "str_prefix of size zero is disallowed");
 	char str[N];
 
-	constexpr str_prefix() : str{} {}
+	constexpr str_prefix()
+	    : str{} {}
 
-	/* implicit */ constexpr str_prefix(std::string_view s) : str{} {
+	/* implicit */ constexpr str_prefix(std::string_view s)
+	    : str{} {
 		kblib::copy_n(s.begin(), std::min(s.size(), N), &str[0]);
 	}
 
-	constexpr auto reverse() const->str_prefix {
+	constexpr auto reverse() const -> str_prefix {
 		str_prefix reversed;
 		for (std::size_t i = 0; i < N; ++i) {
 			reversed.str[N - i - 1] = str[i];
@@ -58,18 +60,18 @@ struct [[nodiscard]] str_prefix {
 
 	// I checked already and compilers can't inline this code, but it's needed
 	// for constexpr capability.
-	template <std::size_t shift =
-	              std::numeric_limits<unsigned char>::digits*(N - 1)>
+	template <std::size_t shift
+	          = std::numeric_limits<unsigned char>::digits*(N - 1)>
 	constexpr auto to_uint() const noexcept {
 		using To = details::min_unsigned_t<N + shift / CHAR_BIT>;
 		static_assert(N <= sizeof(To));
 		if constexpr (N >= 2) {
-			return static_cast<To>(str[N - 1]) << shift |
-			       static_cast<To>(
+			return static_cast<To>(str[N - 1]) << shift
+			       | static_cast<To>(
 			           str_prefix<N - 1>(std::string_view{std::begin(str), N})
 			               .template to_uint<
-			                   shift -
-			                   std::numeric_limits<unsigned char>::digits>());
+			                   shift
+			                   - std::numeric_limits<unsigned char>::digits>());
 		} else {
 			return static_cast<To>(str[0]) << shift;
 		}
@@ -89,38 +91,44 @@ struct [[nodiscard]] str_prefix {
 		return x;
 	}
 
-	[[nodiscard]] constexpr auto operator[](std::size_t n) noexcept->char& {
+	[[nodiscard]] constexpr auto operator[](std::size_t n) noexcept -> char& {
 		return str[n];
 	}
-	[[nodiscard]] constexpr auto operator[](std::size_t n)
-	    const noexcept->const char& {
+	[[nodiscard]] constexpr auto operator[](std::size_t n) const noexcept
+	    -> const char& {
 		return str[n];
 	}
 
-	[[nodiscard]] constexpr friend auto operator==(
-	    str_prefix lhs, str_prefix rhs) noexcept->bool {
+	[[nodiscard]] constexpr friend auto operator==(str_prefix lhs,
+	                                               str_prefix rhs) noexcept
+	    -> bool {
 		return kblib::equal(&lhs[0], &lhs[N - 1], &rhs[0]);
 	}
-	[[nodiscard]] constexpr friend auto operator!=(
-	    str_prefix lhs, str_prefix rhs) noexcept->bool {
-		return !(lhs == rhs);
+	[[nodiscard]] constexpr friend auto operator!=(str_prefix lhs,
+	                                               str_prefix rhs) noexcept
+	    -> bool {
+		return not (lhs == rhs);
 	}
-	[[nodiscard]] constexpr friend auto operator<(
-	    str_prefix lesser, str_prefix greater) noexcept->bool {
+	[[nodiscard]] constexpr friend auto operator<(str_prefix lesser,
+	                                              str_prefix greater) noexcept
+	    -> bool {
 		return kblib::lexicographical_compare(&lesser[0], &lesser[N - 1],
 		                                      &greater[0], &greater[N - 1]);
 	}
-	[[nodiscard]] constexpr friend auto operator>(
-	    str_prefix greater, str_prefix lesser) noexcept->bool {
+	[[nodiscard]] constexpr friend auto operator>(str_prefix greater,
+	                                              str_prefix lesser) noexcept
+	    -> bool {
 		return lesser < greater;
 	}
-	[[nodiscard]] constexpr friend auto operator<=(
-	    str_prefix lesser, str_prefix greater) noexcept->bool {
-		return !(greater < lesser);
+	[[nodiscard]] constexpr friend auto operator<=(str_prefix lesser,
+	                                               str_prefix greater) noexcept
+	    -> bool {
+		return not (greater < lesser);
 	}
-	[[nodiscard]] constexpr friend auto operator>=(
-	    str_prefix greater, str_prefix lesser) noexcept->bool {
-		return !(greater < lesser);
+	[[nodiscard]] constexpr friend auto operator>=(str_prefix greater,
+	                                               str_prefix lesser) noexcept
+	    -> bool {
+		return not (greater < lesser);
 	}
 };
 
@@ -131,14 +139,14 @@ struct [[nodiscard]] str_prefix {
 using channelID = uint64_t;
 
 constexpr inline auto ch(std::string_view s) noexcept -> channelID {
-	return (static_cast<uint64_t>(str_prefix<4>(s).to_uint_fast()) << 32u |
-	        kblib::FNVa<std::uint32_t>(s));
+	return (static_cast<uint64_t>(str_prefix<4>(s).to_uint_fast()) << 32u
+	        | kblib::FNVa<std::uint32_t>(s));
 }
 
 constexpr auto operator""_ch(const char* s, std::size_t len) noexcept
     -> channelID {
-	return (static_cast<uint64_t>(str_prefix<4>({s, len}).to_uint()) << 32u |
-	        kblib::FNVa<std::uint32_t>(std::string_view{s, len}));
+	return (static_cast<uint64_t>(str_prefix<4>({s, len}).to_uint()) << 32u
+	        | kblib::FNVa<std::uint32_t>(std::string_view{s, len}));
 }
 
 struct path_t {
@@ -178,9 +186,9 @@ using string_transformer = std::function<word_data_t(Word, channelID)>;
 using replace_sequence = std::vector<string_transformer>;
 
 struct node {
-	using Alternative = vmap<channelID, bytecodes>;
-	std::vector<std::variant<double, bytecodes>> freqs;
-	std::vector<bytecodes> vals;
+	using Alternative = vmap<channelID, tstr_ops>;
+	std::vector<std::variant<double, tstr_ops>> freqs;
+	std::vector<tstr_ops> vals;
 	std::vector<Alternative> other_channels;
 	unsigned short declared_argc;
 	bool variadic;
@@ -197,17 +205,17 @@ class datafile;
 using flist_t = std::vector<double>;
 using ilist_t = std::vector<std::pair<std::size_t, std::optional<double>>>;
 
-[[nodiscard]] auto
-chooseFrom(const datafile& data, RandomGenerator& rng, counters c,
-           const node& n, const std::vector<std::string>& args,
-           const std::variant<std::monostate, flist_t, ilist_t>& freq_override)
+[[nodiscard]] auto chooseFrom(
+    const datafile& data, RandomGenerator& rng, counters c, const node& n,
+    const std::vector<std::string>& args,
+    const std::variant<std::monostate, flist_t, ilist_t>& freq_override)
     -> Word;
 
-[[nodiscard]] auto
-enumerate(const datafile& data, counters c, const node& n,
-          std::vector<std::string> args,
-          std::variant<std::monostate, flist_t, ilist_t> freq_override,
-          bool include_zeros) -> cppcoro::generator<Word>;
+[[nodiscard]] auto enumerate(
+    const datafile& data, counters c, const node& n,
+    std::vector<std::string> args,
+    std::variant<std::monostate, flist_t, ilist_t> freq_override,
+    bool include_zeros) -> cppcoro::generator<Word>;
 
 class datafile {
  public:
@@ -216,11 +224,11 @@ class datafile {
 	[[nodiscard]] auto transform(Word, bool keephist,
 	                             std::string_view hist_sep) const -> Word;
 
-	[[nodiscard]] auto
-	generate(RandomGenerator& rng, counters c, const node& node,
-	         const std::vector<std::string>& args,
-	         const std::variant<std::monostate, flist_t, ilist_t>& freq_override,
-	         bool keephist, std::string_view sep) -> Word {
+	[[nodiscard]] auto generate(
+	    RandomGenerator& rng, counters c, const node& node,
+	    const std::vector<std::string>& args,
+	    const std::variant<std::monostate, flist_t, ilist_t>& freq_override,
+	    bool keephist, std::string_view sep) -> Word {
 		auto w = transform(chooseFrom(*this, rng, c, node, args, freq_override),
 		                   keephist, sep);
 		bm.variables.clear();
@@ -229,7 +237,7 @@ class datafile {
 
 	// private:
 
-	bytecode_machine bm;
+	template_machine bm;
 
 	[[nodiscard]] static auto parse_nodename(std::string_view)
 	    -> std::tuple<std::string, int, bool>;
@@ -257,8 +265,8 @@ class datafile {
 			return nullptr;
 		}
 		for (auto&& n : nlist->second) {
-			if (n.declared_argc == argc ||
-			    (n.variadic && n.declared_argc <= argc)) {
+			if (n.declared_argc == argc
+			    or (n.variadic and n.declared_argc <= argc)) {
 				return &n;
 			}
 		}
@@ -320,7 +328,7 @@ struct noderef {
 [[nodiscard]] auto fparse(const datafile&, const std::string& s)
     -> cppcoro::generator<std::variant<std::string, noderef, wordgen_error>>;
 
-[[nodiscard]] auto freqs_of(const bytecode_machine& bm, const node& n,
+[[nodiscard]] auto freqs_of(const template_machine& bm, const node& n,
                             const std::vector<std::string>& args,
                             const counters& c, int argc)
     -> small_vector<double, 16>;

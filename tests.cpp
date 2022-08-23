@@ -10,7 +10,7 @@ using std::cerr;
 using std::cout;
 using std::string;
 
-auto test_file(std::istream& tfile, const bytecode_machine& BM) -> bool {
+auto test_file(std::istream& tfile, const template_machine& BM) -> bool {
 	std::string cTestCase;
 	std::string cToken;
 	while (tfile) {
@@ -48,7 +48,7 @@ auto test_file(std::istream& tfile, const bytecode_machine& BM) -> bool {
 				// success
 			}
 			std::getline(tfile, cToken);
-			if (! cToken.empty()) {
+			if (not cToken.empty()) {
 				cerr << "Test case failed: (mode 4)"
 				     << "\nCase: " << cTestCase << "\nParsed:   end of tokens"
 				     << "\nExpected: " << cToken << "\n";
@@ -92,7 +92,7 @@ auto test_file(std::istream& tfile, const bytecode_machine& BM) -> bool {
 				}
 				// success
 				std::getline(tfile, cToken);
-				if (! cToken.empty()) {
+				if (not cToken.empty()) {
 					std::cerr << "Malformed test file.\n" << cToken << '\n';
 					return false;
 				}

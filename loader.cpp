@@ -36,8 +36,8 @@ auto argsDeclared(std::string_view name) -> std::pair<int, bool> {
 }
 
 struct tmp_node {
-	std::vector<std::variant<double, bytecodes>> freqs;
-	small_vector<bytecodes, 16> vals;
+	std::vector<std::variant<double, tstr_ops>> freqs;
+	small_vector<tstr_ops, 16> vals;
 	std::vector<node::Alternative> other_channels;
 	int declared_argc{};
 	bool variadic{};
@@ -103,13 +103,13 @@ auto extractTransforms(const YAML::Node& data,
 				boost::locale::norm_type n;
 				if (type == "default") {
 					n = boost::locale::norm_default;
-				} else if (type == "nfd" || type == "NFD") {
+				} else if (type == "nfd" or type == "NFD") {
 					n = boost::locale::norm_nfd;
-				} else if (type == "nfc" || type == "NFC") {
+				} else if (type == "nfc" or type == "NFC") {
 					n = boost::locale::norm_nfc;
-				} else if (type == "nfkd" || type == "NFKD") {
+				} else if (type == "nfkd" or type == "NFKD") {
 					n = boost::locale::norm_nfkd;
-				} else if (type == "nfkc" || type == "NFKC") {
+				} else if (type == "nfkc" or type == "NFKC") {
 					n = boost::locale::norm_nfkc;
 				} else {
 					throw wordgen_error(ec::invalid_normalization_form,
@@ -147,9 +147,10 @@ auto extractTransforms(const YAML::Node& data,
 }
 
 datafile::datafile(YAML::Node data, RandomGenerator& rng)
-    : bm(this, rng), channelNames{{"val"_ch, "Words"},
-                                  {"ipa"_ch, "IPA"},
-                                  {"path"_ch, "Path"}} {
+    : bm(this, rng)
+    , channelNames{{"val"_ch, "Words"},
+                   {"ipa"_ch, "IPA"},
+                   {"path"_ch, "Path"}} {
 	bool has_control_block = false;
 	bool control_block_has_channels = false;
 	bool control_block_has_replace = false;
@@ -167,7 +168,7 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng)
 		assert(control.IsMap());
 		has_control_block = true;
 		if (auto&& channels = control["channels"]) {
-			if (!channels.IsMap()) {
+			if (not channels.IsMap()) {
 				log_err("'controls.channels' must be a sequence.");
 				assert(false);
 			}
@@ -176,11 +177,11 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng)
 			control.remove("channels");
 		}
 		if (auto&& format = control["format"]) {
-			if (format.as<std::string>() == "dollar" ||
-			    kblib::tolower(format.as<std::string>()) == "ecmascript") {
+			if (format.as<std::string>() == "dollar"
+			    or kblib::tolower(format.as<std::string>()) == "ecmascript") {
 				rformat = r::dollar;
-			} else if (format.as<std::string>() == "backslash" ||
-			           kblib::tolower(format.as<std::string>()) == "python") {
+			} else if (format.as<std::string>() == "backslash"
+			           or kblib::tolower(format.as<std::string>()) == "python") {
 				rformat = r::backslash;
 			} else {
 				log_err("control.format must be one of"
@@ -193,12 +194,12 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng)
 		}
 		if (auto&& replace = control["replace"]) {
 			control_block_has_replace = true;
-			if (!replace.IsSequence()) {
+			if (not replace.IsSequence()) {
 				log_err("'control.replace' must be a sequence.");
 				assert(false);
 			}
 			for (auto&& stage : replace) {
-				if (!stage.IsMap()) {
+				if (not stage.IsMap()) {
 					log_err("'control.replace' must be a sequence of mappings.");
 					assert(false);
 				}
@@ -206,12 +207,12 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng)
 				auto& rs = this->replace.back();
 				assert(stage.IsMap());
 				for (auto&& channel : stage) {
-					if (!channel.second.IsSequence()) {
+					if (not channel.second.IsSequence()) {
 						log_err("'control.replace' invalid.");
 						assert(false);
 					}
-					rs.actions[l_ch(channel.first.as<std::string>())] =
-					    extractTransforms(channel.second, rformat);
+					rs.actions[l_ch(channel.first.as<std::string>())]
+					    = extractTransforms(channel.second, rformat);
 				}
 			}
 
@@ -241,7 +242,7 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng)
 			    "treating 'channels' as normal node because control.channels "
 			    "overrides it");
 		} else {
-			if (!channels.IsMap()) {
+			if (not channels.IsMap()) {
 				log_err("'channels' must be a sequence.");
 				assert(false);
 			}
@@ -258,8 +259,8 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng)
 			this->replace.resize(1);
 			auto& rs = this->replace.back();
 			for (auto&& ch : replace) {
-				rs.actions[::l_ch(ch.first.as<std::string>())] =
-				    extractTransforms(ch.second, rformat);
+				rs.actions[::l_ch(ch.first.as<std::string>())]
+				    = extractTransforms(ch.second, rformat);
 			}
 			data.remove("replace");
 		}
@@ -345,8 +346,8 @@ datafile::datafile(YAML::Node data, RandomGenerator& rng)
 			}
 		}
 		const auto& [name, argc, var] = parse_nodename(nodename);
-		if (constexpr auto limit =
-		        static_cast<decltype(tmp.declared_argc)>(kblib::max);
+		if (constexpr auto limit
+		    = static_cast<decltype(tmp.declared_argc)>(kblib::max);
 		    argc >= limit) {
 			log_err("Node template arguments are limited to ",
 			        static_cast<unsigned short>(kblib::max));
@@ -377,12 +378,12 @@ auto toState(const YAML::Node& node) -> std::optional<state> {
 		auto name = rule.first.as<std::string>();
 		log_debug(name, ':');
 		if (name == "set") {
-			if (!rule.second.IsSequence()) {
+			if (not rule.second.IsSequence()) {
 				log_err("'set' rules must be a sequence.");
 				return std::nullopt;
 			}
 			for (const auto& set : rule.second) {
-				if (!set.IsSequence()) {
+				if (not set.IsSequence()) {
 					log_err("'set' rules must be a sequence of sequences.");
 					return std::nullopt;
 				}
@@ -398,12 +399,12 @@ auto toState(const YAML::Node& node) -> std::optional<state> {
 				     state::action_t{set[1].as<std::string>(), nullptr}});
 			}
 		} else if (name == "map") {
-			if (!rule.second.IsSequence()) {
+			if (not rule.second.IsSequence()) {
 				log_err("'map' rules must be a sequence.");
 				return std::nullopt;
 			}
 			for (const auto& map : rule.second) {
-				if (!map.IsSequence()) {
+				if (not map.IsSequence()) {
 					log_err("'map' rules must be a sequence of sequences.");
 					return std::nullopt;
 				}
@@ -426,12 +427,12 @@ auto toState(const YAML::Node& node) -> std::optional<state> {
 				                      nullptr});
 			}
 		} else if (name == "match") {
-			if (!rule.second.IsSequence()) {
+			if (not rule.second.IsSequence()) {
 				log_err("'match' rule must be a sequence.");
 				return std::nullopt;
 			}
 			for (const auto& match : rule.second) {
-				if (!match.IsSequence()) {
+				if (not match.IsSequence()) {
 					log_err("'match' rule must be a sequence of sequences.");
 					return std::nullopt;
 				}
@@ -498,8 +499,8 @@ auto set_dests(std::map<std::string, state>& states, std::string sname,
 		if (name == "set") {
 			for (std::size_t i = 0; i < cstate.set.size(); ++i) {
 				if (rule.second[i][2]) {
-					cstate.set[i].action.dest =
-					    &states.at(rule.second[i][2].as<std::string>());
+					cstate.set[i].action.dest
+					    = &states.at(rule.second[i][2].as<std::string>());
 #if LOG_LOADING_NOISY
 					log_debug(sname, ": ", name, " -> ",
 					          rule.second[i][2].as<std::string>());
@@ -516,8 +517,8 @@ auto set_dests(std::map<std::string, state>& states, std::string sname,
 		if (name == "map") {
 			for (std::size_t i = 0; i < cstate.map.size(); ++i) {
 				if (rule.second[i].size() > 2) {
-					cstate.map[i].dest =
-					    &states.at(rule.second[i][2].as<std::string>());
+					cstate.map[i].dest
+					    = &states.at(rule.second[i][2].as<std::string>());
 #if LOG_LOADING_NOISY
 					log_debug(sname, ": ", name, " -> ",
 					          rule.second[i][2].as<std::string>());
@@ -534,8 +535,8 @@ auto set_dests(std::map<std::string, state>& states, std::string sname,
 		if (name == "match") {
 			for (std::size_t i = 0; i < cstate.match.size(); ++i) {
 				if (rule.second[i].size() > 1) {
-					cstate.match[i].dest =
-					    &states.at(rule.second[i][1].as<std::string>());
+					cstate.match[i].dest
+					    = &states.at(rule.second[i][1].as<std::string>());
 #if LOG_LOADING_NOISY
 					log_debug(sname, ": ", name, " -> ",
 					          rule.second[i][1].as<std::string>());
@@ -577,7 +578,7 @@ auto set_dests(std::map<std::string, state>& states, std::string sname,
 		}
 		auto uname = tr::widen(name);
 		if (rule.second.size() > 1) {
-			if (!kblib::get_check(states, rule.second[1].as<std::string>())) {
+			if (not kblib::get_check(states, rule.second[1].as<std::string>())) {
 				log_err("FSM state '", sname, "' rule '", name, ": [",
 				        kblib::quoted(rule.second[0].as<std::string>()), ", ",
 				        kblib::quoted(rule.second[1].as<std::string>()),
@@ -585,8 +586,8 @@ auto set_dests(std::map<std::string, state>& states, std::string sname,
 				        rule.second[1].as<std::string>(), "'.");
 				return false;
 			}
-			cstate.cmap[uname[0]].dest =
-			    &states.at(rule.second[1].as<std::string>());
+			cstate.cmap[uname[0]].dest
+			    = &states.at(rule.second[1].as<std::string>());
 #if LOG_LOADING_NOISY
 			log_debug(sname, ": ", name, " -> ", rule.second[1].as<std::string>());
 #endif
@@ -606,14 +607,14 @@ namespace YAML {
 
 auto convert<fsm::state_machine>::decode(const Node& node,
                                          fsm::state_machine& sm) -> bool {
-	if (!node.IsMap() || !node["S"]) {
+	if (not node.IsMap() or not node["S"]) {
 		log_err(
 		    "State machines must be a mapping and must include an \"S\" state.");
 		return false;
 	}
 	if (node["reversed"]) {
 		auto dir = node["reversed"].as<int>();
-		if (dir > 3 || dir < 0) {
+		if (dir > 3 or dir < 0) {
 			log_warn("FSM directions should only be 0, 1, 2, or 3. Interpreting "
 			         "direction 'reversed: ",
 			         dir, "' as ", kblib::to_unsigned(dir) & 3u, ".");
@@ -631,7 +632,7 @@ auto convert<fsm::state_machine>::decode(const Node& node,
 			continue;
 		}
 		auto tstate = fsm::toState(state.second);
-		if (!tstate) {
+		if (not tstate) {
 			log_err("Failed to extract FSM state ", kblib::quoted(name), ".");
 			return false;
 		}
@@ -644,7 +645,8 @@ auto convert<fsm::state_machine>::decode(const Node& node,
 	}
 	// set dest pointers
 	for (const auto& state : node) {
-		if (!set_dests(sm.states, state.first.as<std::string>(), state.second)) {
+		if (not set_dests(sm.states, state.first.as<std::string>(),
+		                  state.second)) {
 			log_err("Reference to undefined state.");
 			return false;
 		}

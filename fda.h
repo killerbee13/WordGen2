@@ -83,7 +83,8 @@ class el_impl<T, false> {
  public:
 	template <typename Ti>
 	el_impl(Ti&& v, bool var, [[maybe_unused]] std::ptrdiff_t _)
-	    : val(std::forward(v)), variadic(var) {}
+	    : val(std::forward(v))
+	    , variadic(var) {}
 	T val;
 	bool variadic;
 };
@@ -137,7 +138,8 @@ class f_iterator {
 	using iterator_category = std::bidirectional_iterator_tag;
 
 	f_iterator() = default;
-	explicit f_iterator(BI p) noexcept : _p(p) {}
+	explicit f_iterator(BI p) noexcept
+	    : _p(p) {}
 
 	[[nodiscard]] auto operator*() -> reference {
 		return std::get<live_type>(*_p).val;
@@ -199,7 +201,7 @@ inline namespace comp {
 	template <typename T1, typename BI1>
 	[[nodiscard]] auto operator!=(const f_iterator<T1, BI1> a,
 	                              const f_iterator<T1, BI1> b) noexcept -> bool {
-		return !(a == b);
+		return not (a == b);
 	}
 
 	template <typename T1, typename BI1>
@@ -211,13 +213,13 @@ inline namespace comp {
 	template <typename T1, typename BI1>
 	[[nodiscard]] bool operator>=(const f_iterator<T1, BI1> a,
 	                              const f_iterator<T1, BI1> b) noexcept {
-		return !(a < b);
+		return not (a < b);
 	}
 
 	template <typename T1, typename BI1>
 	[[nodiscard]] bool operator<=(const f_iterator<T1, BI1> a,
 	                              const f_iterator<T1, BI1> b) noexcept {
-		return !(b < a);
+		return not (b < a);
 	}
 
 } // namespace comp
@@ -238,10 +240,10 @@ auto operator<<(std::ostream& os, const info_t<P>& i) -> std::ostream& {
 template <typename T, fda_policy policy = fda_policy::Default,
           typename Alloc = void>
 class falldown_array {
-	constexpr static bool AllowIteration =
-	    (policy & fda_policy::DenyIteration) != fda_policy::DenyIteration;
-	constexpr static bool DoShadow =
-	    (policy & fda_policy::NV_Shadow_V) == fda_policy::NV_Shadow_V;
+	constexpr static bool AllowIteration
+	    = (policy & fda_policy::DenyIteration) != fda_policy::DenyIteration;
+	constexpr static bool DoShadow
+	    = (policy & fda_policy::NV_Shadow_V) == fda_policy::NV_Shadow_V;
 
  public:
 	/* Boilerplate stuff */
@@ -263,30 +265,29 @@ class falldown_array {
 	using live_type = el_impl<value_type, AllowIteration>;
 
  public:
-	using allocator_type =
-	    std::conditional_t<std::is_void_v<Alloc>, std::allocator<element_type>,
-	                       Alloc>;
+	using allocator_type
+	    = std::conditional_t<std::is_void_v<Alloc>, std::allocator<element_type>,
+	                         Alloc>;
 
  private:
 	using BC = std::vector<element_type, allocator_type>;
 
  public:
-	static constexpr index_type npos =
-	    std::numeric_limits<difference_type>::max() / 2;
+	static constexpr index_type npos
+	    = std::numeric_limits<difference_type>::max() / 2;
 
-	using iterator =
-	    std::conditional_t<AllowIteration,
-	                       f_iterator<value_type, typename BC::iterator>, void>;
+	using iterator = std::conditional_t<
+	    AllowIteration, f_iterator<value_type, typename BC::iterator>, void>;
 	using const_iterator = std::conditional_t<
 	    AllowIteration,
 	    f_iterator<const value_type, typename BC::const_iterator>, void>;
 
-	using reverse_iterator =
-	    std::conditional_t<AllowIteration, std::reverse_iterator<iterator>,
-	                       void>;
-	using const_reverse_iterator =
-	    std::conditional_t<AllowIteration, std::reverse_iterator<const_iterator>,
-	                       void>;
+	using reverse_iterator
+	    = std::conditional_t<AllowIteration, std::reverse_iterator<iterator>,
+	                         void>;
+	using const_reverse_iterator
+	    = std::conditional_t<AllowIteration,
+	                         std::reverse_iterator<const_iterator>, void>;
 
 	falldown_array() = default;
 	falldown_array(const falldown_array&) = default;
@@ -297,7 +298,8 @@ class falldown_array {
 		bool var;
 		T val;
 	};
-	falldown_array(std::initializer_list<el_val> v) : falldown_array() {
+	falldown_array(std::initializer_list<el_val> v)
+	    : falldown_array() {
 		assign(v);
 	}
 
@@ -327,8 +329,8 @@ class falldown_array {
 		// the offset is 2 because backing is required to hold one additional
 		// element after the last live_type
 		if (idx > static_cast<difference_type>(backing.size()) - 2) {
-			const auto start_adjusting =
-			    static_cast<index_type>(backing.size()) - 1;
+			const auto start_adjusting
+			    = static_cast<index_type>(backing.size()) - 1;
 			backing.resize(idx + 2);
 			if (start_adjusting >= 0) {
 				propagate_ref_end(start_adjusting);
@@ -337,16 +339,17 @@ class falldown_array {
 		}
 
 		const typename BC::iterator pos = backing.begin() + idx;
-		bool need_adjust = !(std::holds_alternative<live_type>(*pos) &&
-		                     (std::get<live_type>(*pos).variadic == variadic));
+		bool need_adjust
+		    = not (std::holds_alternative<live_type>(*pos)
+		           and (std::get<live_type>(*pos).variadic == variadic));
 
 		if (need_adjust) {
-			*pos =
-			    live_type{value_type(std::forward<Args...>(args...)), variadic, 0};
+			*pos = live_type{value_type(std::forward<Args...>(args...)), variadic,
+			                 0};
 			propagate_ref_mid(idx);
 		} else {
-			std::get<live_type>(*pos).val =
-			    value_type(std::forward<Args...>(args...));
+			std::get<live_type>(*pos).val
+			    = value_type(std::forward<Args...>(args...));
 		}
 
 		_first = std::min(_first, idx);
@@ -388,22 +391,22 @@ class falldown_array {
 	    -> const_reference {
 		// throws std::out_of_range on hitting tombstone
 		const auto pos = adjust_down<false>(
-		    backing.begin() +
-		    std::min(idx, static_cast<index_type>(backing.size()) - 1));
+		    backing.begin()
+		    + std::min(idx, static_cast<index_type>(backing.size()) - 1));
 		return std::get<live_type>(*pos).val;
 	}
 	[[nodiscard]] auto operator[](index_type idx) noexcept(false) -> reference {
 		// throws std::out_of_range on hitting tombstone
 		const auto pos = adjust_down<false>(
-		    backing.begin() +
-		    std::min(idx, static_cast<index_type>(backing.size()) - 1));
+		    backing.begin()
+		    + std::min(idx, static_cast<index_type>(backing.size()) - 1));
 		return std::get<live_type>(*pos).val;
 	}
 
 	[[nodiscard]] auto info(index_type idx) noexcept -> info_t<pointer> {
 		const auto pos = adjust_down<true>(
-		    backing.begin() +
-		    std::min(idx, static_cast<index_type>(backing.size()) - 1));
+		    backing.begin()
+		    + std::min(idx, static_cast<index_type>(backing.size()) - 1));
 		if (auto p = std::get_if<live_type>(&*pos)) {
 			return {&p->val, pos - backing.begin(), p->variadic};
 		} else {
@@ -414,8 +417,8 @@ class falldown_array {
 	[[nodiscard]] auto info(index_type idx) const noexcept
 	    -> info_t<const_pointer> {
 		const auto pos = adjust_down<true>(
-		    backing.begin() +
-		    std::min(idx, static_cast<index_type>(backing.size()) - 1));
+		    backing.begin()
+		    + std::min(idx, static_cast<index_type>(backing.size()) - 1));
 		if (auto p = std::get_if<live_type>(&*pos)) {
 			return {&p->val, pos - backing.begin(), p->variadic};
 		} else {
@@ -538,7 +541,7 @@ class falldown_array {
 		auto [count, variadic] = scan_backward_for_last_var(start + 1);
 		auto dist_nvar = scan_backward_for_last_entry(start + 1);
 		for (auto it = start_pos + 1;
-		     it != end && !std::holds_alternative<live_type>(*it); ++it) {
+		     it != end and not std::holds_alternative<live_type>(*it); ++it) {
 			if (variadic) {
 				*it = backref_t{count, dist_nvar};
 			} else {
@@ -596,7 +599,7 @@ class falldown_array {
 					} else {
 						if (p->variadic) {
 							return {steps, true};
-						} else if (!nvar_pos) {
+						} else if (not nvar_pos) {
 							nvar_pos.emplace(steps);
 						}
 					}
@@ -623,8 +626,8 @@ class falldown_array {
 		return kblib::find_in_if(backing.begin() + start, backing.end(),
 		                         [](const element_type& el) {
 			                         return std::holds_alternative<live_type>(el);
-		                         }) +
-		       start;
+		                         })
+		       + start;
 	}
 	// Return the index of the previous live value, starting at start.
 	auto scan_backward_for_last_entry(index_type start) const noexcept
@@ -656,7 +659,7 @@ class falldown_array {
 	auto assert_conditions() noexcept -> void {
 		using namespace std::literals;
 		std::cerr << "--------\n";
-		if (!backing.empty()) {
+		if (not backing.empty()) {
 			{
 				bool var{false};
 				index_type counter{};
@@ -669,7 +672,7 @@ class falldown_array {
 					    el,
 					    [&](tombstone_t) {
 						    std::cerr << "X\n";
-						    assert(!var);
+						    assert(not var);
 					    },
 					    [&](const live_type& e) {
 						    std::cerr << '[' << e.val << ','
@@ -699,7 +702,7 @@ class falldown_array {
 					++counter;
 				}
 			}
-			assert(!std::holds_alternative<live_type>(backing.back()));
+			assert(not std::holds_alternative<live_type>(backing.back()));
 		}
 		return; // all good
 	}

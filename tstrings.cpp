@@ -115,19 +115,19 @@ class token_iterator {
 	auto operator++() -> token_iterator& {
 		do {
 			extract_next();
-		} while (! data.empty() && curr.type == op::null);
+		} while (not data.empty() and curr.type == op::null);
 		return *this;
 	}
 	auto operator++(int) -> const token_iterator {
 		token_iterator tmp{*this};
 		do {
 			extract_next();
-		} while (! data.empty() && curr.type == op::null);
+		} while (not data.empty() and curr.type == op::null);
 		return tmp;
 	}
 
 	[[nodiscard]] explicit operator bool() const noexcept {
-		return ! curr.o_val.empty();
+		return not curr.o_val.empty();
 	}
 
 	friend auto operator==(const token_iterator& a,
@@ -145,7 +145,7 @@ class token_iterator {
 		try {
 			if (cpos == ptrdiff_t(data.size())) {
 				// revert to sentinel on end of range
-				if (! data.empty()) {
+				if (not data.empty()) {
 					if (parenDepth != -1) {
 						error(ec::eos);
 					}
@@ -430,12 +430,12 @@ class token_iterator {
 
 [[nodiscard]] auto operator==(const token_iterator& a,
                               const token_iterator& b) noexcept -> bool {
-	return (a.data == b.data) && (a.cpos == b.cpos);
+	return (a.data == b.data) and (a.cpos == b.cpos);
 }
 
 [[nodiscard]] auto operator!=(const token_iterator& a,
                               const token_iterator& b) noexcept -> bool {
-	return ! (a == b);
+	return not (a == b);
 }
 
 class tokenize {
@@ -458,10 +458,9 @@ class tokenize {
 template <expr_e E>
 constexpr auto idx = std::in_place_index<kblib::etoi(E)>;
 
-auto parse_tstring(const bytecode_machine& bm, std::string_view str) -> tnode {
+auto parse_tstring(const template_machine& bm, std::string_view str) -> tnode {
 	using namespace std::string_literals;
-	tnode root{tnode_v{std::in_place_index<kblib::etoi(expr_e::func)>, bm, "."},
-	           nullptr};
+	tnode root{tnode_v{idx<expr_e::func>, bm.lookup_new("")}, nullptr};
 	tnode* current = &root;
 
 	auto insert_child = [&](auto tag, auto&&... args) -> auto& {
@@ -476,7 +475,7 @@ auto parse_tstring(const bytecode_machine& bm, std::string_view str) -> tnode {
 			insert_child(idx<expr_e::text>, tok.o_val);
 			break;
 		case op::push_func:
-			current = &insert_child(idx<expr_e::func>, bm, tok.o_val);
+			current = &insert_child(idx<expr_e::func>, bm.lookup_new(tok.o_val));
 			break;
 		case op::call_func:
 			current = current->parent;
@@ -497,10 +496,23 @@ auto parse_tstring(const bytecode_machine& bm, std::string_view str) -> tnode {
 	return root;
 }
 
+auto do_print_tnode_v(std::monostate, std::ostream& os) -> std::ostream& {
+	return os;
+}
+auto do_print_tnode_v(int x, std::ostream& os) -> std::ostream& {
+	return os << ' ' << x;
+}
+auto do_print_tnode_v(std::string x, std::ostream& os) -> std::ostream& {
+	return os << ' ' << kblib::quoted(x);
+}
+auto do_print_tnode_v(const t_func* x, std::ostream& os) -> std::ostream& {
+	return os << ' ' << x->name; // << ' ' << std::boolalpha << bool(x->func);
+}
+
 auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 	using namespace std::literals;
-	auto str = [](expr_e E) -> std::string_view {
-		switch (E) {
+	auto str = [](expr_e kind) -> std::string_view {
+		switch (kind) {
 		case expr_e::ellipsis:
 			return "dots";
 		case expr_e::argument:
@@ -514,26 +526,18 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 		}
 	};
 
-	auto visitor = kblib::visitor{[&](auto tag, auto& data) {
-		constexpr auto E = static_cast<expr_e>(tag.value);
-		os << str(E);
-		if constexpr (E == expr_e::ellipsis) {
-			// do nothing
-		} else if constexpr (E == expr_e::func) {
-			os << ' ' << data.name;
-		} else if constexpr (E == expr_e::argument) {
-			os << ' ' << data;
-		} else {
-			os << ' ' << kblib::quoted(data);
-		}
-	}};
-
-	auto do_v = [&](const tnode& expr, int indent_level, auto& F) -> void {
+	auto do_v = [&](const tnode& expr, int indent_level, auto& self) -> void {
 		os << '\n' << kblib::repeat("  "s, indent_level) << '(';
-		kblib::visit_indexed(expr.data, visitor);
-		for (auto& ch : expr.children) {
-			F(*ch, indent_level + 1, F);
+
+		kblib::visit_indexed(expr.data, [&](auto tag, auto& data) {
+			os << str(static_cast<expr_e>(tag.value));
+			do_print_tnode_v(data, os);
+		});
+
+		for (auto& child : expr.children) {
+			self(*child, indent_level + 1, self);
 		}
+
 		os << ")";
 	};
 	do_v(expr, 0, do_v);
@@ -542,10 +546,10 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 	return os;
 }
 
-[[nodiscard]] auto token_to_bytecode(token in, const bytecode_machine& b)
-    -> bytecode_op {
+[[nodiscard]] auto token_to_bytecode(token in, const template_machine& b)
+    -> tstr_op {
 	assert(in.type != op::null);
-	auto at = [](const bytecode_machine& b, std::string_view s) -> transformer* {
+	auto at = [](const template_machine& b, std::string_view s) -> transformer* {
 		auto it = b.transformers.find(s);
 		if (it == b.transformers.end()) {
 			throw wordgen_error(ec::no_function, kblib::quoted(s), "\n", "");
@@ -554,7 +558,7 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 	};
 	switch (in.type) {
 	case op::text:
-		return {in.type, std::string(in.o_val)};
+		return {in.type, in.o_val};
 		break;
 	case op::push_func:
 		return {in.type, at(b, in.o_val)};
@@ -564,7 +568,7 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 		// So a copy has to be made because there's no other (char* first, char*
 		// last) -> int function in the standard library and stoi is the only one
 		// which doesn't take an NTBS (which in.o_val.data() is not)
-		return {in.type, std::stoi(std::string(in.o_val))};
+		return {in.type, std::stoi(in.o_val)};
 		break;
 	case op::special_argument:
 		return {in.type, in.o_val};
@@ -576,10 +580,10 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 	}
 }
 
-[[nodiscard]] bytecodes bytecode_machine::compile(const std::string& in) const {
+[[nodiscard]] tstr_ops template_machine::compile(const std::string& in) const {
 	auto tokens = tokenize(in);
 	// wrap entire string in a top-level echo, making eval simpler
-	bytecodes ret = {
+	tstr_ops ret = {
 	    {op::push_func, transformers.at(".").get()},
 	};
 	std::transform(tokens.begin(), tokens.end(), std::back_inserter(ret),
@@ -588,7 +592,7 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 	return ret;
 }
 
-[[nodiscard]] auto bytecode_machine::to_bytes_test(std::string_view in) const
+[[nodiscard]] auto template_machine::to_bytes_test(std::string_view in) const
     -> cppcoro::generator<std::string> {
 	co_yield serialize({op::push_func, transformers.at(".").get()}, *this);
 	std::string err;
@@ -601,16 +605,16 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 		err.push_back('E');
 		err += std::to_string(kblib::etoi(e.code()));
 	}
-	if (! err.empty()) {
+	if (not err.empty()) {
 		co_yield err;
 		co_return;
 	}
 	co_yield serialize({op::call_func, {}}, *this);
 }
 
-[[nodiscard]] auto bytecode_machine::eval(
-    const bytecodes& in, const std::vector<std::string>& p_args,
-    const counters& c, int argc) const -> std::string {
+auto template_machine::get_args(const std::vector<std::string>& p_args,
+                                const counters& c, int argc) const -> ArgsType {
+
 	auto sa = [&](std::string_view a) { return special_argument(a); };
 
 	ArgsType args{origin_tag{min_argument()},
@@ -628,7 +632,7 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 	    = std::vector<std::string>{p_args.begin(), p_args.begin() + argc};
 	args[sa("...")]
 	    = std::vector<std::string>{p_args.begin() + argc, p_args.end()};
-	args[sa("A")] = std::vector<std::string>{p_args.begin(), p_args.end()};
+	args[sa("A")] = p_args;
 
 	args[sa("lt")] = "<";
 	args[sa("gt")] = ">";
@@ -637,13 +641,21 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 	args[sa("lb")] = "\\{";
 	args[sa("rb")] = "\\}";
 
+	return args;
+}
+
+[[nodiscard]] auto template_machine::eval(
+    const tstr_ops& in, const std::vector<std::string>& p_args,
+    const counters& c, int argc) const -> std::string {
+	const ArgsType args = get_args(p_args, c, argc);
+
 	struct frame {
 		const transformer* call = nullptr;
 		argslist args;
 	};
 	std::vector<frame> stack;
 	// This precondition is established by to_bytes
-	assert(! in.empty());
+	assert(not in.empty());
 	assert(in.front().type == op::push_func);
 	for (auto&& op : in) {
 		try {
@@ -654,7 +666,7 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 			case op::call_func: {
 				auto v = (*stack.back().call)(std::move(stack.back().args));
 				stack.pop_back();
-				if (! stack.empty()) {
+				if (not stack.empty()) {
 					stack.back().args.push_back(std::move(v));
 				} else {
 					return stringize(v);
@@ -691,7 +703,7 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 	throw std::invalid_argument("invalid bytecode received: not enough pops");
 }
 
-[[nodiscard]] auto bytecode_machine::special_argument(std::string_view s) const
+[[nodiscard]] auto template_machine::special_argument(std::string_view s) const
     -> int {
 	for (const auto& [key, val] : arg_names) {
 		if (key == s) {
@@ -701,7 +713,7 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 	throw std::runtime_error(kblib::concat("invalid argref '#", s, "'"));
 }
 
-[[nodiscard]] auto bytecode_machine::reverse_lookup(const transformer& t) const
+[[nodiscard]] auto template_machine::reverse_lookup(const transformer& t) const
     noexcept(false) -> const std::string& {
 	auto it = std::find_if(transformers.begin(), transformers.end(),
 	                       [&t](const auto& u) { return u.second.get() == &t; });
@@ -712,7 +724,7 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 	}
 }
 
-[[nodiscard]] auto to_string(const op_data& op, const bytecode_machine& b)
+[[nodiscard]] auto to_string(const op_data& op, const template_machine& b)
     -> std::string {
 	return kblib::visit2(
 	    op, [](std::monostate /*unused*/) { return "NULL"s; },
@@ -727,7 +739,7 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 	    });
 }
 
-[[nodiscard]] auto to_string(const bytecode_op& op, const bytecode_machine& b)
+[[nodiscard]] auto to_string(const tstr_op& op, const template_machine& b)
     -> std::string {
 	std::string what = "{type: ";
 	what += std::to_string(kblib::etoi(op.type));
@@ -746,14 +758,14 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
    ellipsis,			//string
 };*/
 
-[[nodiscard]] auto serialize(const bytecode_op& op, const bytecode_machine& b)
+[[nodiscard]] auto serialize(const tstr_op& op, const template_machine& b)
     -> std::string {
 	auto data = kblib::visit2(
 	    op.data, [](std::monostate /*unused*/) { return "null"s; },
 	    [](int i) { return std::to_string(i); },
 	    [](const std::string& s) { return kblib::quoted(s); },
 	    [&b](const transformer* t) {
-		    if (! t)
+		    if (not t)
 			    return "NULLPTR"s;
 		    try {
 			    return b.reverse_lookup(*t);

@@ -5,7 +5,7 @@
 #include <istream>
 #include <string>
 
-auto test_file(std::istream& tfile, const bytecode_machine& BM) -> bool;
+auto test_file(std::istream& tfile, const template_machine& BM) -> bool;
 
 auto testRE(std::istream& tfile) -> void;
 

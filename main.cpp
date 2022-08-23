@@ -314,7 +314,7 @@ auto main(int argc, char** argv) -> int {
 		const bool noheader = quiet or silent;
 
 		std::vector<std::string> printChannels;
-		if (! noVal.getValue()) {
+		if (not noVal.getValue()) {
 			printChannels.emplace_back("val");
 		}
 		if (ipaMode.getValue()) {
@@ -332,7 +332,7 @@ auto main(int argc, char** argv) -> int {
 
 		randutils::seed_seq_fe128 seed_data{{0}};
 
-		if (! seed.getValue().empty()) {
+		if (not seed.getValue().empty()) {
 			seed_data.seed(seed.getValue().begin(), seed.getValue().end());
 		} else {
 			[&](auto& seed) {
@@ -385,19 +385,19 @@ auto main(int argc, char** argv) -> int {
 					if (HTMLMode.getValue()) {
 						out = "<tr>";
 						if (header) {
-							if (! noVal.getValue()) {
+							if (not noVal.getValue()) {
 								out += "{val!H}"s;
 							}
 							out += "{%all%!H}{path!H}"s;
 						} else {
-							if (! noVal.getValue()) {
+							if (not noVal.getValue()) {
 								out += "{val!h}"s;
 							}
 							out += "{%all%!h}{path!h}"s;
 						}
 						out += "</tr>";
 					} else {
-						if (! noVal.getValue()) {
+						if (not noVal.getValue()) {
 							out = "{val}\t";
 						}
 						out += "{%all%}\t{path}";
@@ -453,7 +453,7 @@ auto main(int argc, char** argv) -> int {
 				std::vector<std::string> p_args;
 				if (direct_ref) {
 					rootnode = Data.find_node(rootname);
-					if (! rootnode) {
+					if (not rootnode) {
 						cerr << "Could not find node with no arguments named "
 						     << kblib::quoted(root.getValue()) << '\n';
 						cerr << "List of all nodes:\n";
@@ -473,9 +473,9 @@ auto main(int argc, char** argv) -> int {
 				if (HTMLMode.getValue()) {
 					std::cout << "<table>";
 				}
-				if (! noheader) {
+				if (not noheader) {
 					std::cout << format(Data.channelNames, hfmt) << '\n';
-					if (! HTMLMode.getValue()) {
+					if (not HTMLMode.getValue()) {
 						std::cout << kblib::repeat('-', 40) << '\n';
 					}
 				}
@@ -581,7 +581,7 @@ auto main(int argc, char** argv) -> int {
 					                              *node, {}, {}),
 					                   keepHistory.getValue(), KHSep.getValue()),
 					    fmt);*/
-					if (! silent.getValue()) {
+					if (not silent.getValue()) {
 						std::cout << w << '\n';
 					}
 				}
@@ -593,7 +593,7 @@ auto main(int argc, char** argv) -> int {
 				RandomGenerator rng(seed_data);
 				const datafile Data{YAML::LoadFile(file.getValue()), rng};
 				auto* node = Data.find_node(root.getValue());
-				if (! node) {
+				if (not node) {
 					cerr << "Could not find node named "
 					     << kblib::quoted(root.getValue()) << '\n';
 					cerr << "List of all nodes:\n";
@@ -606,9 +606,9 @@ auto main(int argc, char** argv) -> int {
 				if (HTMLMode.getValue()) {
 					std::cout << "<table>";
 				}
-				if (! noheader) {
+				if (not noheader) {
 					std::cout << format(Data.channelNames, hfmt) << '\n';
-					if (! HTMLMode.getValue()) {
+					if (not HTMLMode.getValue()) {
 						std::cout << kblib::repeat('-', 40) << '\n';
 					}
 				}
@@ -620,7 +620,7 @@ auto main(int argc, char** argv) -> int {
 					auto w = format(Data.transform(word, keepHistory.getValue(),
 					                               KHSep.getValue()),
 					                fmt);
-					if (! silent.getValue()) {
+					if (not silent.getValue()) {
 						std::cout << w << '\n';
 					}
 					e = 0;
@@ -631,12 +631,12 @@ auto main(int argc, char** argv) -> int {
 
 			} else if (command.getValue() == "diag"s) {
 				RandomGenerator rng;
-				const bytecode_machine BM(nullptr, rng);
+				const template_machine BM(nullptr, rng);
 				if (auto& tests = testParser.getValue(); not tests.empty()) {
 					for (auto& t : tests) {
 						try {
 							std::ifstream tfile(t);
-							if (! tfile) {
+							if (not tfile) {
 								cerr << "Could not open file " << std::quoted(t)
 								     << '\n';
 							}

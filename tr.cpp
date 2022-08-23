@@ -42,7 +42,7 @@ auto filter(std::string whitelist, std::string_view input) -> std::string {
 		return [&] {
 			std::string out;
 			for (char32_t c : input) {
-				if (c < mask.size() && mask[c]) {
+				if (c < mask.size() and mask[c]) {
 					out.push_back(c);
 				}
 			}
@@ -75,12 +75,11 @@ auto translate(std::string_view set1, std::string set2, std::string_view input)
 	if (set2.length() < set1.length()) {
 		set2.append(set1.length() - set2.length(), set2.back());
 	}
-	auto is_multibyte = [](char c) {
-		return static_cast<bool>(kblib::to_unsigned(c) & 128u);
-	};
+	auto is_multibyte
+	    = [](char c) { return static_cast<bool>(kblib::to_unsigned(c) & 128u); };
 	bool set1_ascii = std::none_of(set1.begin(), set1.end(), is_multibyte);
 	bool set2_ascii = std::none_of(set2.begin(), set2.end(), is_multibyte);
-	if (set1_ascii && set2_ascii) { // ascii to ascii only
+	if (set1_ascii and set2_ascii) { // ascii to ascii only
 		auto map = ascii_buildmap<char>(set1, set2);
 		return kblib::build<std::string>(input.begin(), input.end(), [&](char c) {
 			return map[kblib::to_unsigned(c)];
@@ -120,7 +119,7 @@ auto expand_set(std::u32string_view set) -> std::u32string {
 
 	for (char32_t c : set) {
 		if (c == U'\\') {
-			if (!escape) {
+			if (not escape) {
 				escape = true;
 				list.push_back(c);
 				continue;

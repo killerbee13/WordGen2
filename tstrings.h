@@ -5,6 +5,7 @@
 #include "kblib/kblib.h"
 
 #include "cppcoro/generator.hpp"
+#include "gsl/span"
 #include <map>
 #include <memory>
 #include <numeric>
@@ -81,8 +82,9 @@ auto argsDeclared(std::string_view name) -> std::pair<int, bool>;
 
 struct node;
 
-using arg_t = std::variant<std::string, std::vector<std::string>, const node*,
-                           wordgen_error /*, std::unique_ptr<node>*/>;
+using arg_t
+    = std::variant<std::string, std::vector<std::string>, double, const node*,
+                   wordgen_error /*, std::unique_ptr<node>*/>;
 using argslist = std::vector<arg_t>;
 
 [[nodiscard]] auto stringize(const arg_t& arg) -> std::string;
@@ -99,16 +101,16 @@ class Echo final : public transformer {
 	[[nodiscard]] arg_t operator()(argslist v) const override;
 };
 
-class bytecode_machine;
+class template_machine;
 
 class Evaluator final : public transformer {
  public:
-	Evaluator(bytecode_machine* owner)
+	Evaluator(template_machine* owner)
 	    : owner(owner) {}
 	[[nodiscard]] arg_t operator()(argslist v) const override;
 
  private:
-	bytecode_machine* owner;
+	template_machine* owner;
 };
 
 namespace helpers {
@@ -165,11 +167,11 @@ enum class op : unsigned char {
 using op_data
     = std::variant<std::monostate, int, std::string, const transformer*>;
 
-struct bytecode_op {
+struct tstr_op {
 	op type;
 	op_data data;
 };
-using bytecodes = boost::container::small_vector<bytecode_op, 16>;
+using tstr_ops = boost::container::small_vector<tstr_op, 16>;
 
 struct token {
 	op type = op::null;
@@ -181,8 +183,8 @@ class datafile;
 struct counters {
 	int depthLimit{};
 	int expansionsLimit{};
-	int* expansions{nullptr};
-	int depth{0};
+	int* expansions{};
+	int depth{};
 };
 inline auto incr(counters& c) -> counters {
 	++(*c.expansions);
@@ -195,33 +197,96 @@ using ArgsType
 auto copy(const ArgsType& special, const std::vector<std::string>& vals)
     -> ArgsType;
 
-[[nodiscard]] tmap<std::string, std::unique_ptr<transformer>>
-default_transformers(bytecode_machine*, datafile*, RandomGenerator&);
+[[nodiscard]] auto default_transformers(template_machine*, datafile*,
+                                        RandomGenerator&)
+    -> tmap<std::string, std::unique_ptr<transformer>>;
 [[nodiscard]] auto default_names() -> std::vector<std::pair<std::string, int>>;
 
+class tnode;
+
+struct t_func {
+	using func_t = std::function<auto(const template_machine&, const ArgsType&,
+	                                  gsl::span<const std::unique_ptr<tnode>>)
+	                                 ->arg_t>;
+
+	[[nodiscard]] auto eval(const template_machine& tm, const ArgsType& n_args,
+	                        gsl::span<const std::unique_ptr<tnode>> t_args) const
+	    -> arg_t {
+		return func(tm, n_args, t_args);
+	}
+
+	std::string name;
+	func_t func;
+};
+[[nodiscard]] auto default_new_transformers(template_machine*, datafile*,
+                                            RandomGenerator&)
+    -> tmap<std::string, t_func>;
+
+enum class expr_e {
+	ellipsis,         // monostate
+	argument,         // int
+	text,             // string
+	func,             // const t_func*
+	special_argument, // string
+};
+using tnode_v = std::variant<std::monostate, int, std::string, const t_func*,
+                             std::string>;
+
+class tnode {
+ public:
+	tnode(const tnode_v& d, tnode* p)
+	    : data(d)
+	    , parent(p) {}
+	tnode(tnode_v&& d, tnode* p)
+	    : data(std::move(d))
+	    , parent(p) {}
+
+	tnode_v data;
+	tnode* parent;
+	std::vector<std::unique_ptr<tnode>> children;
+};
+
+auto parse_tstring(const template_machine& bm, std::string_view) -> tnode;
+auto eval(const template_machine& tm, const tnode& expr, const ArgsType& args)
+    -> arg_t;
+inline auto eval(const template_machine& tm, const tnode& expr,
+                 const std::vector<std::string>& args, const counters& c,
+                 int argc) -> arg_t;
+
+template <typename F>
+auto r_visit(const tnode& expr, F&& visitor) -> void {
+	kblib::visit_indexed(expr.data, visitor);
+	for (auto& ch : expr.children) {
+		r_visit(ch, visitor);
+	}
+}
+auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream&;
+
 // One per data file
-class bytecode_machine {
+class template_machine {
  private:
 	tmap<std::string, std::unique_ptr<transformer>> transformers;
+	tmap<std::string, t_func> new_transformers;
 	std::vector<std::pair<std::string, int>> arg_names;
 
  public:
-	bytecode_machine(datafile* owner, RandomGenerator& rng)
+	template_machine(datafile* owner, RandomGenerator& rng)
 	    : transformers(default_transformers(this, owner, rng))
+	    , new_transformers(default_new_transformers(this, owner, rng))
 	    , arg_names(default_names()) {
 		transformers["."] = std::make_unique<Echo>();
 	}
-	// t must map to a contiguous sequence of negative numbers ending at -1
-	bytecode_machine(decltype(transformers) t, decltype(arg_names) a)
-	    : transformers(std::move(t))
-	    , arg_names(std::move(a)) {
-		transformers["."] = std::make_unique<Echo>();
-	}
+	// a must map to a contiguous sequence of negative numbers ending at -1
+	//	template_machine(decltype(transformers) t, decltype(arg_names) a)
+	//	    : transformers(std::move(t))
+	//	    , arg_names(std::move(a)) {
+	//		transformers["."] = std::make_unique<Echo>();
+	//	}
 
-	[[nodiscard]] auto compile(const std::string&) const -> bytecodes;
+	[[nodiscard]] auto compile(const std::string&) const -> tstr_ops;
 	[[nodiscard]] auto to_bytes_test(std::string_view) const
 	    -> cppcoro::generator<std::string>;
-	[[nodiscard]] std::string eval(const bytecodes&,
+	[[nodiscard]] std::string eval(const tstr_ops&,
 	                               const std::vector<std::string>&,
 	                               const counters&, int argc) const;
 
@@ -253,10 +318,19 @@ class bytecode_machine {
 	[[nodiscard]] auto special_argument(std::string_view) const -> int;
 	[[nodiscard]] auto min_argument() const -> int;
 
+	[[nodiscard]] auto get_args(const std::vector<std::string>& p_args,
+	                            const counters& c, int argc) const -> ArgsType;
+
 	// Returns the transformer with the given name
 	[[nodiscard]] auto lookup(const std::string& name) const noexcept(false)
 	    -> const transformer& {
 		return *transformers.at(name);
+	}
+
+	// Returns the transformer with the given name
+	[[nodiscard]] auto lookup_new(const std::string& name) const noexcept(false)
+	    -> const t_func* {
+		return &new_transformers.at(name);
 	}
 
 	// Returns a string which is a valid name for t
@@ -300,64 +374,21 @@ class bytecode_machine {
 	}
 
  private:
-	friend auto token_to_bytecode(token in, const bytecode_machine& b)
-	    -> bytecode_op;
+	friend auto token_to_bytecode(token in, const template_machine& b)
+	    -> tstr_op;
 };
 
-[[nodiscard]] auto to_string(const bytecode_op& op, const bytecode_machine& b)
-    -> std::string;
-[[nodiscard]] auto to_string(const op_data& op, const bytecode_machine& b)
-    -> std::string;
-[[nodiscard]] auto serialize(const bytecode_op& op, const bytecode_machine& b)
-    -> std::string;
-
-struct eval_context {
-	argslist args;
-};
-
-struct t_func {
-	t_func() = default;
-	t_func(const bytecode_machine& /*bm*/, std::string name)
-	    : name(name) {}
-
-	std::string name;
-};
-
-enum class expr_e {
-	ellipsis,         // monostate
-	argument,         // int
-	text,             // string
-	func,             // t_func
-	special_argument, // string
-};
-using tnode_v
-    = std::variant<std::monostate, int, std::string, t_func, std::string>;
-
-struct tnode {
-	tnode_v data;
-	tnode* parent;
-
-	tnode(const tnode_v& d, tnode* p)
-	    : data(d)
-	    , parent(p) {}
-	tnode(tnode_v&& d, tnode* p)
-	    : data(std::move(d))
-	    , parent(p) {}
-
-	std::vector<std::unique_ptr<tnode>> children;
-};
-
-auto parse_tstring(const bytecode_machine& bm, std::string_view) -> tnode;
-
-template <typename F>
-auto r_visit(const tnode& expr, F&& visitor) -> void {
-	kblib::visit_indexed(expr.data, visitor);
-	for (auto& ch : expr.children) {
-		r_visit(ch, visitor);
-	}
+inline auto eval(const template_machine& tm, const tnode& expr,
+                 const std::vector<std::string>& args, const counters& c,
+                 int argc) -> arg_t {
+	return eval(tm, expr, tm.get_args(args, c, argc));
 }
-auto eval(const tnode& expr) -> arg_t;
 
-auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream&;
+[[nodiscard]] auto to_string(const tstr_op& op, const template_machine& b)
+    -> std::string;
+[[nodiscard]] auto to_string(const op_data& op, const template_machine& b)
+    -> std::string;
+[[nodiscard]] auto serialize(const tstr_op& op, const template_machine& b)
+    -> std::string;
 
 #endif // TSTRINGS_H_INCLUDED_

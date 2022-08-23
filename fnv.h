@@ -15,7 +15,7 @@ template <
     typename it,
     typename = std::enable_if_t<
         std::is_pointer<decltype(&*std::declval<it>())>::value
-        // &&
+        // and
         // std::has_unique_object_representations<decltype(*std::declval<it>())>::value
         >>
 constexpr auto FNV32a(it begin, it end) -> uint32_t {

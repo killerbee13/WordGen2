@@ -62,21 +62,22 @@ namespace {
 	}
 
 	[[nodiscard]] constexpr auto in(int v, int min, int max) -> bool {
-		return v >= min && v <= max;
+		return v >= min and v <= max;
 	}
 
 	[[nodiscard]] constexpr auto classify_r(int C) -> c {
-		return c::cntrl * (in(C, '\x0', '\x1F') || C == '\x7F') |
-		       c::print * (in(C, ' ', '~')) |
-		       c::space * (in(C, '\t', '\r') || C == ' ') |
-		       c::blank * (C == '\t' || C == ' ') | c::graph * (in(C, '!', '~')) |
-		       c::punct * (in(C, '!', '/') || in(C, ':', '@') ||
-		                   in(C, '[', '`') || in(C, '{', '~')) |
-		       c::alnum *
-		           (in(C, 'A', 'Z') || in(C, 'a', 'z') || in(C, '0', '9')) |
-		       c::alpha * (in(C, 'A', 'Z') || in(C, 'a', 'z')) |
-		       c::upper * (in(C, 'A', 'Z')) | c::lower * (in(C, 'a', 'z')) |
-		       c::digit * (in(C, '0', '9')) | c::xdigit * (in(C, '0', '9'));
+		return c::cntrl * (in(C, '\x0', '\x1F') or C == '\x7F')
+		       | c::print * (in(C, ' ', '~'))
+		       | c::space * (in(C, '\t', '\r') or C == ' ')
+		       | c::blank * (C == '\t' or C == ' ') | c::graph * (in(C, '!', '~'))
+		       | c::punct
+		             * (in(C, '!', '/') or in(C, ':', '@') or in(C, '[', '`')
+		                or in(C, '{', '~'))
+		       | c::alnum
+		             * (in(C, 'A', 'Z') or in(C, 'a', 'z') or in(C, '0', '9'))
+		       | c::alpha * (in(C, 'A', 'Z') or in(C, 'a', 'z'))
+		       | c::upper * (in(C, 'A', 'Z')) | c::lower * (in(C, 'a', 'z'))
+		       | c::digit * (in(C, '0', '9')) | c::xdigit * (in(C, '0', '9'));
 	}
 
 	[[nodiscard]] constexpr auto make_char_table() -> std::array<c, 256> {
