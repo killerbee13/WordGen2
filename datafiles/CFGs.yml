@@ -120,6 +120,16 @@ binPalindrome:
 binary-to-unary|:
   - val: "<replace(replace(replace(#0|1|0a)|a0|0aa)|0||a|1)>"
 
+empty:
+  - val: ""
+tstr-test:
+  - val: "c:<c> C:<C> e:<e> E:<E> d:<d> D:<D> a:'<a>' ...:'<...>' A:'<A>'"
+  - val: "{empty}.{tstr-test}"
+tstr-test2:
+  - val: "<e>:<d>"
+  - val: "<e>:<d> {tstr-test2!0} {tstr-test2} {tstr-test2!0} <e>:<d>"
+    freq: "<lt(#d|#D|1|0)>"
+
 
 root:
   - val: '{|\{ref\}}'

@@ -47,6 +47,7 @@ HEADERS += \
     tests.h
 
 DISTFILES += \
+    datafiles/vellum.yml \
     helptext \
     datafiles/syllables.yml \
     datafiles/CFGs.yml \
@@ -68,8 +69,7 @@ DISTFILES += \
     tests/testcases.txt \
     doc/spec.md \
     datafiles/xanz.yml \
-    tests/regex_checks.tsv \
-    datafiles/guffin.yml
+    tests/regex_checks.tsv
 
 QMAKE_CXXFLAGS += -stdlib=libc++
 QMAKE_CXXFLAGS +=	-std=c++2a -fcoroutines-ts
