@@ -1,8 +1,9 @@
 #ifndef KTR_H_INCLUDED_
 #define KTR_H_INCLUDED_
 
-#include "kblib/kblib.h"
-#include "tinyutf8.h"
+#include <string>
+#include <string_view>
+
 #include "utf8.h"
 
 namespace tr {
@@ -27,8 +28,8 @@ inline auto narrow(std::u32string_view str) -> std::string {
 
 inline auto match(std::string_view whitelist, std::string_view input) -> bool {
 	// if every character in the input is present in the whitelist
-	return widen(input).find_first_not_of(expand_set(widen(whitelist))) ==
-	       std::u32string::npos;
+	return widen(input).find_first_not_of(expand_set(widen(whitelist)))
+	       == std::u32string::npos;
 }
 
 inline auto find(std::u32string_view set, char32_t c) -> bool {

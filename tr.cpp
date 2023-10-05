@@ -1,6 +1,9 @@
 #include "tr.h"
 
 #include "utf8.h"
+#include <kblib/algorithm.h>
+#include <kblib/build.h>
+#include <kblib/simple.h>
 
 namespace tr {
 
@@ -66,6 +69,12 @@ namespace {
 
 } // namespace
 
+template <typename Str>
+auto u8_range(Str& s) {
+	return kblib::indirect(utf8::iterator(s.begin(), s.begin(), s.end()),
+	                       utf8::iterator(s.end(), s.begin(), s.end()));
+}
+
 auto translate(std::string_view set1, std::string set2, std::string_view input)
     -> std::string {
 	if (set1.empty()) {
@@ -85,27 +94,28 @@ auto translate(std::string_view set1, std::string set2, std::string_view input)
 			return map[kblib::to_unsigned(c)];
 		});
 	} else if (set1_ascii) { // ascii to unicode
-		auto map = ascii_buildmap<char32_t>(set1, utf8_string(set2));
-		return kblib::build_dy<utf8_string>(
-		           input.begin(), input.end(),
-		           [&](char c) { return map[kblib::to_unsigned(c)]; })
-		    .cpp_str();
+		auto map = ascii_buildmap<char32_t>(set1, set2);
+		auto out = std::string{};
+		auto input_mapped = kblib::transformer(
+		    input.begin(), [&](char c) { return map[kblib::to_unsigned(c)]; });
+		utf8::utf32to8(input_mapped, input_mapped.from_base(input.end()),
+		               std::back_inserter(out));
+		return out;
 	} else { // unicode to unicode
-		auto uset1 = utf8_string(set1.data(), set1.size());
-		auto uset2 = utf8_string(set2.data(), set2.size());
-		auto limit = static_cast<std::size_t>(
-		    kblib::to_unsigned(*std::max_element(set1.begin(), set1.end())));
+		auto uset1 = u8_range(set1);
+		auto uset2 = u8_range(set2);
 
-		auto map = kblib::buildiota<std::vector<char32_t>>(limit, U'\0');
+		auto map = std::unordered_map<char32_t, char32_t>();
 		kblib::for_each(
 		    uset1.begin(), uset1.end(), uset2.begin(),
-		    [&](char32_t f, char32_t t) { map[kblib::to_unsigned(f)] = t; });
+		    [&](char32_t f, char32_t t) { map.insert_or_assign(f, t); });
 
-		auto uinput = utf8_string(input.data(), input.size());
-		return kblib::build_dy<utf8_string>(
-		           uinput.begin(), uinput.end(),
-		           [&](char32_t c) { return map[kblib::to_unsigned(c)]; })
-		    .cpp_str();
+		auto out = std::string{};
+		auto input_mapped = kblib::transformer(input.begin(),
+		                                       [&](char c) { return map.at(c); });
+		utf8::utf32to8(input_mapped, input_mapped.from_base(input.end()),
+		               std::back_inserter(out));
+		return out;
 	}
 }
 

@@ -2,9 +2,10 @@
 #define TSTRINGS_H_INCLUDED_
 
 #define KBLIB_DEF_MACROS 1
-#include "kblib/kblib.h"
+#include "kblib/algorithm.h"
+#include "kblib/variant.h"
 
-#include "cppcoro/generator.hpp"
+#include "asyncpp/generator.h"
 #include "gsl/span"
 #include <map>
 #include <memory>
@@ -285,7 +286,7 @@ class template_machine {
 
 	[[nodiscard]] auto compile(const std::string&) const -> tstr_ops;
 	[[nodiscard]] auto to_bytes_test(std::string_view) const
-	    -> cppcoro::generator<std::string>;
+	    -> asyncpp::generator<std::string>;
 	[[nodiscard]] std::string eval(const tstr_ops&,
 	                               const std::vector<std::string>&,
 	                               const counters&, int argc) const;

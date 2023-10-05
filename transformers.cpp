@@ -1,4 +1,5 @@
 #define KBLIB_DEF_MACROS 1
+#include "kblib/build.h"
 #include "kblib/convert.h"
 #undef KBLIB_DEF_MACROS
 

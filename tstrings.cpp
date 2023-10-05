@@ -1,7 +1,8 @@
 #include "tstrings.h"
 #include "error.h"
 #include "interpolate.h"
-// #include "kblib.h"
+#include "kblib/simple.h"
+#include "kblib/stats.h"
 
 #include "srell/srell.hpp"
 
@@ -593,7 +594,7 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 }
 
 [[nodiscard]] auto template_machine::to_bytes_test(std::string_view in) const
-    -> cppcoro::generator<std::string> {
+    -> asyncpp::generator<std::string> {
 	co_yield serialize({op::push_func, transformers.at(".").get()}, *this);
 	std::string err;
 	try {

@@ -6,7 +6,8 @@
 #include <charconv>
 #include <stdexcept>
 
-#include "cppcoro/generator.hpp"
+#include "asyncpp/generator.h"
+#include "kblib/build.h"
 #include "srell/srell.hpp"
 
 using namespace std::literals;
@@ -317,7 +318,7 @@ static auto include_ocs(const fixed_branch& branch, Word& ret) -> void {
 static auto enumerate_helper(const datafile& data, counters c,
                              bool include_zeros, Word so_far, const node& node,
                              const fixed_branch& branch, std::size_t skip_to)
-    -> cppcoro::generator<Word> {
+    -> asyncpp::generator<Word> {
 	std::size_t pos{};
 	for (auto&& e : fparse(data, branch.val)) {
 		if (pos < skip_to) {
@@ -373,7 +374,7 @@ auto enumerate(
     const datafile& data, counters c, const node& n,
     std::vector<std::string> args,
     const std::variant<std::monostate, flist_t, ilist_t> freq_override,
-    bool include_zeros) -> cppcoro::generator<Word> {
+    bool include_zeros) -> asyncpp::generator<Word> {
 	// Algorithm:
 	// 1. Calculate branch frequencies:
 	//  1. Apply args to node frequencies
@@ -462,7 +463,7 @@ auto enumerate(
 }
 
 auto basic_parser(std::string_view input)
-    -> cppcoro::generator<basic_parse_token> {
+    -> asyncpp::generator<basic_parse_token> {
 	using namespace std::literals;
 	enum {
 		start,
@@ -619,11 +620,11 @@ struct parse_result {
 	std::string domain;
 };
 
-auto refParseSM(std::string refstr) -> cppcoro::generator<parse_result>;
-auto refParseRE(std::string refstr) -> cppcoro::generator<parse_result>;
+auto refParseSM(std::string refstr) -> asyncpp::generator<parse_result>;
+auto refParseRE(std::string refstr) -> asyncpp::generator<parse_result>;
 
 [[nodiscard]] auto fparse(const datafile& domain, const std::string& s)
-    -> cppcoro::generator<std::variant<std::string, noderef, wordgen_error>> {
+    -> asyncpp::generator<std::variant<std::string, noderef, wordgen_error>> {
 	/*
 	   format:
 	      string(escape('{}', '\\', '{', '{', '}', '}'))
@@ -758,7 +759,7 @@ auto scan_ilist(const std::string& input) -> ilist_t {
 
 // The two functions in this file should be equivalent in behavior.
 
-auto refParseSM(std::string refstr) -> cppcoro::generator<parse_result> {
+auto refParseSM(std::string refstr) -> asyncpp::generator<parse_result> {
 
 	log_debug(refstr);
 
@@ -1020,7 +1021,7 @@ auto refParseSM(std::string refstr) -> cppcoro::generator<parse_result> {
 
 // TODO(killerbee): error handling
 // bug: includes | in arguments after expansion
-auto refParseRE(std::string refstr) -> cppcoro::generator<parse_result> {
+auto refParseRE(std::string refstr) -> asyncpp::generator<parse_result> {
 	const static thread_local srell::regex ref{
 	    R"__((?=.)((?:[^{}]|\\[{}]|\{\{|\}\})*)(?:\{([^%{}|:!]%)?((?:[^{}|:!]|\\[{}|:!])*)((?:\|(?:[^{}|:!]|\\[{}|:!])*)*)((:[^{}|\d.+*=]*(?:\+|\*|=)?[^{}|\d.-]*[\d.-]+(?:[^{}|\d.-]+[\d.-]+)*[^{}|\d.-]*)|(![^{}|\d.:+=-]*\d+(?::[\d.-]+)?(?:[^{}|\d.:+=-]+\d+(?::[\d.-]+))*[^{}|\d.:+=-]*))?(\}))?)__",
 	    srell::regex_constants::dotall};

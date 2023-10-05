@@ -5,9 +5,11 @@
 #include "random.h"
 #include "tstrings.h"
 
+#include "asyncpp/generator.h"
 #include <yaml-cpp/yaml.h>
 
-#include "cppcoro/generator.hpp"
+#include <kblib/hash.h>
+
 #include <algorithm>
 #include <experimental/coroutine>
 #include <functional>
@@ -215,7 +217,7 @@ using ilist_t = std::vector<std::pair<std::size_t, std::optional<double>>>;
     const datafile& data, counters c, const node& n,
     std::vector<std::string> args,
     std::variant<std::monostate, flist_t, ilist_t> freq_override,
-    bool include_zeros) -> cppcoro::generator<Word>;
+    bool include_zeros) -> asyncpp::generator<Word>;
 
 class datafile {
  public:
@@ -326,7 +328,7 @@ struct noderef {
 
 // After eval
 [[nodiscard]] auto fparse(const datafile&, const std::string& s)
-    -> cppcoro::generator<std::variant<std::string, noderef, wordgen_error>>;
+    -> asyncpp::generator<std::variant<std::string, noderef, wordgen_error>>;
 
 [[nodiscard]] auto freqs_of(const template_machine& bm, const node& n,
                             const std::vector<std::string>& args,
@@ -340,6 +342,6 @@ struct basic_parse_token {
 };
 
 [[nodiscard]] auto basic_parser(std::string_view input)
-    -> cppcoro::generator<basic_parse_token>;
+    -> asyncpp::generator<basic_parse_token>;
 
 #endif // INTERPOLATE_H_INCLUDED_

@@ -95,7 +95,9 @@ auto utf8_end(std::string_view input)
 	std::string ret;
 	ret.reserve(input.size());
 	std::copy(utf8_begin(input), utf8_end(input),
-	          kblib::consumer([&](auto c) { ret.insert(0, toStr(c)); }));
+	          kblib::consumer([&](auto c) -> decltype(ret.insert(0, toStr(c))) {
+		          return ret.insert(0, toStr(c));
+	          }));
 	return ret;
 }
 

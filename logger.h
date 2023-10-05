@@ -20,6 +20,7 @@ auto set_log_level(log_level) -> void;
 auto get_log_level() -> log_level;
 
 auto set_log_output(std::ostream&) -> void;
+auto set_log_output(const std::ostream&&) -> void = delete;
 
 template <typename... Strings>
 auto log_debug(Strings&&... strings) -> void {
