@@ -5,6 +5,8 @@
 #include <kblib/build.h>
 #include <kblib/simple.h>
 
+#include <unordered_map>
+
 namespace tr {
 
 auto filter(std::string whitelist, std::string_view input) -> std::string {

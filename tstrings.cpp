@@ -524,6 +524,8 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 			return "func";
 		case expr_e::special_argument:
 			return "s_arg";
+		default:
+			return "???";
 		}
 	};
 
@@ -578,6 +580,8 @@ auto print_texpr(const tnode& expr, std::ostream& os) -> std::ostream& {
 	case op::ellipsis:
 	case op::null:
 		return {in.type, {}};
+	default:
+		assert(false);
 	}
 }
 

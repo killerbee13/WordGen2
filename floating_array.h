@@ -107,7 +107,7 @@ class floating_array : private std::deque<T, Allocator> {
 	auto assign(std::initializer_list<T> ilist) -> void {
 		BC::assign(ilist);
 		offset = 0;
-		return *this;
+		return;
 	}
 
 	auto assign(origin_tag o, size_type count, const T& value) -> void {
@@ -123,7 +123,7 @@ class floating_array : private std::deque<T, Allocator> {
 	auto assign(origin_tag o, std::initializer_list<T> ilist) -> void {
 		BC::assign(ilist);
 		offset = o.value;
-		return *this;
+		return;
 	}
 
 	using BC::get_allocator;

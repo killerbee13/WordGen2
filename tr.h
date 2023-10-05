@@ -1,6 +1,7 @@
 #ifndef KTR_H_INCLUDED_
 #define KTR_H_INCLUDED_
 
+#include <algorithm>
 #include <string>
 #include <string_view>
 

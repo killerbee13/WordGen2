@@ -506,9 +506,8 @@ class falldown_array {
 	struct Funs : Funs<Fs>... {};
 	template <typename F>
 	struct Funs<F> {
-		using arg = typename extract_arg_from<F>::type;
-		using ret = typename extract_ret_from<F>::type;
-		auto operator()(arg a) noexcept(noexcept(f(a))) -> ret { return f(a); }
+		constexpr operator F() const noexcept { return f; }
+
 		F f;
 	};
 

@@ -787,6 +787,7 @@ auto refParseSM(std::string refstr) -> asyncpp::generator<parse_result> {
 
 	auto prep_fo = [&]() -> std::variant<std::monostate, flist_t, ilist_t> {
 		// std::clog<<kblib::etoi(f)<<'\n';
+		assert(kblib::etoi(f) >= 0 and kblib::etoi(f) <= kblib::etoi(fo::ilist));
 		switch (f) {
 		case fo::none:
 			return std::monostate{};
@@ -794,6 +795,8 @@ auto refParseSM(std::string refstr) -> asyncpp::generator<parse_result> {
 			return scan_flist(flist);
 		case fo::ilist:
 			return scan_ilist(ilist);
+		default:
+			assert(false);
 		}
 	};
 

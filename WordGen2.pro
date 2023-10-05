@@ -8,8 +8,8 @@ TARGET = wordgen
 
 INCLUDEPATH += /mnt/Vers1/include
 
-LIBS += -L/usr/local/lib -L/mnt/Vers1/libs/libc++10 -L/mnt/Vers1/libs \
-    -lyaml-cpp -ltinyutf8 -lboost_system -lboost_locale
+LIBS += -L/usr/local/lib -L/mnt/Vers1/libs/libstdc++ \
+    -lyaml-cpp -lboost_system -lboost_locale
 
 SOURCES += main.cpp \
     tstrings.cpp \
@@ -72,14 +72,14 @@ DISTFILES += \
     tests/regex_checks.tsv
 
 QMAKE_CXXFLAGS +=	-std=c++2a
-QMAKE_CXXFLAGS += -Wall -Wextra -Wpointer-to-int-cast -pedantic-errors
-#QMAKE_CXXFLAGS += -Wno-return-std-move-in-c++11
+QMAKE_CXXFLAGS += -Wall -Wextra -pedantic-errors
+#QMAKE_CXXFLAGS += -Wno-return-std-move-in-c++11 -Wpointer-to-int-cast
 QMAKE_CXXFLAGS += -Wno-undef -Wno-padded
 QMAKE_CXXFLAGS += -Wno-covered-switch-default -Wno-missing-braces -Wimplicit-fallthrough
 QMAKE_CXXFLAGS += -msse3 -march=native
 
-QMAKE_CXXFLAGS_DEBUG += -glldb -fstandalone-debug -D_DEBUG
-#QMAKE_CXXFLAGS_DEBUG += -g -D_DEBUG
+#QMAKE_CXXFLAGS_DEBUG += -glldb -fstandalone-debug -D_DEBUG
+QMAKE_CXXFLAGS_DEBUG += -g -D_DEBUG
 QMAKE_CXXFLAGS_DEBUG += -fsanitize=address,undefined -fno-omit-frame-pointer
 
 QMAKE_CXXFLAGS_RELEASE += -flto

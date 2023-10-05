@@ -11,7 +11,6 @@
 #include <kblib/hash.h>
 
 #include <algorithm>
-#include <experimental/coroutine>
 #include <functional>
 #include <limits>
 #include <optional>
@@ -66,6 +65,9 @@ struct [[nodiscard]] str_prefix {
 	          = std::numeric_limits<unsigned char>::digits*(N - 1)>
 	constexpr auto to_uint() const noexcept {
 		using To = details::min_unsigned_t<N + shift / CHAR_BIT>;
+		if (not std::is_constant_evaluated()) {
+			return +static_cast<To>(to_uint_fast());
+		}
 		static_assert(N <= sizeof(To));
 		if constexpr (N >= 2) {
 			return static_cast<To>(str[N - 1]) << shift
@@ -141,7 +143,7 @@ struct [[nodiscard]] str_prefix {
 using channelID = uint64_t;
 
 constexpr inline auto ch(std::string_view s) noexcept -> channelID {
-	return (static_cast<uint64_t>(str_prefix<4>(s).to_uint_fast()) << 32u
+	return (static_cast<uint64_t>(str_prefix<4>(s).to_uint()) << 32u
 	        | kblib::FNVa<std::uint32_t>(s));
 }
 
