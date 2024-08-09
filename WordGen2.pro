@@ -12,6 +12,7 @@ LIBS += -L/usr/local/lib -L/mnt/Vers1/libs/libstdc++ \
     -lyaml-cpp -lboost_system -lboost_locale
 
 SOURCES += main.cpp \
+    tests/collisions.cpp \
     tstrings.cpp \
     transformers.cpp \
     fda.cpp \

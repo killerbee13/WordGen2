@@ -801,8 +801,7 @@ using math_type = std::variant<double, std::string>;
 	transformers.emplace("-", make_transformer(left_fold<std::minus<double>>));
 	transformers.emplace(
 	    "*", make_transformer(left_fold<std::multiplies<double>, 1>));
-	transformers.emplace("/",
-	                     make_transformer(left_fold<std::divides<double>, 1>));
+	transformers.emplace("/", make_transformer(left_fold<std::divides<double>>));
 	transformers.emplace("^", make_transformer(left_fold<power<double>>));
 
 	transformers.emplace("not", make_transformer(negate));

@@ -145,7 +145,6 @@ class ParserConstraint : public TCLAP::Constraint<string> {
 	std::string _desc;
 };
 
-struct none {};
 STRONG_TYPE(percent, double);
 using seconds = std::chrono::duration<double>;
 
@@ -203,11 +202,12 @@ auto main(int argc, char** argv) -> int {
 
 		auto progress_parser = ParserConstraint{
 		    [](std::string_view val)
-		        -> std::variant<std::false_type, none, percent, seconds> {
+		        -> std::variant<std::false_type, std::monostate, percent,
+		                        seconds> {
 			    if (val.length() <= 1) {
 				    return std::false_type{};
 			    } else if (val == "none") {
-				    return none{};
+				    return std::monostate{};
 			    } else if (kblib::ends_with(val, 's')) {
 				    const char* begin = val.data();
 				    char* end{};
