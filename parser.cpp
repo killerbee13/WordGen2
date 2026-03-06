@@ -6,7 +6,7 @@
 #include <deco/list.h>
 #include <deco/types/array.h>
 
-static auto a() -> void {
+[[maybe_unused]] static auto a() -> void {
 	const std::array<std::string, 5> val{
 	    "1", "2", "3", "4", "5",
 	};

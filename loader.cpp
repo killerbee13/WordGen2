@@ -49,8 +49,8 @@ enum class r {
 };
 
 auto extractTransforms(const YAML::Node& data,
-                       const r match_format = r::backslash)
-    -> replace_sequence {
+                       const r match_format
+                       = r::backslash) -> replace_sequence {
 	auto translate_r = [match_format](std::string s) {
 		if (match_format == r::backslash) {
 			std::string ret;
@@ -140,7 +140,9 @@ auto extractTransforms(const YAML::Node& data,
 				return std::move(w.data);
 			});
 		} else {
-			throw wordgen_error(ec::invalid_stage_type, "", "", "");
+			throw wordgen_error(ec::invalid_stage_type,
+			                    "Illegal transformation stage.",
+			                    "Stages must be maps or sequences.", "");
 		}
 	}
 	return ret;
