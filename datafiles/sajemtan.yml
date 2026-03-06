@@ -172,7 +172,7 @@ replace:
         # No gemination in Ðab Tan
     - - m: '(.)\1'
         r: '\1'
-        # Voiceless fricatives turn nasals into voiceless stops
+        # Voiceless fricatives devoice stops/nasals
         # FN > N[-voice] > [+stop]
     - - m: '[fxþsh]d'
         r: 't'
@@ -283,7 +283,8 @@ replace:
 test:
   # - val: "{base|ţna|θna}{.}{base|nön|nøn}{.}{base|fê|feh}{.}
   # {base|dec xen|det\u0361s xen}"
-  - val: "{base|xyt xanöndâ|xyt xænøndɑ} {base|xyt xanöndâ}"
+  # - val: "{base|xyt xanöndâ|xyt xænøndɑ} {base|xyt xanöndâ}"
+  - val: "{base|ximücdâ}"
 
 # --- Separator --- #
 .: [{val: ";", org: ";", ipa: ";"}]

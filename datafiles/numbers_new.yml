@@ -1,0 +1,60 @@
+---
+# Number generation grammar (new)
+
+control:
+  start: "{number}"
+  
+channels:
+  val: "digits"
+  formatted: "digits with commas"
+  name: "the English name of the number"
+    
+replace:
+  formatted:
+    - assign: "{val}"
+    - reversed: 3
+      S:
+        default: ["{}", S1]
+      S1:
+        default: ["{}", S2]
+      S2:
+        default: ["{}", comma]
+      comma:
+        default: [",{}", S1]
+  
+  name:
+    - assign: "{val}"
+    - reversed: 3
+      S:
+        default: ["{}", S]
+      
+
+number:
+  - val: "{fs|1}{number2|}"
+  - val: "0"
+    fs: ".07"
+    freq: .07
+number2|:
+  # - val: "</(10|#d)>"
+  # - val: "</(10|#d)>,{number2|}"
+    #freq: "<+(10|#d)>"
+# c:
+  - val: "{fs|,1}{digit:1 1 1 1 1 1 1 1 1 0}"
+  - val: "{fs|,</(10|#d)>}{number2|}{digit}"
+    freq: "</(10|#d)>"
+    # freq: "<rpn(2|10|0|#d|-|^|-)>"
+
+fs|:
+  - fs: "<0>"
+
+digit:
+  - val: "1"
+  - val: "2"
+  - val: "3"
+  - val: "4"
+  - val: "5"
+  - val: "6"
+  - val: "7"
+  - val: "8"
+  - val: "9"
+  - val: "0"

@@ -8,12 +8,12 @@ channels:
 replace:
   notes:
     #   Convert []+ to reduplication?
-    - - m: '(\[?\b[A-K]\]?)\+\+\+'
-        r: '\1\1\1\1'
-      - m: '(\[?\b[A-K]\]?)\+\+'
-        r: '\1\1\1'
-      - m: '(\[?\b[A-K]\]?)\+'
-        r: '\1\1'
+    # - - m: '(\[?\b[A-K]\]?)\+\+\+'
+        # r: '\1\1\1\1'
+      # - m: '(\[?\b[A-K]\]?)\+\+'
+        # r: '\1\1\1'
+      # - m: '(\[?\b[A-K]\]?)\+'
+        # r: '\1\1'
     #   Alphabetization:
     - - m: '([BCDEFGHIJK]+)A'
         r: 'A\1'
@@ -48,19 +48,19 @@ Sentence:
   - val: "{ComparativeSentence}"
 
 DeclarativeSentence:
-  - val: "{Evidential}{ }{VerbAndArgs}{.}"
+  - val: "{Evidential}{-}{VerbAndArgs}{.}"
 
 QuestionYN:
-  - val: "{?}{ }{??}{ }{VerbAndArgs}{.}"
+  - val: "{?}{-}{??}{-}{VerbAndArgs}{.}"
 
 QuestionWh:
-  - val: "{?}{ }{=}{ }{InterrogativePronoun}{ }{VerbAndArgs}{.}"
+  - val: "{?}{-}{=}{-}{InterrogativePronoun}{ }{VerbAndArgs}{.}"
 
 ImperativeSentence:
-  - val: "{IMP}{ }{Intensity}{ }{VerbAndArgs}{.}"
+  - val: "{IMP}{-}{Intensity}{-}{VerbAndArgs}{.}"
 
 ComparativeSentence:
-  - val: "{Evidential}{ }{Noun}{ }{Predicate}{.}"
+  - val: "{Evidential}{-}{Noun}{ }{Predicate}{.}"
 
 
 Evidential:
@@ -94,24 +94,24 @@ TenseAndAspect:
 
 Case:
   - val: "Vocative{ChordL|||||0|2}"
-  - val: "Semblative{Chord|||||}"
-  - val: "Dissemblative{Chord|||||}"
-  - val: "Instrumental{Chord|||||}"
-  - val: "Comitative{Chord|||||}"
-  - val: "Benefactive{Chord|||||}"
-  - val: "Aversive{Chord|||0||}{-}{Chord|0||||}"
-  - val: "Causal{Chord|||||0}"
+  - val: "Semblative{ChordL||||0||2}"
+  - val: "Dissemblative{Chord||||0|}{-}{Chord|||0|0|}"
   - val: "Essive{Chord|||1||}"
+  - val: "Instrumental{ChordL|||0|||2}"
+  - val: "Comitative{Chord|||0||}{-}{Chord||||0|}"
+  - val: "Aversive{Chord|||0||}{-}{Chord|0||||}"
+  - val: "Benefactive{Chord|||0||0}"
+  - val: "Causal{Chord|||||0}"
   - val: "Locative{Chord||1|||}"
-  - val: "Adessive{Chord|||||}"
-  - val: "Inessive{Chord|||||}"
-  - val: "Intrative{Chord|||||}"
-  - val: "Ablative{Chord|||||}"
-  - val: "Allative{Chord|||||}"
-  - val: "Elative{Chord|||||}"
-  - val: "Illative{Chord|||||}"
-  - val: "Perlative{Chord|||||}"
-  - val: "Temporal{Chord|2||||0}"
+  - val: "Adessive{ChordL||1||||2}"
+  - val: "Inessive{Chord||1|||}{-}{Chord||1||0|}"
+  - val: "Intrative{Chord||1|||}{-}{Chord||1|||0}"
+  - val: "Ablative{Chord||1|||}{-}{Chord|1|||0|}"
+  - val: "Allative{Chord||1|||}{-}{Chord|1|||1|}"
+  - val: "Elative{Chord||1|||}{-}{Chord|||1||0}"
+  - val: "Illative{Chord||1|||}{-}{Chord|||1||1}"
+  - val: "Perlative{Chord||1|||}{-}{Chord|||1||}"
+  - val: "Temporal{Chord||0|||}"
 
 
 PersonalPronoun:
@@ -221,20 +221,18 @@ Chord|||||:
   - val: "{[}{NC!<=(#0||3|#0)>:1}{ND!<=(#1||2|#1)>:1}{NE!<=(#2||2|#2)>:1}\
 {NG!<=(#3||2|#3)>:1}{NA!<=(#4||2|#4)>:1}{]}"
 ChordL:
-  - val: "{Chord}"
+  - val: "{Chord}{L|0}"
     freq: 1
   - val: "{Chord}{L|1}"
     freq: .5
   - val: "{Chord}{L|2}"
-    freq: .3333333
-  - val: "{Chord}{L|3}"
     freq: .25
 ChordL||||||:
   - val: "{Chord|<0>|<1>|<2>|<3>|<4>}{L|<+(#5|-1)>}"
 
 L|:
   # chord with L=1 gets no marking
-  - freq: "<eq(#0|0|0|1)>"
+  - freq: "<gt(#0|0|0|1)>"
   - abc: "<+(#0|1)>"
     notes: "<.*(+|#0)>"
     freq: "<gt(#0|0|1|0)>"

@@ -544,7 +544,7 @@ Noun/Case:
   - {gloss: "INE", val: "{.}tO", ipa: "tO", acc: L}
   - {gloss: "SPE", val: "{.}tW", ipa: "tW", acc: L}
   - {gloss: "LOC", val: "{.}Ě", ipa: "Ě", acc: L}
-  - {gloss: "ELA", val: "{.}gŘ", ipa: "Ř", acc: L}
+  - {gloss: "ELA", val: "{.}gŘ", ipa: "Ř", acc: L} # is this morphophoneme meant to be unique?
   - {gloss: "ABL", val: "{.}lĚ", ipa: "lĚ", acc: L}
   - {gloss: "ILA", val: "{.}čO", ipa: "tʃO", acc: L}
   - {gloss: "LAT", val: "{.}baṙ", ipa: "baɚ", acc: L}
@@ -582,8 +582,8 @@ Pronoun:
 RootNoun/I:
   - {val: "ed", ipa: "ed", gloss: "black", acc: H}
   - {val: "aon", ipa: "wn", gloss: "hand", acc: H}
-  - {val: "ailhaotnůṙ", ipa: "yl;hWt;nṘ",
-     gloss: "essense-world-family", acc: HLL}
+  - {val: "ailhaotnůṙ", ipa: "yl;hwt;nṘ",
+     gloss: "essense-world-family", acc: HHL}
   - {val: "pit", ipa: "pit", gloss: "shadow", acc: H}
   - {val: "pil", ipa: "pil", gloss: "grey", acc: H}
   - {val: "saṙl", ipa: "saɚl", gloss: "snow", acc: H}
